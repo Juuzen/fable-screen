@@ -141,14 +141,14 @@ Si usa l'hash routing, che funziona offline e su qualsiasi host statico:
 ## Sincronizzazione Master → Display (fase 4)
 
 - **Trasporto:** `SyncTransport` (`src/app/sync/transport.ts`). L'implementazione reale è su `BroadcastChannel('fable-screen.sync')` (`src/infra/sync`); ce n'è una in memoria per i test. Si può sostituire, per esempio con un WebSocket per un Display su un altro PC, senza toccare la logica.
-- **Protocollo** (`protocol.ts`, v1): ogni messaggio in arrivo è validato con Zod e quelli non validi vengono ignorati.
+- **Protocollo** (`protocol.ts`, v2 dalla fase 11): ogni messaggio in arrivo è validato con Zod e quelli non validi vengono ignorati, compresi quelli di un'altra versione.
 
 ```ts
 type SyncMessage =
-  | { v: 1; type: 'HELLO'; displayId } // Display → Master: "mandami lo stato"
-  | { v: 1; type: 'HEARTBEAT'; displayId } // Display → Master: ogni 4 s
-  | { v: 1; type: 'BYE'; displayId } // Display → Master: finestra in chiusura
-  | { v: 1; type: 'STATE'; session; seq; state; events } // Master → Display
+  | { v: 2; type: 'HELLO'; displayId } // Display → Master: "mandami lo stato"
+  | { v: 2; type: 'HEARTBEAT'; displayId } // Display → Master: ogni 4 s
+  | { v: 2; type: 'BYE'; displayId } // Display → Master: finestra in chiusura
+  | { v: 2; type: 'STATE'; session; seq; battle; show; events } // Master → Display
 ```
 
 - **`STATE`:** è sempre uno **snapshot completo** di ciò che i giocatori possono vedere, più gli eventi che l'hanno prodotto (serviranno alla coreografia nelle fasi 5–6). `session` cambia quando il Master viene ricaricato, `seq` cresce all'interno della sessione: il Display scarta i messaggi vecchi o duplicati e ricomincia a contare quando cambia la sessione.
@@ -293,6 +293,37 @@ La stessa web app, impacchettata con Electron per Windows (installer NSIS e port
 - **Aggiornamenti.** `electron-updater` controlla le GitHub Release all'avvio e ogni 6 ore, solo nell'app installata e nell'AppImage (non nella portable né in sviluppo). Scarica in sottofondo; la barra dei comandi mostra il download e poi **Riavvia e aggiorna**: l'app non si riavvia mai da sola durante una sessione. Il workflow `release.yml` parte dai tag `v*`, verifica che il tag corrisponda a `package.json`, esegue i test e pubblica Windows e Linux.
 - **Dati separati.** Browser e app desktop hanno origini diverse, quindi librerie diverse: per spostare i dati servirà l'import/export della fase 16.
 
+## Aree, scene e messa in onda (fase 11)
+
+Il modello dati della Regia. In questa fase non cambia niente di visibile: le pagine arrivano nelle fasi 12–15.
+
+- **Area** (`domain/area.ts`): un luogo della campagna che raccoglie le sue scene. Ha nome, copertina facoltativa (solo per il Master, non arriva mai ai giocatori) e posizione `order`.
+- **Scena** (`domain/scene.ts`): un'unione discriminata su `kind`, con in comune `id`, `areaId`, `order`, `name`, `updatedAt`.
+  - `battle`: la vecchia `BattleScene` (party, nemici, sfondo, musica, layout), invariata.
+  - `narrative`: `media` (immagine, GIF o video in loop, con `videoAudio` spento di default), `texts` (`TextOverlay`, in `domain/text.ts`), `audio` (traccia e fade in, fade out, dissolvenza incrociata) e `transitionSeconds`. Ogni durata è `null` per usare il default, `0` per non sfumare.
+- **Default** (`domain/showDefaults.ts`): transizione 1 s, fade in e fade out 2 s, dissolvenza incrociata 2 s. Si salvano nelle impostazioni della libreria (chiave `show`).
+- **Testi** (`TextOverlay`): stile (font, grandezza, colore `#rrggbb`, allineamento, contorno, ombra), posizione sullo stage 1920×1080 con un punto di ancoraggio, `autoShow` e `autoHideSeconds`. Il font è `builtin:<nome>` oppure `asset:<id>`.
+- **Font nella libreria**: nuovo tipo e scaffale `font` (la pagina arriva nella fase 15). I file si riconoscono dall'estensione (.ttf, .otf, .woff, .woff2), perché i browser spesso danno un tipo vuoto, e si salvano con il tipo giusto (`font/ttf`…).
+- **In onda** (`domain/show.ts`): `ShowState` è lo stato autorevole del Master, in `showStore` (persistito in `fable-screen.show`, così una ricarica del Master non cambia lo schermo).
+  - `mode`: `scene` o `battle`. Durante la battaglia la scena narrativa resta in `live`, e `EXIT_BATTLE` ci torna.
+  - `live`: lo snapshot della scena (`LiveScene`), con le durate già risolte sui default (`resolveLiveScene`): il Display non legge né la libreria delle scene né le impostazioni.
+  - `cue`: cresce a ogni cambio di immagine (`GO_LIVE`, `ENTER_BATTLE`, `EXIT_BATTLE`) ed è la chiave della dissolvenza incrociata.
+  - `textVisibility`, `quickText` (il testo improvvisato) e `blackout` (con o senza audio).
+  - `applyShowCommand` è puro e restituisce lo stesso oggetto quando un comando non cambia niente, così al Display non parte nessun messaggio inutile.
+- **Messa in onda** (`app/show/liveScene.ts`): `goLive(sceneId)` legge scena e default, risolve lo snapshot e lo manda in onda. `useLiveSceneRefresh`, nella shell del Master, osserva la scena in onda e i default: se il GM li modifica, `REFRESH_LIVE` aggiorna lo schermo senza una nuova transizione. I testi già visibili restano tali, quelli nuovi aspettano il GM. Una scena cancellata resta a video com'era.
+- **Libreria.** Dexie **v4**:
+  - tabella `areas` e indici `[areaId+order]` sulle scene;
+  - l'upgrade sposta le scene esistenti, tutte battaglie, nell'area "Battaglie", in ordine di nome.
+
+  API:
+  - `listAreas`, `createArea`, `saveArea`, `deleteArea` (con le sue scene), `reorderAreas`, `ensureArea`;
+  - `listScenes(areaId?)`, `listBattleScenes`, `getScene`, `addScene` (in fondo all'area);
+  - `moveScene(id, areaId, index)`, che riordina e sposta tra aree, rinumerando entrambe da 0.
+
+  `assetUsage` e `deleteAsset` considerano anche copertine, immagini, musica e font delle scene: un testo con un font cancellato passa al font predefinito.
+
+- **Sincronizzazione v2**: `STATE` porta `battle` (proiettata come prima) e `show`. Il Master pubblica a ogni cambio di uno dei due. Il Display applica subito lo `show`, mentre la battaglia passa dal sequencer come prima.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -308,7 +339,7 @@ La stessa web app, impacchettata con Electron per Windows (installer NSIS e port
 | 8    | Fine della battaglia: esiti (vittoria, sconfitta, fuga, personalizzato) con banner e musica, scorciatoie, "Termina scena" separato                                               | ✅    |
 | 9    | Nuovo nome **Fable Screen**, nomi di salvataggio in un solo modulo, migrazione automatica dei dati `fu-battle.*`                                                                 | ✅    |
 | 10   | App desktop Electron (Windows installer e portable, Linux AppImage), display a schermo intero sul secondo monitor, aggiornamenti da GitHub Releases                              | ✅    |
-| 11   | Modello Area → Scena (narrativa o battaglia), stato "in onda" del Master, protocollo di sincronizzazione v2                                                                      |       |
+| 11   | Modello Area → Scena (narrativa o battaglia), stato "in onda" del Master, protocollo di sincronizzazione v2                                                                      | ✅    |
 | 12   | Display: scene narrative a tutto schermo, dissolvenza incrociata tra scene, schermo nero, ritorno dalla battaglia                                                                |       |
 | 13   | Regia (nuova home): aree e scene, anteprima, "Manda in onda", scorciatoie, trascinamento                                                                                         |       |
 | 14   | Audio di scena: fade in, fade out e dissolvenza incrociata configurabili, audio dei video                                                                                        |       |

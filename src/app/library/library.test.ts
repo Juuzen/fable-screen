@@ -15,6 +15,9 @@ const goblin = createUnit({ id: 'gob', kind: 'enemy', name: 'Goblin', maxHp: 20,
 
 const scene: BattleScene = {
   id: 'porto',
+  kind: 'battle',
+  areaId: 'area',
+  order: 0,
   name: 'Agguato al porto',
   partyUnitIds: ['lyra', 'bastian'],
   enemies: [{ unitId: 'gob', count: 3 }],
@@ -110,7 +113,7 @@ describe('library database upgrade', () => {
     v2.close()
 
     const upgraded = createLibrary(new LibraryDb(name))
-    const [saved] = await upgraded.listScenes()
+    const [saved] = await upgraded.listBattleScenes()
     const flipped = { transform: null, depth: null, flip: true }
     expect(saved?.layout).toEqual({
       'party:lyra': flipped,

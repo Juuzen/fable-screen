@@ -2,16 +2,16 @@ import { z } from 'zod'
 
 import { BUILTIN_EFFECTS, type EffectId } from './effect'
 
-/** What a file is, decided by its MIME type when it is uploaded. */
-export const ASSET_KINDS = ['image', 'video', 'audio'] as const
+/** What a file is, decided by its MIME type (or, for fonts, its extension) when it is uploaded. */
+export const ASSET_KINDS = ['image', 'video', 'audio', 'font'] as const
 export const AssetKindSchema = z.enum(ASSET_KINDS)
 export type AssetKind = z.infer<typeof AssetKindSchema>
 
 /**
  * Which shelf of the library a file sits on. It decides where the file is offered:
- * sheet art (sprites and portraits), backgrounds, effect videos, music, sound effects.
+ * sheet art (sprites and portraits), backgrounds, effect videos, music, sound effects, fonts.
  */
-export const ASSET_ROLES = ['art', 'background', 'effect', 'music', 'sfx'] as const
+export const ASSET_ROLES = ['art', 'background', 'effect', 'music', 'sfx', 'font'] as const
 export const AssetRoleSchema = z.enum(ASSET_ROLES)
 export type AssetRole = z.infer<typeof AssetRoleSchema>
 
@@ -22,6 +22,7 @@ export const ROLE_KINDS: Record<AssetRole, readonly AssetKind[]> = {
   effect: ['video'],
   music: ['audio'],
   sfx: ['audio'],
+  font: ['font'],
 }
 
 export const AssetIdSchema = z.string().min(1)
@@ -49,7 +50,38 @@ export function kindOfMime(mime: string): AssetKind | null {
   if (mime.startsWith('image/')) return 'image'
   if (mime.startsWith('video/')) return 'video'
   if (mime.startsWith('audio/')) return 'audio'
+  if (mime.startsWith('font/')) return 'font'
   return null
+}
+
+const FONT_MIMES: Record<string, string> = {
+  ttf: 'font/ttf',
+  otf: 'font/otf',
+  woff: 'font/woff',
+  woff2: 'font/woff2',
+}
+
+/**
+ * MIME type of a font file from its name. Browsers often report fonts with an empty or a
+ * legacy type (`application/x-font-ttf`), so the extension decides.
+ */
+export function fontMimeOf(fileName: string): string | null {
+  const extension = /.([a-z0-9]+)$/i.exec(fileName)?.[1]?.toLowerCase()
+  return (extension && FONT_MIMES[extension]) || null
+}
+
+/**
+ * What a file is and the MIME type to store it with: the browser's type for pictures and
+ * sounds, the one matching the extension for fonts. null when the app cannot use it.
+ */
+export function classifyFile(
+  mime: string,
+  fileName = '',
+): { kind: AssetKind; mime: string } | null {
+  const fontMime = fontMimeOf(fileName)
+  if (fontMime) return { kind: 'font', mime: fontMime }
+  const kind = kindOfMime(mime)
+  return kind ? { kind, mime } : null
 }
 
 /** Whether a file of this kind can go on this shelf. */

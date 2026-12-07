@@ -1,9 +1,9 @@
-import { Film, Image, Music } from 'lucide-react'
+import { Film, Image, Music, Type } from 'lucide-react'
 
 import type { AssetKind } from '@/domain'
 import { useAsset } from '@/infra/assets/assetResolver'
 
-const ICONS = { image: Image, video: Film, audio: Music } as const
+const ICONS = { image: Image, video: Film, audio: Music, font: Type } as const
 
 /**
  * A small preview of a file: the image, a still of the video, or a note for audio. Covers its

@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 
 import { usePartyWriteBack } from '@/app/library/hooks'
+import { useLiveSceneRefresh } from '@/app/show/liveScene'
 
 import { FloatingPreview } from '../preview/FloatingPreview'
 import { useMasterSync } from '../useMasterSync'
@@ -16,6 +17,7 @@ export function MasterLayout() {
   const displays = useMasterSync()
   useSectionShortcuts()
   usePartyWriteBack()
+  useLiveSceneRefresh()
 
   return (
     <div className="flex min-h-screen bg-slate-950 text-slate-100">

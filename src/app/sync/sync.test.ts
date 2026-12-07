@@ -1,8 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createCombatant, createEmptyBattle, type BattleEvent, type BattleState } from '@/domain'
+import {
+  createCombatant,
+  createEmptyBattle,
+  createEmptyShow,
+  type BattleEvent,
+  type BattleState,
+  type LiveScene,
+  type ShowState,
+} from '@/domain'
 
 import { createBattleStore, type BattleStore } from '../store/battleStore'
+import { createShowStore, type ShowStore } from '../store/showStore'
 import { HEARTBEAT_INTERVAL_MS, startDisplaySync } from './displaySync'
 import { DISPLAY_TIMEOUT_MS, startMasterSync } from './masterSync'
 import { parseSyncMessage, PROTOCOL_VERSION } from './protocol'
@@ -23,13 +32,20 @@ function makeStore(phase: BattleState['phase'] = 'active'): BattleStore {
   return store
 }
 
+const makeShow = (): ShowStore => createShowStore({ storage: null })
+
+/** A Master wired to the hub, with its own show unless one is given. */
+function master(transport: SyncTransport, store: BattleStore, showStore = makeShow()) {
+  return startMasterSync({ store, showStore, transport })
+}
+
 /** A Display wired to the hub that records what it receives. */
 function display(transport: SyncTransport, displayId = 'screen-1') {
-  const received: { state: BattleState; events: BattleEvent[] }[] = []
+  const received: { state: BattleState; events: BattleEvent[]; show: ShowState }[] = []
   const stop = startDisplaySync({
     transport,
     displayId,
-    onState: (state, events) => received.push({ state, events }),
+    onState: (state, events, show) => received.push({ state, events, show }),
   })
   return { received, stop, last: () => received.at(-1) }
 }
@@ -43,7 +59,7 @@ describe('Master ↔ Display sync', () => {
   it('a Display opened after the Master gets the current state on HELLO', () => {
     const hub = createMemoryHub()
     const store = makeStore()
-    const stopMaster = startMasterSync({ store, transport: hub.connect() })
+    const stopMaster = master(hub.connect(), store)
     const screen = display(hub.connect())
 
     expect(ids(screen.last()?.state)).toEqual(['hero', 'orc'])
@@ -56,7 +72,7 @@ describe('Master ↔ Display sync', () => {
     const screen = display(hub.connect())
     expect(screen.received).toHaveLength(0)
 
-    const stopMaster = startMasterSync({ store: makeStore(), transport: hub.connect() })
+    const stopMaster = master(hub.connect(), makeStore())
     expect(ids(screen.last()?.state)).toEqual(['hero', 'orc'])
     stopMaster()
   })
@@ -64,7 +80,7 @@ describe('Master ↔ Display sync', () => {
   it('pushes every change with its events', () => {
     const hub = createMemoryHub()
     const store = makeStore()
-    startMasterSync({ store, transport: hub.connect() })
+    master(hub.connect(), store)
     const screen = display(hub.connect())
 
     store.getState().dispatch({ type: 'DAMAGE', id: 'orc', amount: 20 })
@@ -76,7 +92,7 @@ describe('Master ↔ Display sync', () => {
     it('sends no combatant (waiting screen) and no combatant events', () => {
       const hub = createMemoryHub()
       const store = makeStore('preparation')
-      startMasterSync({ store, transport: hub.connect() })
+      master(hub.connect(), store)
       const screen = display(hub.connect())
       expect(screen.last()?.state.phase).toBe('preparation')
       expect(ids(screen.last()?.state)).toEqual([])
@@ -90,7 +106,7 @@ describe('Master ↔ Display sync', () => {
     it('reveals party and enemies on START_BATTLE', () => {
       const hub = createMemoryHub()
       const store = makeStore('preparation')
-      startMasterSync({ store, transport: hub.connect() })
+      master(hub.connect(), store)
       const screen = display(hub.connect())
 
       store.getState().dispatch({ type: 'START_BATTLE' })
@@ -109,7 +125,8 @@ describe('Master ↔ Display sync', () => {
         type: 'STATE',
         session,
         seq,
-        state: { ...createEmptyBattle(), name },
+        battle: { ...createEmptyBattle(), name },
+        show: createEmptyShow(),
         events: [],
       })
 
@@ -133,10 +150,67 @@ describe('Master ↔ Display sync', () => {
       type: 'STATE',
       session: 's',
       seq: 1,
-      state: { ...createEmptyBattle(), combatants: [{ id: 'x' }] },
+      battle: { ...createEmptyBattle(), combatants: [{ id: 'x' }] },
+      show: createEmptyShow(),
       events: [],
     } as never)
     expect(screen.received).toEqual([])
+  })
+
+  describe('show (protocol v2)', () => {
+    const scene: LiveScene = {
+      sceneId: 'porto',
+      name: 'Porto',
+      media: null,
+      texts: [],
+      audio: { assetId: null, fadeInSeconds: 2, fadeOutSeconds: 2, crossfadeSeconds: 2 },
+      transitionSeconds: 1,
+    }
+
+    it('sends what is on air with every snapshot, and every change of it', () => {
+      const hub = createMemoryHub()
+      const show = makeShow()
+      show.getState().dispatch({ type: 'GO_LIVE', scene })
+      const store = makeStore()
+      master(hub.connect(), store, show)
+      const screen = display(hub.connect())
+      expect(screen.last()?.show).toMatchObject({ mode: 'scene', cue: 1, live: scene })
+
+      show.getState().dispatch({ type: 'SET_BLACKOUT', on: true })
+      expect(screen.last()?.show.blackout.on).toBe(true)
+      expect(screen.last()?.events).toEqual([])
+      expect(ids(screen.last()?.state)).toEqual(['hero', 'orc'])
+
+      store.getState().dispatch({ type: 'DAMAGE', id: 'orc', amount: 1 })
+      expect(screen.last()?.show.blackout.on).toBe(true) // battle updates carry the show too
+    })
+
+    it('sends nothing for commands that change nothing', () => {
+      const hub = createMemoryHub()
+      const show = makeShow()
+      master(hub.connect(), makeStore(), show)
+      const screen = display(hub.connect())
+      const before = screen.received.length
+      show.getState().dispatch({ type: 'EXIT_BATTLE' }) // already on the scene
+      show.getState().dispatch({ type: 'SET_TEXT_VISIBLE', textId: 'nope', visible: true })
+      expect(screen.received).toHaveLength(before)
+    })
+
+    it('refuses a snapshot of the previous protocol', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const hub = createMemoryHub()
+      const old = hub.connect()
+      const screen = display(hub.connect())
+      old.post({
+        v: 1,
+        type: 'STATE',
+        session: 's',
+        seq: 1,
+        state: createEmptyBattle(),
+        events: [],
+      } as never)
+      expect(screen.received).toEqual([])
+    })
   })
 
   describe('connection indicator', () => {
@@ -145,6 +219,7 @@ describe('Master ↔ Display sync', () => {
       const counts: number[] = []
       startMasterSync({
         store: makeStore(),
+        showStore: makeShow(),
         transport: hub.connect(),
         onDisplaysChange: (n) => counts.push(n),
       })
@@ -160,6 +235,7 @@ describe('Master ↔ Display sync', () => {
       const counts: number[] = []
       startMasterSync({
         store: makeStore(),
+        showStore: makeShow(),
         transport: hub.connect(),
         onDisplaysChange: (n) => counts.push(n),
       })

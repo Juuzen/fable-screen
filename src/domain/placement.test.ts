@@ -131,6 +131,9 @@ describe('scene layout', () => {
   it('reads older scenes without a layout', () => {
     const parsed = BattleSceneSchema.parse({
       id: 's',
+      kind: 'battle',
+      areaId: 'area',
+      order: 0,
       name: 'Bosco',
       partyUnitIds: [],
       enemies: [],

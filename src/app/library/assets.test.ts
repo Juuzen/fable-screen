@@ -95,6 +95,9 @@ describe('library files', () => {
     })
     await lib.saveScene({
       id: 'porto',
+      kind: 'battle',
+      areaId: 'area',
+      order: 0,
       name: 'Porto',
       partyUnitIds: [],
       enemies: [],
@@ -129,7 +132,7 @@ describe('library files', () => {
     await lib.deleteAsset(music.id)
     expect((await lib.getSoundSettings()).outcomes.victory).toEqual({ assetId: null, loop: true })
     expect((await lib.getUnits(['gob'])).get('gob')?.spriteAssetId).toBeNull()
-    expect((await lib.listScenes())[0]?.musicAssetId).toBeNull()
+    expect((await lib.listBattleScenes())[0]?.musicAssetId).toBeNull()
     expect(await lib.listAssets()).toEqual([])
     expect(await lib.getAssetBlob(art.id)).toBeUndefined()
   })

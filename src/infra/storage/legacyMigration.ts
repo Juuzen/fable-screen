@@ -20,7 +20,7 @@ import { LibraryDb } from '../library/libraryDb'
  * store reads localStorage (see `main.tsx`).
  */
 export function migrateLegacyLocalStorage(storage: Storage = localStorage): void {
-  for (const name of Object.keys(STORAGE_KEYS) as (keyof typeof STORAGE_KEYS)[]) {
+  for (const name of Object.keys(LEGACY_STORAGE_KEYS) as (keyof typeof LEGACY_STORAGE_KEYS)[]) {
     const legacyKey = LEGACY_STORAGE_KEYS[name]
     const value = storage.getItem(legacyKey)
     if (value === null) continue
