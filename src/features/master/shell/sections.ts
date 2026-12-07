@@ -5,17 +5,19 @@ import {
   Settings,
   Skull,
   Swords,
+  Type,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 
-export type SectionId = 'stage' | 'battle' | 'party' | 'enemies' | 'audio' | 'video' | 'settings'
+export type SectionId =
+  'stage' | 'battle' | 'party' | 'enemies' | 'audio' | 'video' | 'fonts' | 'settings'
 export type SectionGroup = 'live' | 'prep' | 'library' | 'system'
 
 export type Section = { id: SectionId; group: SectionGroup; icon: LucideIcon }
 
 /**
- * Sidebar order, which is also the Alt+1…7 order. Split by time: live (the scenes on air, the
+ * Sidebar order, which is also the Alt+1…8 order. Split by time: live (the scenes on air, the
  * battle), preparation, library, and the app's own settings.
  */
 export const SECTIONS: readonly Section[] = [
@@ -25,6 +27,7 @@ export const SECTIONS: readonly Section[] = [
   { id: 'enemies', group: 'prep', icon: Skull },
   { id: 'audio', group: 'library', icon: Music },
   { id: 'video', group: 'library', icon: Film },
+  { id: 'fonts', group: 'library', icon: Type },
   { id: 'settings', group: 'system', icon: Settings },
 ]
 

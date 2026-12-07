@@ -3,6 +3,7 @@ import { Outlet, useMatch } from 'react-router'
 import { usePartyWriteBack } from '@/app/library/hooks'
 import { useBattleShowLink } from '@/app/show/battleLink'
 import { useLiveSceneRefresh } from '@/app/show/liveScene'
+import { useTextAutoHide } from '@/app/show/textAutoHide'
 
 import { FloatingPreview } from '../preview/FloatingPreview'
 import { useMasterSync } from '../useMasterSync'
@@ -20,6 +21,7 @@ export function MasterLayout() {
   usePartyWriteBack()
   useLiveSceneRefresh()
   useBattleShowLink()
+  useTextAutoHide()
   // The Regia has its own on-air monitor; the floating one would cover it.
   const onStage = useMatch('/master/stage') !== null
 

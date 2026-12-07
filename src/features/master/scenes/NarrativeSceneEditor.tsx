@@ -14,7 +14,6 @@ import {
   resolveLiveScene,
   type NarrativeScene as NarrativeSceneData,
 } from '@/domain'
-import { NarrativeScene, ScaledStage } from '@/features/display'
 import { Button } from '@/shared/ui/Button'
 import { TextField, Toggle } from '@/shared/ui/fields'
 
@@ -24,6 +23,8 @@ import { SaveIndicator } from '../library/SaveIndicator'
 import { DeleteSceneButton } from './DeleteSceneButton'
 import { FADE_CHOICES, TRANSITION_CHOICES } from './secondsChoices'
 import { SecondsSelect } from './SecondsSelect'
+import { TextsSection } from './texts/TextsSection'
+import { TextStage } from './texts/TextStage'
 
 type Props = {
   scene: NarrativeSceneData
@@ -33,8 +34,8 @@ type Props = {
 
 /**
  * A narrative scene: its name, its picture (image, animated GIF or looping video), how it
- * crossfades in, and its music with its fades. Saves by itself; the preview beside it is what
- * the players would see.
+ * crossfades in, its texts and its music with its fades. Saves by itself; the stage beside it
+ * is what the players would see, and where the texts are placed.
  */
 export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props) {
   const { t } = useTranslation()
@@ -44,7 +45,9 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
     media: scene.media,
     transitionSeconds: scene.transitionSeconds,
     audio: scene.audio,
+    texts: scene.texts,
   }))
+  const [textId, setTextId] = useState<string | null>(() => scene.texts[0]?.id ?? null)
   const set = (changes: Partial<typeof draft>) => setDraft((d) => ({ ...d, ...changes }))
   const setAudio = (changes: Partial<typeof draft.audio>) =>
     setDraft((d) => ({ ...d, audio: { ...d.audio, ...changes } }))
@@ -123,6 +126,14 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
           <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.transitionHint')}</p>
         </section>
 
+        <TextsSection
+          sceneId={scene.id}
+          texts={draft.texts}
+          selectedId={textId}
+          onSelect={setTextId}
+          onChange={(texts) => set({ texts })}
+        />
+
         <section
           aria-labelledby={`music-${scene.id}`}
           className="flex flex-col gap-4 border-t border-slate-800 pt-6"
@@ -189,11 +200,15 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
       </div>
 
       <aside className="flex flex-col gap-3 @4xl:sticky @4xl:top-22">
-        <div aria-hidden="true" className="pointer-events-none rounded-lg ring-1 ring-slate-700">
-          <ScaledStage>
-            <NarrativeScene scene={preview} />
-          </ScaledStage>
-        </div>
+        <TextStage
+          scene={preview}
+          texts={draft.texts}
+          selectedId={textId}
+          onSelect={setTextId}
+          onMove={(id, position) =>
+            set({ texts: draft.texts.map((x) => (x.id === id ? { ...x, position } : x)) })
+          }
+        />
         <Button
           variant="primary"
           className="h-11"

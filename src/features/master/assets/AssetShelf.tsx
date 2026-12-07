@@ -1,5 +1,5 @@
 import { Trash2, Upload } from 'lucide-react'
-import { useId, useRef, useState, type DragEvent } from 'react'
+import { useId, useRef, useState, type ComponentType, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { libraryAssetSource } from '@/app/library/assetSource'
@@ -100,10 +100,16 @@ function DeleteAsset({ asset }: { asset: AssetMeta }) {
   )
 }
 
-type Props = { role: AssetRole; title: string; hint?: string }
+type Props = {
+  role: AssetRole
+  title: string
+  hint?: string
+  /** What a card shows of its file, in place of the thumbnail (e.g. a font's sample). */
+  Preview?: ComponentType<{ asset: AssetMeta }>
+}
 
 /** One shelf of the library: its files, upload (button or drop), rename, listen, delete. */
-export function AssetShelf({ role, title, hint }: Props) {
+export function AssetShelf({ role, title, hint, Preview }: Props) {
   const { t } = useTranslation()
   const headingId = useId()
   const input = useRef<HTMLInputElement>(null)
@@ -205,7 +211,11 @@ export function AssetShelf({ role, title, hint }: Props) {
                 className="flex flex-col gap-2 rounded-lg bg-slate-950/60 p-2 ring-1 ring-slate-800"
               >
                 <div className="flex aspect-video items-center justify-center overflow-hidden rounded bg-slate-950">
-                  <AssetThumb assetId={asset.id} fallback={asset.kind} />
+                  {Preview ? (
+                    <Preview asset={asset} />
+                  ) : (
+                    <AssetThumb assetId={asset.id} fallback={asset.kind} />
+                  )}
                 </div>
                 <NameField asset={asset} />
                 <div className="flex items-center justify-between gap-2">

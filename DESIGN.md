@@ -492,7 +492,8 @@ Il monitor della scena selezionata: lo stage scalato dentro un ring indaco-500 a
 Finestra JRPG con padding 16px × 12px. Intestazione: punto rosa, "IN ONDA" in Tally Tag rosa-100 (mai a capo), e in Nav Item il nome di ciò che vedono i giocatori (scena, "Schermo nero", battaglia). Sotto, in Label 12px, la nota musicale e ciò che sentono: la traccia, "Suono del video", o "Nessuna musica"; in indaco-200 al 70% quando non si sente (muto, o schermo nero con la musica). A destra dell'intestazione due pulsanti icona da 32px: **Silenzia** (`aria-pressed`, acceso rosa-700) e **Volumi** (popover con i cursori di musica ed effetti). Dentro, il programma scalato con il **ring rosa di 3px**. Sotto, i comandi della finestra (36px, testo indaco-50 senza rilievo, fondo nero al 25% che sale al 40% in hover, focus bianco):
 
 - **Switch scena/battaglia**, controllo segmentato con `aria-pressed`, solo quando una battaglia è in corso o terminata dietro una scena: il segmento acceso è Bianco Cornice con testo Blu Cartuccia medio.
-- **Schermo nero**, interruttore con etichetta costante, `aria-pressed` e il tasto B: acceso diventa nero pieno con ring bianco al 70%. Accanto, l'interruttore icona **Anche la musica** (`aria-pressed`, acceso Bianco Cornice): lo schermo nero sfuma anche la musica, gli effetti restano.
+- **Schermo nero**, interruttore con etichetta costante, `aria-pressed` e il tasto B: acceso diventa nero pieno con ring bianco al 70%. Accanto, l'interruttore icona **Anche la musica** (`aria-pressed`, acceso Bianco Cornice): lo schermo nero sfuma anche la musica, gli effetti restano. Prima di Schermo nero, il pulsante icona **Testo rapido**, rosa-700 mentre i giocatori lo leggono: apre un popover con testo, font, tre grandezze in segmenti e "Mostra ai giocatori" (`aria-pressed`, acceso rosa-600 pieno).
+- **Testi della scena in onda**, ultima riga, solo se la scena ne ha: chip da 32px con il tasto 1–9 e le parole troncate (etichetta costante, `aria-pressed`, acceso Bianco Cornice come lo switch), un timer se si nascondono da soli; in testa il chip **Testi** col tasto T. Sono in fondo perché Schermo nero resti sopra la piega a 768px.
 
 ### Tasti (kbd)
 
@@ -523,9 +524,13 @@ Testo in Cinzel 900 con contorno scuro di 6px, due corsie per combattente (numer
 
 Fondo Nero Console, bordo da 1px ardesia-600, 6px di raggio, altezza 40px; al focus il bordo diventa indaco-400. Etichetta sopra in Label. I numeri usano cifre tabellari. Lo slider usa l'indaco-500 come colore d'accento, l'interruttore è un binario tondo 44×24 (ardesia-600 spento, indaco-500 acceso) con pomello bianco da 20px.
 
+### Testi sulle scene
+
+I testi per i giocatori usano i font inclusi (Cinzel, Cormorant Garamond, IM Fell English, Uncial Antiqua, MedievalSharp, Inter) o quelli caricati; contorno e ombra scalano con la grandezza (contorno 8% in nero-ardesia al 90%, ombra 4% / 12%). Nell'editor lo stage accanto ai campi è la superficie di lavoro: margine di sicurezza tratteggiato bianco al 20%, testo selezionato con contorno indaco-400, gli altri tratteggiati; i testi che partono nascosti sono al 55%; le guide d'aggancio sono linee indaco-300. L'inspector è un riquadro Ardesia Pannello al 60% con ring Linea Console: parole, poi aspetto (font col link "Carica un font", grandezza, colore, allineamento in segmenti icona, contorno e ombra), poi comportamento (compare con la scena, si nasconde dopo).
+
 ### Panel, popover e menu
 
-Panel: Ardesia Pannello all'80%, bordo Linea Console, 12px di raggio, padding 16px, titolo in Title. Popover e guida scorciatoie: Ardesia Pannello pieno, bordo ardesia-700, 8–12px di raggio, padding 16px, ombra galleggiante; non sono modali, si chiudono con Esc o un clic fuori. Il menu "⋯" ha voci in Body con padding 4px attorno.
+Panel: Ardesia Pannello all'80%, bordo Linea Console, 12px di raggio, padding 16px, titolo in Title. Popover e guida scorciatoie: Ardesia Pannello pieno, bordo ardesia-700, 8–12px di raggio, padding 16px, ombra galleggiante; non sono modali, si chiudono con Esc o un clic fuori. Il popover è fisso sullo schermo, sotto o sopra il pulsante, e non viene mai tagliato dalle colonne con lo scroll. Il menu "⋯" ha voci in Body con padding 4px attorno.
 
 ### Movimento
 

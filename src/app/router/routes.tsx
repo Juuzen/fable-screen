@@ -60,6 +60,12 @@ export const routes: RouteObject[] = [
         }),
       },
       {
+        path: 'fonts',
+        lazy: async () => ({
+          Component: (await import('@/features/master/fonts/FontLibraryPage')).FontLibraryPage,
+        }),
+      },
+      {
         path: 'settings',
         lazy: async () => ({
           Component: (await import('@/features/master/settings/SettingsPage')).SettingsPage,
