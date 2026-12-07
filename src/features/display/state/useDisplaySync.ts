@@ -14,10 +14,12 @@ import { useLibraryFeed } from './libraryFeed'
 
 /**
  * Receives the battle (and its visual effects) from the Master window and hands it to the
- * sequencer, which plays actions as sequences and their sounds on impact. Off in demo mode.
+ * sequencer, which plays actions as sequences and their sounds on impact. What is on air
+ * (scene, texts, blackout) does not wait for the sequencer. Off in demo mode.
  */
 export function useDisplaySync(enabled: boolean) {
   const showBattle = useDisplayStore((s) => s.showBattle)
+  const setShow = useDisplayStore((s) => s.setShow)
   const pushFx = useFxStore((s) => s.push)
   const setStage = useChoreoStore((s) => s.setStage)
 
@@ -36,11 +38,17 @@ export function useDisplaySync(enabled: boolean) {
       reducedMotion: () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     })
     const transport = createBroadcastChannelTransport(SYNC_CHANNEL_NAME)
-    const stop = startDisplaySync({ transport, onState: sequencer.enqueue })
+    const stop = startDisplaySync({
+      transport,
+      onState: (battle, events, show) => {
+        setShow(show)
+        sequencer.enqueue(battle, events)
+      },
+    })
     return () => {
       stop()
       transport.close()
       sequencer.dispose()
     }
-  }, [enabled, showBattle, pushFx, setStage])
+  }, [enabled, showBattle, setShow, pushFx, setStage])
 }

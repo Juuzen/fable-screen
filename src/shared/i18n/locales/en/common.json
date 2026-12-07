@@ -415,6 +415,9 @@
     "deleteOnField": "On the field: remove it from the battle before deleting it.",
     "syncHint": "Changes also apply right away to anyone on the field."
   },
+  "areas": {
+    "defaultName": "Battles"
+  },
   "scenes": {
     "create": "New scene",
     "newName": "New scene",
@@ -590,10 +593,11 @@
       "background": "images or looping videos",
       "effect": "videos, ideally .webm with transparency",
       "music": "audio files",
-      "sfx": "short audio files"
+      "sfx": "short audio files",
+      "font": "fonts (.ttf, .otf, .woff, .woff2)"
     },
     "errors": {
-      "unsupported": "Unsupported format: images, videos or audio only.",
+      "unsupported": "Unsupported format: images, videos, audio or fonts only.",
       "wrongShelf": "This file does not fit here: use {{accepts}}.",
       "failed": "Upload failed: browser storage may be full.",
       "dismiss": "Dismiss"

@@ -13,7 +13,8 @@ const TIMEOUT_MS = 8000
  */
 export function probeMedia(file: Blob): Promise<MediaInfo> {
   const kind = kindOfMime(file.type)
-  if (!kind || typeof document === 'undefined') return Promise.resolve(UNKNOWN)
+  // Fonts have no size or length to read.
+  if (!kind || kind === 'font' || typeof document === 'undefined') return Promise.resolve(UNKNOWN)
   const url = URL.createObjectURL(file)
 
   return new Promise<MediaInfo>((resolve) => {

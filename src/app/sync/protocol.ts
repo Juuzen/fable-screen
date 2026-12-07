@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
-import { BattleStateSchema, type BattleEvent } from '@/domain'
+import { BattleStateSchema, ShowStateSchema, type BattleEvent } from '@/domain'
 
 export { SYNC_CHANNEL_NAME } from '@/shared/lib/storageKeys'
-export const PROTOCOL_VERSION = 1
+/** v2 (phase 11): STATE carries what is on air (`show`) next to the battle. */
+export const PROTOCOL_VERSION = 2
 
 const version = z.literal(PROTOCOL_VERSION)
 const displayId = z.string().min(1)
@@ -16,16 +17,18 @@ const HeartbeatSchema = z.object({ v: version, type: z.literal('HEARTBEAT'), dis
 const ByeSchema = z.object({ v: version, type: z.literal('BYE'), displayId })
 
 /**
- * Master → Display: full snapshot of what the players may see, plus the events that led
- * to it (for the choreography of later phases). `session` changes when the Master reloads,
- * `seq` increases within a session so stale or duplicated messages can be ignored.
+ * Master → Display: full snapshot of what the players may see (the scene on air and the
+ * battle), plus the battle events that led to it, for the choreography. `session` changes
+ * when the Master reloads, `seq` increases within a session so stale or duplicated messages
+ * can be ignored.
  */
 const StateSchema = z.object({
   v: version,
   type: z.literal('STATE'),
   session: z.string().min(1),
   seq: z.int().min(1),
-  state: BattleStateSchema,
+  battle: BattleStateSchema,
+  show: ShowStateSchema,
   // Events are produced by our own domain and only drive visuals: typed, not re-validated.
   events: z.array(z.custom<BattleEvent>((e) => typeof e === 'object' && e !== null)),
 })

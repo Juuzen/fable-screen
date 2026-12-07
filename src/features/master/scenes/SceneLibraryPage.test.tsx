@@ -59,6 +59,9 @@ describe('Battle scenes page', () => {
   it('a deleted enemy sheet disappears from the scene', async () => {
     await library.saveScene({
       id: 's',
+      kind: 'battle',
+      areaId: 'area',
+      order: 0,
       name: 'Bosco',
       partyUnitIds: [],
       enemies: [{ unitId: 'gob', count: 3 }],
@@ -76,6 +79,9 @@ describe('Battle scenes page', () => {
   it('lays out the sprites in the live preview, saves them and loads them on the field', async () => {
     await library.saveScene({
       id: 's',
+      kind: 'battle',
+      areaId: 'area',
+      order: 0,
       name: 'Bosco',
       partyUnitIds: ['lyra'],
       enemies: [{ unitId: 'gob', count: 2 }],
@@ -113,7 +119,7 @@ describe('Battle scenes page', () => {
       'enemy',
     )
     await waitFor(async () =>
-      expect((await library.listScenes())[0]?.layout).toEqual({
+      expect((await library.listBattleScenes())[0]?.layout).toEqual({
         'enemy:gob:2': {
           transform: { x: auto!.x + 10, y: auto!.y, scale: 1.5, rotation: 0 },
           depth: 1,
@@ -137,6 +143,9 @@ describe('Battle scenes page', () => {
     const transform = { x: 300, y: 600, scale: 2, rotation: 15 }
     await library.saveScene({
       id: 's',
+      kind: 'battle',
+      areaId: 'area',
+      order: 0,
       name: 'Bosco',
       partyUnitIds: ['lyra'],
       enemies: [{ unitId: 'gob', count: 1 }],
@@ -155,7 +164,7 @@ describe('Battle scenes page', () => {
     await user.click(within(editor).getByRole('button', { name: 'Ripristina layout di default' }))
     await user.click(within(editor).getByRole('button', { name: /Conferma: tutti in formazione/ }))
     await waitFor(async () =>
-      expect((await library.listScenes())[0]?.layout).toEqual({
+      expect((await library.listBattleScenes())[0]?.layout).toEqual({
         'enemy:gob:1': { transform: null, depth: null, flip: true },
       }),
     )

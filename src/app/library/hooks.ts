@@ -1,7 +1,15 @@
 import { useEffect } from 'react'
 
 import { battleStore } from '@/app/store'
-import { partyLeavingField, type BattleScene, type Unit, type UnitKind } from '@/domain'
+import {
+  partyLeavingField,
+  type Area,
+  type BattleScene,
+  type Scene,
+  type ShowDefaults,
+  type Unit,
+  type UnitKind,
+} from '@/domain'
 
 import { library } from './library'
 import { useLiveQuery } from './liveQuery'
@@ -18,8 +26,31 @@ export function useUnit(id: string | null): Unit | undefined {
   )
 }
 
-export function useScenes(): BattleScene[] | undefined {
-  return useLiveQuery(() => library.listScenes(), 'scenes')
+/** Battle scenes by name, whatever their area: what can be loaded on the field. */
+export function useBattleScenes(): BattleScene[] | undefined {
+  return useLiveQuery(() => library.listBattleScenes(), 'scenes:battle')
+}
+
+/** The areas, in the GM's order. */
+export function useAreas(): Area[] | undefined {
+  return useLiveQuery(() => library.listAreas(), 'areas')
+}
+
+/** The scenes of an area in the GM's order (null = none). */
+export function useAreaScenes(areaId: string | null): Scene[] | undefined {
+  return useLiveQuery(
+    async () => (areaId ? library.listScenes(areaId) : []),
+    `scenes:area:${areaId ?? ''}`,
+  )
+}
+
+/** One scene by id (null = none); undefined while loading or when it does not exist. */
+export function useScene(id: string | null): Scene | undefined {
+  return useLiveQuery(async () => (id ? library.getScene(id) : undefined), `scene:${id ?? ''}`)
+}
+
+export function useShowDefaults(): ShowDefaults | undefined {
+  return useLiveQuery(() => library.getShowDefaults(), 'show-defaults')
 }
 
 /**

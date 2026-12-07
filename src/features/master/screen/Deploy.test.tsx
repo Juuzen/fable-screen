@@ -42,6 +42,9 @@ const goblin = createUnit({ id: 'gob', kind: 'enemy', name: 'Goblin', maxHp: 20 
 
 const scene: BattleScene = {
   id: 'porto',
+  kind: 'battle',
+  areaId: 'area',
+  order: 0,
   name: 'Agguato al porto',
   partyUnitIds: ['lyra'],
   enemies: [{ unitId: 'gob', count: 2 }],

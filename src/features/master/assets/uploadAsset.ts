@@ -24,7 +24,13 @@ export const baseName = (fileName: string) => fileName.replace(/\.[^.]+$/, '') |
 export async function uploadAsset(file: File, role: AssetRole): Promise<UploadResult> {
   try {
     const info = await probeMedia(file)
-    const asset = await library.addAsset({ name: baseName(file.name), blob: file, role, ...info })
+    const asset = await library.addAsset({
+      name: baseName(file.name),
+      fileName: file.name,
+      blob: file,
+      role,
+      ...info,
+    })
     askForPersistence()
     return { asset, problem: null }
   } catch (error) {
@@ -41,6 +47,7 @@ export const ACCEPT: Record<AssetRole, string> = {
   effect: 'video/*',
   music: 'audio/*',
   sfx: 'audio/*',
+  font: '.ttf,.otf,.woff,.woff2,font/*',
 }
 
 export function formatBytes(bytes: number): string {

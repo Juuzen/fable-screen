@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useShallow } from 'zustand/shallow'
 
-import { useScenes, useUnits } from '@/app/library/hooks'
+import { useBattleScenes, useUnits } from '@/app/library/hooks'
 import { useBattleActions, useBattleStore } from '@/app/store'
 import { combatantFromUnit, MAX_ENEMY_COPIES, numberedNames, type Side, type Unit } from '@/domain'
 import { Button } from '@/shared/ui/Button'
@@ -39,7 +39,7 @@ function Empty({ text, to, label }: { text: string; to: string; label: string })
 
 function SceneTab() {
   const { t } = useTranslation()
-  const scenes = useScenes()
+  const scenes = useBattleScenes()
   if (!scenes) return null
   if (scenes.length === 0) {
     return (

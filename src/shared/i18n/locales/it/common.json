@@ -415,6 +415,9 @@
     "deleteOnField": "In campo: toglila dalla battaglia prima di eliminarla.",
     "syncHint": "Le modifiche valgono subito anche per chi è in campo."
   },
+  "areas": {
+    "defaultName": "Battaglie"
+  },
   "scenes": {
     "create": "Nuova scena",
     "newName": "Nuova scena",
@@ -590,10 +593,11 @@
       "background": "immagini o video in loop",
       "effect": "video, meglio .webm con trasparenza",
       "music": "file audio",
-      "sfx": "file audio brevi"
+      "sfx": "file audio brevi",
+      "font": "font (.ttf, .otf, .woff, .woff2)"
     },
     "errors": {
-      "unsupported": "Formato non supportato: servono immagini, video o audio.",
+      "unsupported": "Formato non supportato: servono immagini, video, audio o font.",
       "wrongShelf": "Questo file non va bene qui: servono {{accepts}}.",
       "failed": "Caricamento non riuscito: lo spazio del browser potrebbe essere pieno.",
       "dismiss": "Chiudi"

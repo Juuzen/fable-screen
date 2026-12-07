@@ -3,9 +3,9 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 
-import { useScenes } from '@/app/library/hooks'
+import { useBattleScenes } from '@/app/library/hooks'
 import { library } from '@/app/library/library'
-import type { BattleScene } from '@/domain'
+import { createBattleScene, type BattleScene } from '@/domain'
 import { Button } from '@/shared/ui/Button'
 
 import { SceneEditor } from './SceneEditor'
@@ -81,7 +81,7 @@ function SceneList({
 /** Prepared encounters: who fights on both sides, ready to load with one click. */
 export function SceneLibraryPage() {
   const { t } = useTranslation()
-  const scenes = useScenes()
+  const scenes = useBattleScenes()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [createdId, setCreatedId] = useState<string | null>(null)
@@ -92,16 +92,12 @@ export function SceneLibraryPage() {
     setParams(id ? { id } : {}, { replace: true, preventScrollReset: true })
 
   const create = async () => {
-    const scene = await library.saveScene({
-      id: crypto.randomUUID(),
-      name: t('scenes.newName'),
-      partyUnitIds: [],
-      enemies: [],
-      backgroundAssetId: null,
-      musicAssetId: null,
-      layout: {},
-      updatedAt: 0,
-    })
+    // Until the scene direction (phase 13) lets the GM choose, new battles go to the first area.
+    const area = await library.ensureArea(t('areas.defaultName'))
+    const scene = await library.addScene(
+      createBattleScene(crypto.randomUUID(), t('scenes.newName')),
+      area.id,
+    )
     setCreatedId(scene.id)
     select(scene.id)
   }

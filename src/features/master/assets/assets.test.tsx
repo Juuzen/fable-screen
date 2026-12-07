@@ -99,6 +99,9 @@ describe('asset library', () => {
     const theme = await library.addAsset({ name: 'Tema', blob: ogg('tema.ogg'), role: 'music' })
     await library.saveScene({
       id: 'porto',
+      kind: 'battle',
+      areaId: 'area',
+      order: 0,
       name: 'Porto',
       partyUnitIds: [],
       enemies: [],
@@ -114,7 +117,7 @@ describe('asset library', () => {
     expect(await within(row).findByText(/Usato in 1 punto/)).toBeInTheDocument()
     await user.click(within(row).getByRole('button', { name: 'Conferma: elimina' }))
     await waitFor(async () => expect(await library.listAssets()).toEqual([]))
-    expect((await library.listScenes())[0]?.musicAssetId).toBeNull()
+    expect((await library.listBattleScenes())[0]?.musicAssetId).toBeNull()
   })
 })
 

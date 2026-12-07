@@ -3,9 +3,10 @@ import { Dexie, type Table } from 'dexie'
 import {
   enemyLayoutKey,
   partyLayoutKey,
+  type Area,
   type AssetMeta,
-  type BattleScene,
   type CustomEffect,
+  type Scene,
   type SceneSprite,
   type Unit,
 } from '@/domain'
@@ -23,14 +24,22 @@ export type AssetBlobRow = { id: string; data: ArrayBuffer; mime: string }
 export type SettingRow = { key: string; value: unknown }
 
 /**
- * Preparation libraries in IndexedDB: unit sheets (party and bestiary), battle scenes, and
- * (since v2) the GM's files, custom effects and sound settings. Rows are validated with Zod
+ * Name of the area that receives the battle scenes made before areas existed (v4). The GM can
+ * rename it; it is written once, in the app's default language.
+ */
+export const LEGACY_SCENES_AREA_NAME = 'Battaglie'
+
+/**
+ * Preparation libraries in IndexedDB: unit sheets (party and bestiary), scenes, and (since
+ * v2) the GM's files, custom effects and sound settings, (since v4) the areas grouping the
+ * scenes. Rows are validated with Zod
  * when read (see app/library), so a bad row never reaches the UI. The Display reads the same
  * database (same origin), so files never travel through the sync channel.
  */
 export class LibraryDb extends Dexie {
   units!: Table<Unit, string>
-  scenes!: Table<BattleScene, string>
+  areas!: Table<Area, string>
+  scenes!: Table<Scene, string>
   assets!: Table<AssetMeta, string>
   assetBlobs!: Table<AssetBlobRow, string>
   effects!: Table<CustomEffect, string>
@@ -66,6 +75,34 @@ export class LibraryDb extends Dexie {
           scene.layout = flippedLayout(scene, flipped)
         })
     })
+    // v4: scenes are grouped in areas and become battle or narrative. The scenes made so far
+    // are all battles: they go, by name, into one area.
+    this.version(4)
+      .stores({
+        areas: 'id, order',
+        scenes: 'id, areaId, [areaId+order], name',
+      })
+      .upgrade(async (tx) => {
+        const scenes: Record<string, unknown>[] = await tx.table('scenes').toArray()
+        if (scenes.length === 0) return
+        const areaId = crypto.randomUUID()
+        await tx.table('areas').add({
+          id: areaId,
+          name: LEGACY_SCENES_AREA_NAME,
+          coverAssetId: null,
+          order: 0,
+          updatedAt: Date.now(),
+        } satisfies Area)
+        const byName = (a: Record<string, unknown>, b: Record<string, unknown>) =>
+          String(a.name).localeCompare(String(b.name))
+        await tx
+          .table('scenes')
+          .bulkPut(
+            scenes
+              .sort(byName)
+              .map((scene, order) => ({ ...scene, kind: 'battle', areaId, order })),
+          )
+      })
   }
 }
 

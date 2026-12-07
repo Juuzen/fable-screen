@@ -1,4 +1,4 @@
-import type { BattleEvent, BattleState } from '@/domain'
+import type { BattleEvent, BattleState, ShowState } from '@/domain'
 
 import { parseSyncMessage, PROTOCOL_VERSION } from './protocol'
 import type { SyncTransport } from './transport'
@@ -7,7 +7,8 @@ export const HEARTBEAT_INTERVAL_MS = 4_000
 
 type Options = {
   transport: SyncTransport
-  onState: (state: BattleState, events: BattleEvent[]) => void
+  /** A new snapshot: the battle with the events that led to it, and what is on air. */
+  onState: (battle: BattleState, events: BattleEvent[], show: ShowState) => void
   displayId?: string
 }
 
@@ -37,7 +38,7 @@ export function startDisplaySync({
     }
     if (message.seq <= lastSeq) return // stale or duplicate
     lastSeq = message.seq
-    onState(message.state, message.events)
+    onState(message.battle, message.events, message.show)
   })
 
   const say = (type: 'HELLO' | 'HEARTBEAT' | 'BYE') =>

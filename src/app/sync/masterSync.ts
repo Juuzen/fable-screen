@@ -1,6 +1,7 @@
 import { projectEventsForPlayers, projectForPlayers, type BattleEvent } from '@/domain'
 
 import type { BattleStore } from '../store/battleStore'
+import type { ShowStore } from '../store/showStore'
 import { parseSyncMessage, PROTOCOL_VERSION } from './protocol'
 import type { SyncTransport } from './transport'
 
@@ -10,6 +11,7 @@ const SWEEP_INTERVAL_MS = 2_000
 
 type Options = {
   store: BattleStore
+  showStore: ShowStore
   transport: SyncTransport
   /** Called whenever the number of connected Displays changes. */
   onDisplaysChange?: (count: number) => void
@@ -17,12 +19,13 @@ type Options = {
 }
 
 /**
- * Master side of the bridge: publishes a projected snapshot (what players may see)
- * after every change, answers Displays that say HELLO, and tracks which are alive.
- * Returns a stop function.
+ * Master side of the bridge: publishes a snapshot of what players may see (the projected
+ * battle and the show) after every change of either, answers Displays that say HELLO, and
+ * tracks which are alive. Returns a stop function.
  */
 export function startMasterSync({
   store,
+  showStore,
   transport,
   onDisplaysChange,
   now = Date.now,
@@ -38,7 +41,8 @@ export function startMasterSync({
       type: 'STATE',
       session,
       seq,
-      state: projectForPlayers(store.getState().battle),
+      battle: projectForPlayers(store.getState().battle),
+      show: showStore.getState().show,
       events,
     })
   }
@@ -52,6 +56,7 @@ export function startMasterSync({
   const stopChanges = store.changes.subscribe((change) => {
     publish(projectEventsForPlayers(change.events, change.state))
   })
+  const stopShowChanges = showStore.changes.subscribe(() => publish([]))
 
   const stopMessages = transport.subscribe((data) => {
     const message = parseSyncMessage(data)
@@ -86,6 +91,7 @@ export function startMasterSync({
   return () => {
     clearInterval(sweep)
     stopChanges()
+    stopShowChanges()
     stopMessages()
   }
 }
