@@ -5,7 +5,8 @@ import { useSearchParams } from 'react-router'
 import { isDesktop } from '@/app/platform/desktop'
 import { AssetSourceContext } from '@/infra/assets/assetResolver'
 
-import { displayAudio, useDisplayMusic } from './audio/displayAudio'
+import { displayAudio, useProgramAudio } from './audio/displayAudio'
+import { VideoSoundContext } from './audio/videoSound'
 import { demoBattle } from './demo/demoBattle'
 import { advanceDemoShow, DEMO_STEP_MS, demoShowStart, withDemoPictures } from './demo/demoScene'
 import { FxContext } from './fx/fxContext'
@@ -59,7 +60,7 @@ export function DisplayPage() {
 
   useDisplaySync(!isDemo)
   useLibraryFeedSync()
-  useDisplayMusic(battle, show)
+  useProgramAudio(battle, show)
   useSceneDemo(isSceneDemo)
 
   useEffect(() => {
@@ -75,7 +76,9 @@ export function DisplayPage() {
       <Stage>
         {battle ? (
           <FxContext value={{ items: fxItems, remove: removeFx }}>
-            <ProgramScreen battle={battle} show={show} />
+            <VideoSoundContext value={displayAudio()}>
+              <ProgramScreen battle={battle} show={show} />
+            </VideoSoundContext>
           </FxContext>
         ) : (
           // No dashboard yet: same waiting screen, plus a discreet hint for the GM.

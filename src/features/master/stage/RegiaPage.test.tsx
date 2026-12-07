@@ -243,6 +243,37 @@ describe('Regia', () => {
     await waitFor(() => expect(battleStore.getState().battle.phase).toBe('active'))
   })
 
+  it('says what the players hear, mutes, and lets the blackout take the music', async () => {
+    const theme = await library.addAsset({
+      name: 'Tema del porto',
+      blob: new Blob(['x'], { type: 'audio/ogg' }),
+      role: 'music',
+    })
+    const molo = await library.getScene('molo')
+    if (molo?.kind === 'narrative') {
+      await library.saveScene({ ...molo, audio: { ...molo.audio, assetId: theme.id } })
+    }
+    const user = userEvent.setup()
+    renderMaster('/master/stage')
+
+    // The preview says what the scene will sound like, before it goes on air.
+    const preview = await screen.findByRole('region', { name: 'Anteprima' })
+    expect(await within(preview).findByText('Tema del porto')).toBeInTheDocument()
+
+    const onAir = screen.getByRole('region', { name: /^In onda/ })
+    expect(within(onAir).getByText('Nessuna musica')).toBeInTheDocument()
+    await user.click(within(preview).getByRole('button', { name: /^Manda in onda/ }))
+    expect(await within(onAir).findByText('Tema del porto')).toBeInTheDocument()
+
+    await user.click(within(onAir).getByRole('button', { name: 'Silenzia' }))
+    expect(battleStore.getState().battle.presentation.audio.muted).toBe(true)
+
+    await user.click(within(onAir).getByRole('button', { name: 'Anche la musica' }))
+    expect(live().blackout).toEqual({ on: false, withAudio: true })
+    await user.keyboard('b')
+    expect(live().blackout).toEqual({ on: true, withAudio: true })
+  })
+
   it('without areas, offers to create the first one', async () => {
     await Promise.all([library.db.areas.clear(), library.db.scenes.clear()])
     const user = userEvent.setup()

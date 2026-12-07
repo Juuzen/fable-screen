@@ -695,7 +695,13 @@
       "ended": "Battle over",
       "waiting": "Waiting for the battle",
       "show": "What to show",
-      "battleShort": "Battle"
+      "battleShort": "Battle",
+      "music": "Music",
+      "noMusic": "No music",
+      "videoSound": "Video sound",
+      "volumes": "Volumes",
+      "blackoutAudio": "Music too",
+      "blackoutAudioHint": "The black screen fades the music out too; effects stay."
     }
   },
   "sceneEditor": {
@@ -707,20 +713,36 @@
     "name": "Scene name",
     "namePlaceholder": "E.g. The pier at dawn",
     "picture": "Image or video",
-    "pictureHint": "Full screen for the players. Videos and GIFs loop; videos stay muted.",
+    "pictureHint": "Full screen for the players. Videos and GIFs loop; videos are silent unless you turn their sound on below, under Music.",
     "transition": "Crossfade in",
-    "transitionDefault": "Default ({{seconds}} s)",
     "cut": "Hard cut",
     "seconds": "{{seconds}} s",
     "transitionHint": "How long the change to this scene lasts, from the previous scene or from a battle.",
-    "liveHint": "Changes reach the player screen at once."
+    "liveHint": "Changes reach the player screen at once.",
+    "default": "Default ({{value}})",
+    "audio": "Music",
+    "music": "Scene music",
+    "musicHint": "Loops while the scene is on air. If the next scene has the same track it carries on without a break; if it has none, it fades out.",
+    "videoSound": "Video sound",
+    "videoSoundHint": "The video plays its sound along with the music, at the same volumes and with the same fades.",
+    "fadeIn": "Fade in",
+    "crossfade": "Crossfade",
+    "fadeOut": "Fade out",
+    "fadesHint": "Fade in: from silence. Crossfade: how long this track overlaps the previous one; with none, the previous one fades out and then this one starts. Fade out: into silence, when the next scene has no music.",
+    "noFade": "None",
+    "noCrossfade": "None: one after the other"
   },
   "settings": {
-    "intro": "Scene defaults and, in the desktop app, the monitor of the player screen.",
+    "intro": "Default picture and music timings of the scenes and, in the desktop app, the monitor of the player screen.",
     "scenes": "Scenes",
     "scenesHint": "They apply to every scene that sets none of its own.",
     "transition": "Crossfade between scenes",
     "display": "Player screen",
-    "displayHint": "The monitor the player screen opens on, full screen."
+    "displayHint": "The monitor the player screen opens on, full screen.",
+    "crossfade": "Crossfade between tracks",
+    "fadeIn": "Music fade in",
+    "fadeOut": "Music fade out",
+    "music": "Scene music",
+    "musicHint": "They apply to every scene that sets none of its own. The crossfade is how long two tracks overlap; with none, one fades out and then the other starts."
   }
 }

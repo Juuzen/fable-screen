@@ -333,9 +333,9 @@ Il Display mostra quello che è in onda: la scena narrativa o la battaglia. Lo d
   - altrimenti → lo schermo di battaglia di sempre (attesa in preparazione, poi la battaglia), con chiave `battle`. Finché nessuna scena è mai andata in onda, chi usa solo le battaglie vede lo schermo come prima.
 - **Dissolvenza incrociata**: `AnimatePresence` **senza** `mode="wait"`, una chiave per `cue`. Lo strato nuovo sta sopra (z-index = `cue`) e sfuma da 0 a 1 in `live.transitionSeconds`; quello vecchio resta pieno sotto e se ne va quando l'altro è coperto. Sfumare solo lo strato entrante evita il calo di luminosità a metà. La stessa durata vale per l'entrata e l'uscita della battaglia; con `0` il taglio è netto.
 - **Attesa del file**: lo strato nuovo aspetta che l'immagine sia caricata (`onLoad`) o che il video abbia il primo fotogramma (`onLoadedData`), al massimo `READY_TIMEOUT_MS` (1,5 s). Una scena senza immagine, o con il file cancellato, è nera e parte subito. `useAssetLoad` distingue "in caricamento" (`undefined`) da "assente" (`null`).
-- **Schermo nero**: uno strato sopra tutto, con dissolvenza di `BLACKOUT_FADE_SECONDS` (0,8 s). La musica resta finché la fase 14 non gestisce `withAudio`.
+- **Schermo nero**: uno strato sopra tutto, con dissolvenza di `BLACKOUT_FADE_SECONDS` (0,8 s). Con `withAudio` sfuma anche la musica (fase 14).
 - **Movimento ridotto**: con `prefers-reduced-motion` le dissolvenze durano al massimo 0,2 s.
-- **Musica**: quella di battaglia suona solo quando la battaglia è sullo schermo; con una scena narrativa in onda sfuma. La musica delle scene arriva nella fase 14.
+- **Musica**: quella di battaglia suona solo quando la battaglia è sullo schermo; con una scena narrativa in onda suona quella della scena. La musica delle scene è descritta nella fase 14.
 - **Battaglia e scena** (`app/show/battleLink.ts`, montato nella shell del Master): lo schermo segue la fase della battaglia. Preparare una battaglia lascia in onda la scena; "Inizia battaglia" manda `ENTER_BATTLE`; "Termina scena" (ritorno alla preparazione) manda `EXIT_BATTLE` e si torna alla scena di prima con la sua dissolvenza. Il banner dell'esito fa parte della battaglia, e "Riprendi" resta sulla battaglia.
 - **Anteprima del Master**: mostra lo stesso `ProgramScreen`; la barra dice "Schermo nero", "In onda: <scena>" o "In attesa".
 - **Nomi**: la sezione "Controllo schermo" si chiama ora "Battaglia" (rotta `battle` dalla fase 13).
@@ -356,6 +356,16 @@ La home del Master (`features/master/stage/`): tre colonne da 1024 px di contenu
 - **Impostazioni** (`settings/`): la dissolvenza predefinita delle scene e, nell'app desktop, il monitor dello schermo giocatori (con un solo monitor lo dice, invece di nascondere la scelta).
 - **Sidebar**: Dal vivo (Regia, Battaglia), Preparazione (Party, Nemici), Libreria (Audio, Immagini e video), Sistema (Impostazioni); Alt+1…7.
 
+## Audio di scena (fase 14)
+
+La musica segue ciò che è in onda, con le dissolvenze della scena.
+
+- **Motore** (`infra/audio/audioEngine.ts`): `playMusic(assetId, { loop, fadeIn, fadeOut, crossfade })`. Silenzio → traccia: sale in `fadeIn`. Traccia → silenzio: scende nel `fadeOut` della traccia che esce (ognuna ricorda il suo). A → B: con `crossfade > 0` le due si sovrappongono per quella durata; con 0, A scende nel suo `fadeOut` e B parte dopo, salendo in `fadeIn`. La stessa traccia continua e prende il nuovo `fadeOut`. Un contatore di richieste scarta i file caricati in ritardo. Grafo: tracce e suono dei video → `music` → `silence` (schermo nero) → `master` (muto); effetti → `master`.
+- **Cosa suona** (`display/audio/programMusic.ts`): una scena narrativa suona la sua traccia (nessuna: sfuma); lo schermo di battaglia la musica della battaglia (`musicFor`). I tempi sono sempre quelli della scena in onda, anche entrando e uscendo dalla battaglia; senza scena, quelli di sempre (1,5 s). `useProgramAudio` nel Display li applica, insieme a volumi, muto e schermo nero.
+- **Schermo nero con la musica**: `blackout.withAudio` porta a zero il canale musica in `BLACKOUT_FADE_SECONDS`; gli effetti restano.
+- **Suono dei video** (`display/audio/videoSound.ts`): una scena con `media.videoAudio` toglie il muto al suo video e lo collega al canale musica (`attachElement`), salendo nel `fadeIn` della scena; quando il suo strato inizia a uscire (`useIsPresent`) scende nel `fadeOut`. Il motore arriva da `VideoSoundContext`, che fornisce solo il Display: nelle anteprime del Master i video restano muti.
+- **Master**: nell'editor della scena la sezione Musica (traccia, suono del video se l'immagine è un video, Entrata, Incrocio e Uscita, predefinite o proprie; visibili solo se c'è qualcosa da sentire). In Impostazioni i valori predefiniti. Nella Regia l'anteprima dice la traccia della scena selezionata; il monitor In onda dice cosa si sente, con Silenzia, Volumi e "Anche la musica" accanto a Schermo nero.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -374,6 +384,6 @@ La home del Master (`features/master/stage/`): tre colonne da 1024 px di contenu
 | 11   | Modello Area → Scena (narrativa o battaglia), stato "in onda" del Master, protocollo di sincronizzazione v2                                                                      | ✅    |
 | 12   | Display: scene narrative a tutto schermo, dissolvenza incrociata tra scene, schermo nero, ritorno dalla battaglia                                                                | ✅    |
 | 13   | Regia (nuova home): aree e scene, anteprima, "Manda in onda", scorciatoie, trascinamento                                                                                         | ✅    |
-| 14   | Audio di scena: fade in, fade out e dissolvenza incrociata configurabili, audio dei video                                                                                        |       |
+| 14   | Audio di scena: fade in, fade out e dissolvenza incrociata configurabili, audio dei video                                                                                        | ✅    |
 | 15   | Testi in sovrimpressione: stile, font inclusi e caricati, posizione libera, comparsa e scomparsa automatiche o manuali, testo rapido                                             |       |
 | 16   | Import/export di aree e backup completo                                                                                                                                          |       |

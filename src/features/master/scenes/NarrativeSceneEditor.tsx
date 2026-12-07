@@ -1,7 +1,8 @@
 import { Radio } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAssetMeta } from '@/app/library/assetHooks'
 import { useShowDefaults } from '@/app/library/hooks'
 import { library } from '@/app/library/library'
 import { goLive } from '@/app/show/liveScene'
@@ -15,17 +16,14 @@ import {
 } from '@/domain'
 import { NarrativeScene, ScaledStage } from '@/features/display'
 import { Button } from '@/shared/ui/Button'
-import { TextField } from '@/shared/ui/fields'
+import { TextField, Toggle } from '@/shared/ui/fields'
 
-import { SELECT } from '../action/pickers'
 import { AssetPicker } from '../assets/AssetPicker'
 import { useAutosave } from '../library/useAutosave'
 import { SaveIndicator } from '../library/SaveIndicator'
 import { DeleteSceneButton } from './DeleteSceneButton'
-
-/** Crossfade choices offered for a scene, in seconds; "" = the default of the settings. */
-const TRANSITIONS = [0, 0.5, 1, 1.5, 2, 3, 5, 8] as const
-const DEFAULT = ''
+import { FADE_CHOICES, TRANSITION_CHOICES } from './secondsChoices'
+import { SecondsSelect } from './SecondsSelect'
 
 type Props = {
   scene: NarrativeSceneData
@@ -34,19 +32,22 @@ type Props = {
 }
 
 /**
- * A narrative scene: its name, its picture (image, animated GIF or looping video) and how it
- * crossfades in. Saves by itself; the preview beside it is what the players would see.
+ * A narrative scene: its name, its picture (image, animated GIF or looping video), how it
+ * crossfades in, and its music with its fades. Saves by itself; the preview beside it is what
+ * the players would see.
  */
 export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props) {
   const { t } = useTranslation()
-  const transitionId = useId()
   const defaults = useShowDefaults() ?? DEFAULT_SHOW_DEFAULTS
   const [draft, setDraft] = useState(() => ({
     name: scene.name,
     media: scene.media,
     transitionSeconds: scene.transitionSeconds,
+    audio: scene.audio,
   }))
   const set = (changes: Partial<typeof draft>) => setDraft((d) => ({ ...d, ...changes }))
+  const setAudio = (changes: Partial<typeof draft.audio>) =>
+    setDraft((d) => ({ ...d, audio: { ...d.audio, ...changes } }))
   // A file deleted from the library is cleared here too.
   const file = scene.media?.assetId ?? null
   const [seenFile, setSeenFile] = useState(file)
@@ -54,6 +55,16 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
     setSeenFile(file)
     set({ media: scene.media })
   }
+  const track = scene.audio.assetId
+  const [seenTrack, setSeenTrack] = useState(track)
+  if (seenTrack !== track) {
+    setSeenTrack(track)
+    setAudio({ assetId: track })
+  }
+  const isVideo = useAssetMeta(draft.media?.assetId ?? null)?.kind === 'video'
+  const videoSound = isVideo && (draft.media?.videoAudio ?? false)
+  // Fades only matter when there is something to hear.
+  const audible = draft.audio.assetId !== null || videoSound
 
   const parsed = NarrativeSceneSchema.safeParse({ ...scene, ...draft, updatedAt: 0 })
   const status = useAutosave(parsed.success ? parsed.data : null, library.saveScene)
@@ -100,30 +111,75 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
         </section>
 
         <section className="flex flex-col gap-2 border-t border-slate-800 pt-6">
-          <label
-            htmlFor={transitionId}
-            className="text-xs font-medium tracking-wide text-slate-400 uppercase"
-          >
-            {t('sceneEditor.transition')}
-          </label>
-          <select
-            id={transitionId}
-            className={`${SELECT} max-w-xs`}
-            value={draft.transitionSeconds === null ? DEFAULT : String(draft.transitionSeconds)}
-            onChange={(e) =>
-              set({ transitionSeconds: e.target.value === DEFAULT ? null : Number(e.target.value) })
-            }
-          >
-            <option value={DEFAULT}>
-              {t('sceneEditor.transitionDefault', { seconds: defaults.transitionSeconds })}
-            </option>
-            {TRANSITIONS.map((s) => (
-              <option key={s} value={String(s)}>
-                {s === 0 ? t('sceneEditor.cut') : t('sceneEditor.seconds', { seconds: s })}
-              </option>
-            ))}
-          </select>
+          <SecondsSelect
+            label={t('sceneEditor.transition')}
+            value={draft.transitionSeconds}
+            onChange={(transitionSeconds) => set({ transitionSeconds })}
+            choices={TRANSITION_CHOICES}
+            zeroLabel={t('sceneEditor.cut')}
+            defaultSeconds={defaults.transitionSeconds}
+            className="max-w-xs"
+          />
           <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.transitionHint')}</p>
+        </section>
+
+        <section
+          aria-labelledby={`music-${scene.id}`}
+          className="flex flex-col gap-4 border-t border-slate-800 pt-6"
+        >
+          <h3 id={`music-${scene.id}`} className="font-display text-lg font-semibold tracking-wide">
+            {t('sceneEditor.audio')}
+          </h3>
+          <div className="flex flex-col gap-1.5">
+            <AssetPicker
+              role="music"
+              label={t('sceneEditor.music')}
+              value={draft.audio.assetId}
+              onChange={(assetId) => setAudio({ assetId })}
+            />
+            <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.musicHint')}</p>
+          </div>
+          {isVideo && draft.media && (
+            <Toggle
+              label={t('sceneEditor.videoSound')}
+              description={t('sceneEditor.videoSoundHint')}
+              checked={draft.media.videoAudio}
+              onChange={(videoAudio) =>
+                draft.media && set({ media: { ...draft.media, videoAudio } })
+              }
+            />
+          )}
+          {audible && (
+            <div className="flex flex-col gap-2">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <SecondsSelect
+                  label={t('sceneEditor.fadeIn')}
+                  value={draft.audio.fadeInSeconds}
+                  onChange={(fadeInSeconds) => setAudio({ fadeInSeconds })}
+                  choices={FADE_CHOICES}
+                  zeroLabel={t('sceneEditor.noFade')}
+                  defaultSeconds={defaults.fadeInSeconds}
+                />
+                <SecondsSelect
+                  label={t('sceneEditor.crossfade')}
+                  value={draft.audio.crossfadeSeconds}
+                  onChange={(crossfadeSeconds) => setAudio({ crossfadeSeconds })}
+                  choices={FADE_CHOICES}
+                  zeroLabel={t('sceneEditor.noCrossfade')}
+                  defaultSeconds={defaults.crossfadeSeconds}
+                />
+                <SecondsSelect
+                  label={t('sceneEditor.fadeOut')}
+                  value={draft.audio.fadeOutSeconds}
+                  onChange={(fadeOutSeconds) => setAudio({ fadeOutSeconds })}
+                  choices={FADE_CHOICES}
+                  zeroLabel={t('sceneEditor.noFade')}
+                  defaultSeconds={defaults.fadeOutSeconds}
+                />
+              </div>
+              <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.fadesHint')}</p>
+            </div>
+          )}
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">

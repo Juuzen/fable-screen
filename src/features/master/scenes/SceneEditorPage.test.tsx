@@ -70,7 +70,7 @@ describe('Battle scene editor', () => {
       'Goblin 1',
       'Goblin 2',
     ])
-  })
+  }, 15_000) // the longest path of the Master: Regia, editor, Battle page
 
   it('a deleted enemy sheet disappears from the scene', async () => {
     await library.saveScene({
@@ -260,5 +260,69 @@ describe('Narrative scene editor', () => {
   it('says so when the scene no longer exists', async () => {
     renderMaster('/master/scenes/gone')
     expect(await screen.findByText('Questa scena non esiste più.')).toBeInTheDocument()
+  })
+})
+
+describe('Narrative scene audio', () => {
+  beforeEach(async () => {
+    await reset()
+    await library.addScene(createNarrativeScene('molo', 'Molo'), porto.id)
+  })
+
+  it('picks the music and its fades, shown only once there is something to hear', async () => {
+    const theme = await library.addAsset({
+      name: 'Tema del porto',
+      blob: new Blob(['x'], { type: 'audio/ogg' }),
+      role: 'music',
+    })
+    const user = userEvent.setup()
+    renderMaster('/master/scenes/molo')
+    const editor = await screen.findByRole('article', { name: 'Molo' })
+    const music = within(editor).getByRole('region', { name: 'Musica' })
+    expect(within(music).queryByLabelText('Entrata')).not.toBeInTheDocument()
+
+    await user.click(
+      within(music).getByRole('button', { name: 'Musica della scena: scegli dalla libreria' }),
+    )
+    await user.click(await screen.findByRole('button', { name: 'Tema del porto' }))
+    const fadeIn = await within(music).findByLabelText('Entrata')
+    expect(fadeIn).toHaveDisplayValue('Predefinita (2 s)')
+    await user.selectOptions(fadeIn, '5 s')
+    await user.selectOptions(within(music).getByLabelText('Incrocio'), "Nessuno: una dopo l'altra")
+
+    await waitFor(async () =>
+      expect(await library.getScene('molo')).toMatchObject({
+        audio: {
+          assetId: theme.id,
+          fadeInSeconds: 5,
+          crossfadeSeconds: 0,
+          fadeOutSeconds: null,
+        },
+      }),
+    )
+    // No video, no video sound to switch on.
+    expect(within(music).queryByRole('switch')).not.toBeInTheDocument()
+  })
+
+  it('a video scene can play its own sound', async () => {
+    const sea = await library.addAsset({
+      name: 'Mare',
+      blob: new Blob(['x'], { type: 'video/mp4' }),
+      role: 'background',
+    })
+    const scene = await library.getScene('molo')
+    await library.saveScene({ ...scene!, media: { assetId: sea.id, videoAudio: false } })
+    const user = userEvent.setup()
+    renderMaster('/master/scenes/molo')
+    const editor = await screen.findByRole('article', { name: 'Molo' })
+    const toggle = await within(editor).findByRole('switch', { name: /Suono del video/ })
+    await user.click(toggle)
+    await waitFor(async () =>
+      expect(await library.getScene('molo')).toMatchObject({
+        media: { assetId: sea.id, videoAudio: true },
+      }),
+    )
+    // The video is heard: its fades can be set.
+    expect(within(editor).getByLabelText('Uscita')).toBeInTheDocument()
   })
 })

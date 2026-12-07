@@ -1,8 +1,9 @@
-import { Pencil, Radio, Swords } from 'lucide-react'
+import { Music, Pencil, Radio, Swords } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
+import { useAssetMeta } from '@/app/library/assetHooks'
 import { useShowDefaults, useUnits } from '@/app/library/hooks'
 import { goLive } from '@/app/show/liveScene'
 import { useBattleActions, useBattleStore, useShowStore } from '@/app/store'
@@ -136,21 +137,33 @@ function BattlePreview({ scene }: { scene: BattleScene }) {
 /** Name, one fact (timing or line-up) and the way to the editor. */
 function SceneFacts({ scene, children }: { scene: Scene; children: string }) {
   const { t } = useTranslation()
+  const trackId = scene.kind === 'narrative' ? scene.audio.assetId : scene.musicAssetId
+  const track = useAssetMeta(trackId)?.name
+  const videoSound = scene.kind === 'narrative' && (scene.media?.videoAudio ?? false)
+  const sound = [track, videoSound ? t('stage.onAir.videoSound') : null].filter(Boolean)
   return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="flex min-w-0 flex-col">
-        <h3 className="font-display truncate text-lg font-semibold tracking-wide text-slate-50">
+    <div className="flex min-w-0 flex-col">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="font-display min-w-0 truncate text-lg font-semibold tracking-wide text-slate-50">
           {scene.name}
         </h3>
-        <p className="text-sm text-slate-400 tabular-nums">{children}</p>
+        <Link
+          to={scenePath(scene.id)}
+          className="-mt-0.5 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+        >
+          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('stage.preview.edit')}
+        </Link>
       </div>
-      <Link
-        to={scenePath(scene.id)}
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
-      >
-        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-        {t('stage.preview.edit')}
-      </Link>
+      <p className="flex min-w-0 items-center gap-1.5 text-sm text-slate-400">
+        <span className="shrink-0 tabular-nums">{children}</span>
+        <span aria-hidden="true">·</span>
+        <Music className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className="sr-only">{t('stage.onAir.music')}:</span>
+        <span className={`truncate ${sound.length > 0 ? 'text-slate-200' : ''}`}>
+          {sound.length > 0 ? sound.join(' · ') : t('stage.onAir.noMusic')}
+        </span>
+      </p>
     </div>
   )
 }
