@@ -93,8 +93,11 @@ export function createBlobAssetSource(
 
 export const AssetSourceContext = createContext<AssetSource>(nullSource)
 
-/** The file behind an id (null id = none); null while loading or when it does not exist. */
-export function useAsset(assetId: string | null): ResolvedAsset | null {
+/**
+ * The file behind an id, telling loading apart from missing: undefined while it loads, null
+ * when there is no id or no such file.
+ */
+export function useAssetLoad(assetId: string | null): ResolvedAsset | null | undefined {
   const source = useContext(AssetSourceContext)
   const resolved = useSyncExternalStore(source.subscribe, () =>
     assetId === null ? null : source.peek(assetId),
@@ -102,7 +105,12 @@ export function useAsset(assetId: string | null): ResolvedAsset | null {
   useEffect(() => {
     if (assetId !== null) source.load(assetId)
   }, [source, assetId])
-  return resolved ?? null
+  return resolved
+}
+
+/** The file behind an id (null id = none); null while loading or when it does not exist. */
+export function useAsset(assetId: string | null): ResolvedAsset | null {
+  return useAssetLoad(assetId) ?? null
 }
 
 export function useAssetUrl(assetId: string | null): string | null {

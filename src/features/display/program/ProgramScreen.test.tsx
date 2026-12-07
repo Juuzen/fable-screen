@@ -1,0 +1,179 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  applyShowCommand,
+  createEmptyBattle,
+  createEmptyShow,
+  createNarrativeScene,
+  DEFAULT_SHOW_DEFAULTS,
+  resolveLiveScene,
+  type LiveScene,
+  type NarrativeScene,
+  type ShowCommand,
+  type ShowState,
+} from '@/domain'
+import { AssetResolverProvider } from '@/infra/assets/AssetResolverProvider'
+import type { ResolvedAsset } from '@/infra/assets/assetResolver'
+
+import { demoBattle } from '../demo/demoBattle'
+import { programOf, transitionSecondsOf } from './program'
+import { ProgramScreen, READY_TIMEOUT_MS } from './ProgramScreen'
+
+function scene(id: string, patch: Partial<NarrativeScene> = {}): LiveScene {
+  const base = createNarrativeScene(id, id) as NarrativeScene
+  return resolveLiveScene(
+    { ...base, areaId: 'a', order: 0, updatedAt: 0, ...patch },
+    DEFAULT_SHOW_DEFAULTS,
+  )
+}
+
+const pictured = (id: string) => scene(id, { media: { assetId: `${id}.png`, videoAudio: false } })
+
+const play = (...commands: ShowCommand[]): ShowState =>
+  commands.reduce(applyShowCommand, createEmptyShow())
+
+const files = (id: string): ResolvedAsset | null =>
+  id === 'gone.png' ? null : { url: `blob:${id}`, kind: id.endsWith('.mp4') ? 'video' : 'image' }
+
+function renderProgram(show: ShowState | null, battle = createEmptyBattle()) {
+  const ui = (s: ShowState | null, b = battle) => (
+    <AssetResolverProvider resolver={files}>
+      <ProgramScreen battle={b} show={s} />
+    </AssetResolverProvider>
+  )
+  const result = render(ui(show))
+  return { ...result, update: (s: ShowState | null, b = battle) => result.rerender(ui(s, b)) }
+}
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('programOf', () => {
+  it('shows the battle screen until a scene goes on air, and while a battle holds the screen', () => {
+    expect(programOf(null).kind).toBe('battle')
+    expect(programOf(createEmptyShow()).kind).toBe('battle')
+    expect(programOf(play({ type: 'GO_LIVE', scene: scene('molo') }))).toMatchObject({
+      kind: 'scene',
+      key: 'scene:1',
+    })
+    expect(
+      programOf(play({ type: 'GO_LIVE', scene: scene('molo') }, { type: 'ENTER_BATTLE' })),
+    ).toEqual({ kind: 'battle', key: 'battle' })
+  })
+
+  it('gives every cue its own key, so the same scene sent again crossfades too', () => {
+    const once = play({ type: 'GO_LIVE', scene: scene('molo') })
+    const twice = applyShowCommand(once, { type: 'GO_LIVE', scene: scene('molo') })
+    expect(programOf(once).key).not.toBe(programOf(twice).key)
+  })
+})
+
+describe('transitionSecondsOf', () => {
+  it("uses the live scene's transition, kept short with reduced motion", () => {
+    const show = play({ type: 'GO_LIVE', scene: scene('molo', { transitionSeconds: 4 }) })
+    expect(transitionSecondsOf(show, false)).toBe(4)
+    expect(transitionSecondsOf(show, true)).toBe(0.2)
+    expect(transitionSecondsOf(null, false)).toBe(0)
+  })
+})
+
+describe('ProgramScreen', () => {
+  it('shows the battle screen as before while no scene was ever on air', () => {
+    renderProgram(createEmptyShow())
+    expect(screen.getByTestId('program-battle')).toBeInTheDocument()
+    expect(screen.getByTestId('waiting-screen')).toBeInTheDocument()
+    expect(screen.queryByTestId('narrative-scene')).not.toBeInTheDocument()
+  })
+
+  it('shows the picture of the scene on air once it has loaded', () => {
+    const { container } = renderProgram(play({ type: 'GO_LIVE', scene: pictured('molo') }))
+    const layer = screen.getByTestId('program-scene')
+    expect(layer).toHaveAttribute('data-ready', 'false')
+    const img = container.querySelector('img')
+    expect(img).toHaveAttribute('src', 'blob:molo.png')
+    fireEvent.load(img!)
+    expect(layer).toHaveAttribute('data-ready', 'true')
+    expect(screen.queryByTestId('program-battle')).not.toBeInTheDocument()
+  })
+
+  it('plays a video scene silently and in a loop', () => {
+    renderProgram(
+      play({
+        type: 'GO_LIVE',
+        scene: scene('mare', { media: { assetId: 'mare.mp4', videoAudio: false } }),
+      }),
+    )
+    const video = screen.getByTestId('background-video') as HTMLVideoElement
+    expect(video.loop).toBe(true)
+    expect(video.muted).toBe(true)
+  })
+
+  it('does not wait for a scene with no picture, or whose file is gone', () => {
+    renderProgram(play({ type: 'GO_LIVE', scene: scene('buio') }))
+    expect(screen.getByTestId('program-scene')).toHaveAttribute('data-ready', 'true')
+    expect(screen.getByTestId('narrative-scene').querySelector('img')).toBeNull()
+  })
+
+  it('does not wait for ever for a picture slow to load', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    renderProgram(play({ type: 'GO_LIVE', scene: pictured('lento') }))
+    expect(screen.getByTestId('program-scene')).toHaveAttribute('data-ready', 'false')
+    act(() => vi.advanceTimersByTime(READY_TIMEOUT_MS))
+    expect(screen.getByTestId('program-scene')).toHaveAttribute('data-ready', 'true')
+  })
+
+  it('crossfades: the next scene comes in over the one on air, which stays until it is covered', () => {
+    const first = play({ type: 'GO_LIVE', scene: pictured('molo') })
+    const { update } = renderProgram(first)
+    update(applyShowCommand(first, { type: 'GO_LIVE', scene: pictured('faro') }))
+
+    const layers = screen.getAllByTestId('program-scene')
+    expect(layers).toHaveLength(2)
+    const [outgoing, incoming] = layers.map((el) =>
+      el.querySelector('[data-testid="narrative-scene"]')?.getAttribute('data-scene-id'),
+    )
+    expect([outgoing, incoming]).toEqual(['molo', 'faro'])
+    // The newer cue is stacked above.
+    expect(Number(layers[1]!.style.zIndex)).toBeGreaterThan(Number(layers[0]!.style.zIndex))
+  })
+
+  it('the outgoing picture leaves once the crossfade is over', async () => {
+    const first = play({ type: 'GO_LIVE', scene: scene('molo', { transitionSeconds: 0 }) })
+    const { update } = renderProgram(first)
+    update(
+      applyShowCommand(first, { type: 'GO_LIVE', scene: scene('faro', { transitionSeconds: 0 }) }),
+    )
+    await waitFor(() => expect(screen.getAllByTestId('program-scene')).toHaveLength(1), {
+      timeout: READY_TIMEOUT_MS + 1000,
+    })
+    expect(screen.getByTestId('narrative-scene')).toHaveAttribute('data-scene-id', 'faro')
+  })
+
+  it('a battle takes the screen from the scene, then gives it back', () => {
+    const onAir = play({ type: 'GO_LIVE', scene: scene('molo') })
+    const { update } = renderProgram(onAir, demoBattle)
+    const fighting = applyShowCommand(onAir, { type: 'ENTER_BATTLE' })
+    update(fighting, demoBattle)
+    expect(screen.getByTestId('program-battle')).toBeInTheDocument()
+    expect(screen.getByTestId('screen-battle')).toBeInTheDocument()
+
+    update(applyShowCommand(fighting, { type: 'EXIT_BATTLE' }), demoBattle)
+    const scenes = screen.getAllByTestId('program-scene')
+    expect(scenes.at(-1)!.querySelector('[data-scene-id="molo"]')).not.toBeNull()
+  })
+
+  it('covers everything with the blackout, and lifts it', async () => {
+    const onAir = play({ type: 'GO_LIVE', scene: scene('molo') })
+    const { update } = renderProgram(onAir)
+    expect(screen.queryByTestId('blackout')).not.toBeInTheDocument()
+
+    const dark = applyShowCommand(onAir, { type: 'SET_BLACKOUT', on: true })
+    update(dark)
+    expect(screen.getByTestId('blackout')).toBeInTheDocument()
+
+    update(applyShowCommand(dark, { type: 'SET_BLACKOUT', on: false }))
+    await waitFor(() => expect(screen.queryByTestId('blackout')).not.toBeInTheDocument())
+  })
+})

@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 
 import { usePartyWriteBack } from '@/app/library/hooks'
+import { useBattleShowLink } from '@/app/show/battleLink'
 import { useLiveSceneRefresh } from '@/app/show/liveScene'
 
 import { FloatingPreview } from '../preview/FloatingPreview'
@@ -18,6 +19,7 @@ export function MasterLayout() {
   useSectionShortcuts()
   usePartyWriteBack()
   useLiveSceneRefresh()
+  useBattleShowLink()
 
   return (
     <div className="flex min-h-screen bg-slate-950 text-slate-100">
