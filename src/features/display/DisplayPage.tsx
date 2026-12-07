@@ -1,40 +1,66 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import { isDesktop } from '@/app/platform/desktop'
+import { AssetSourceContext } from '@/infra/assets/assetResolver'
 
 import { displayAudio, useDisplayMusic } from './audio/displayAudio'
 import { demoBattle } from './demo/demoBattle'
+import { advanceDemoShow, DEMO_STEP_MS, demoShowStart, withDemoPictures } from './demo/demoScene'
 import { FxContext } from './fx/fxContext'
 import { useFxStore } from './fx/fxStore'
-import { PlayerScreen } from './scene/PlayerScreen'
+import { ProgramScreen } from './program/ProgramScreen'
 import { WaitingScreen } from './scene/WaitingScreen'
 import { Stage } from './stage/Stage'
 import { useDisplayStore } from './state/displayStore'
 import { useLibraryFeedSync } from './state/libraryFeed'
 import { useDisplaySync } from './state/useDisplaySync'
 
+/** Goes round the demo script of `?demo=scene`, one step every DEMO_STEP_MS. */
+function useSceneDemo(enabled: boolean) {
+  const setShow = useDisplayStore((s) => s.setShow)
+
+  useEffect(() => {
+    if (!enabled) return
+    let show = demoShowStart()
+    let step = 0
+    setShow(show)
+    const timer = setInterval(() => {
+      show = advanceDemoShow(show, ++step)
+      setShow(show)
+    }, DEMO_STEP_MS)
+    return () => clearInterval(timer)
+  }, [enabled, setShow])
+}
+
 /**
  * Player-facing screen. Read-only: it renders whatever the Master window publishes.
- * `#/display?demo=1` shows a sample encounter, handy to preview layouts and sprites.
- * In the browser the first click unlocks audio playback (autoplay policy); the desktop app
- * needs no click.
+ * `#/display?demo=1` shows a sample encounter, handy to preview layouts and sprites;
+ * `#/display?demo=scene` goes round sample scenes, a battle and a blackout, to see the
+ * transitions. In the browser the first click unlocks audio playback (autoplay policy); the
+ * desktop app needs no click.
  */
 export function DisplayPage() {
   const { t } = useTranslation()
   // The desktop app may start sound without a click (its player window allows autoplay).
   const [started, setStarted] = useState(isDesktop)
   const [params] = useSearchParams()
-  const isDemo = params.get('demo') === '1'
+  const demo = params.get('demo')
+  const isSceneDemo = demo === 'scene'
+  const isDemo = demo === '1' || isSceneDemo
   const battle = useDisplayStore((s) => s.battle)
+  const show = useDisplayStore((s) => s.show)
   const showBattle = useDisplayStore((s) => s.showBattle)
   const fxItems = useFxStore((s) => s.items)
   const removeFx = useFxStore((s) => s.remove)
+  const assets = useContext(AssetSourceContext)
+  const demoAssets = useMemo(() => withDemoPictures(assets), [assets])
 
   useDisplaySync(!isDemo)
   useLibraryFeedSync()
-  useDisplayMusic(battle)
+  useDisplayMusic(battle, show)
+  useSceneDemo(isSceneDemo)
 
   useEffect(() => {
     if (isDemo) showBattle(demoBattle)
@@ -45,29 +71,31 @@ export function DisplayPage() {
   }, [])
 
   return (
-    <Stage>
-      {battle ? (
-        <FxContext value={{ items: fxItems, remove: removeFx }}>
-          <PlayerScreen battle={battle} />
-        </FxContext>
-      ) : (
-        // No dashboard yet: same waiting screen, plus a discreet hint for the GM.
-        <WaitingScreen backgroundAssetId={null} note={t('display.masterOffline')} />
-      )}
+    <AssetSourceContext value={isSceneDemo ? demoAssets : assets}>
+      <Stage>
+        {battle ? (
+          <FxContext value={{ items: fxItems, remove: removeFx }}>
+            <ProgramScreen battle={battle} show={show} />
+          </FxContext>
+        ) : (
+          // No dashboard yet: same waiting screen, plus a discreet hint for the GM.
+          <WaitingScreen backgroundAssetId={null} note={t('display.masterOffline')} />
+        )}
 
-      {!started && (
-        <button
-          type="button"
-          onClick={() => {
-            displayAudio()?.unlock()
-            setStarted(true)
-          }}
-          className="absolute inset-0 z-[2000] flex cursor-pointer flex-col items-center justify-center gap-6 bg-black/70 text-slate-100"
-        >
-          <span className="font-display text-7xl tracking-widest">{t('display.start')}</span>
-          <span className="text-2xl text-slate-300">{t('display.startHint')}</span>
-        </button>
-      )}
-    </Stage>
+        {!started && (
+          <button
+            type="button"
+            onClick={() => {
+              displayAudio()?.unlock()
+              setStarted(true)
+            }}
+            className="absolute inset-0 z-[2000] flex cursor-pointer flex-col items-center justify-center gap-6 bg-black/70 text-slate-100"
+          >
+            <span className="font-display text-7xl tracking-widest">{t('display.start')}</span>
+            <span className="text-2xl text-slate-300">{t('display.startHint')}</span>
+          </button>
+        )}
+      </Stage>
+    </AssetSourceContext>
   )
 }

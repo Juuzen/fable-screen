@@ -31,7 +31,9 @@
       "minimize": "Roll up",
       "expand": "Expand",
       "close": "Close preview",
-      "waiting": "Waiting"
+      "waiting": "Waiting",
+      "onAir": "On air: {{name}}",
+      "blackout": "Blackout"
     },
     "party": "Party",
     "enemies": "Enemies",
@@ -162,7 +164,7 @@
         "prep": "Preparation",
         "library": "Library"
       },
-      "screen": "Screen Control",
+      "screen": "Battle",
       "party": "Party",
       "enemies": "Enemies",
       "scenes": "Battle scenes",
@@ -528,7 +530,7 @@
       }
     },
     "summary": "{{party}} PCs · {{enemies}} enemies",
-    "load": "Load into Screen Control",
+    "load": "Load into Battle",
     "loadHint": "Replaces who is on the field; the battle stays in preparation until you press Start.",
     "confirmReplace": "Confirm: replace the field",
     "loaded": "Scene loaded: {{name}}",

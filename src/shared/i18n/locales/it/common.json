@@ -31,7 +31,9 @@
       "minimize": "Riduci",
       "expand": "Espandi",
       "close": "Chiudi anteprima",
-      "waiting": "In attesa"
+      "waiting": "In attesa",
+      "onAir": "In onda: {{name}}",
+      "blackout": "Schermo nero"
     },
     "party": "Party",
     "enemies": "Nemici",
@@ -162,7 +164,7 @@
         "prep": "Preparazione",
         "library": "Libreria"
       },
-      "screen": "Controllo schermo",
+      "screen": "Battaglia",
       "party": "Party",
       "enemies": "Nemici",
       "scenes": "Scene di battaglia",
@@ -528,7 +530,7 @@
       }
     },
     "summary": "{{party}} PG · {{enemies}} nemici",
-    "load": "Carica in Controllo schermo",
+    "load": "Carica in Battaglia",
     "loadHint": "Sostituisce chi è in campo; la battaglia resta in preparazione finché non premi Inizia.",
     "confirmReplace": "Conferma: sostituisci il campo",
     "loaded": "Scena caricata: {{name}}",

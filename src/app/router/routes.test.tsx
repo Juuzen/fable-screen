@@ -25,7 +25,7 @@ describe('routes', () => {
     const router = renderAt('/master')
     const nav = await screen.findByRole('navigation', { name: 'Sezioni della plancia' })
     await screen.findByRole('region', { name: 'Campo' })
-    const current = within(nav).getByRole('link', { name: 'Controllo schermo' })
+    const current = within(nav).getByRole('link', { name: 'Battaglia' })
     expect(current).toHaveAttribute('aria-current', 'page')
 
     await userEvent.click(within(nav).getByRole('link', { name: 'Video' }))

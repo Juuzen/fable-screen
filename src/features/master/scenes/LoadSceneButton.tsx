@@ -9,7 +9,7 @@ import { Button } from '@/shared/ui/Button'
 
 type Props = {
   scene: BattleScene
-  /** Visible text; defaults to "Carica in Controllo schermo". */
+  /** Visible text; defaults to "Carica in Battaglia". */
   label?: string
   /** Primary on the scene's own page; secondary in lists, where many sit side by side. */
   variant?: 'primary' | 'secondary'

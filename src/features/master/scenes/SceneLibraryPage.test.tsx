@@ -46,7 +46,7 @@ describe('Battle scenes page', () => {
       ]),
     )
 
-    await user.click(within(editor).getByRole('button', { name: 'Carica in Controllo schermo' }))
+    await user.click(within(editor).getByRole('button', { name: 'Carica in Battaglia' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/master/screen'))
     expect(await screen.findByText(/Scena caricata: Agguato al porto/)).toBeInTheDocument()
     expect(battleStore.getState().battle.combatants.map((c) => c.name)).toEqual([
@@ -134,7 +134,7 @@ describe('Battle scenes page', () => {
     expect(open).toHaveFocus()
     expect(within(editor).getByText(/1 sprite disposto a mano/)).toBeInTheDocument()
 
-    await user.click(within(editor).getByRole('button', { name: 'Carica in Controllo schermo' }))
+    await user.click(within(editor).getByRole('button', { name: 'Carica in Battaglia' }))
     const goblin2 = battleStore.getState().battle.combatants.find((c) => c.name === 'Goblin 2')
     expect(goblin2).toMatchObject({ placement: { scale: 1.5 }, depth: 1, flipSprite: true })
   })

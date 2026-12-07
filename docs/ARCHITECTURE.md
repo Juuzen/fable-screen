@@ -136,7 +136,7 @@ Libreria: **Motion** (`motion/react`). `MotionConfig reducedMotion="user"` rispe
 Si usa l'hash routing, che funziona offline e su qualsiasi host statico:
 
 - `#/master` è la plancia del GM;
-- `#/display` è lo schermo dei giocatori, aperto dal Master con `window.open`. Al primo clic sblocca l'audio.
+- `#/display` è lo schermo dei giocatori, aperto dal Master con `window.open`. Al primo clic sblocca l'audio. `?demo=1` mostra una battaglia di prova, `?demo=scene` le transizioni tra scene.
 
 ## Sincronizzazione Master → Display (fase 4)
 
@@ -324,6 +324,23 @@ Il modello dati della Regia. In questa fase non cambia niente di visibile: le pa
 
 - **Sincronizzazione v2**: `STATE` porta `battle` (proiettata come prima) e `show`. Il Master pubblica a ogni cambio di uno dei due. Il Display applica subito lo `show`, mentre la battaglia passa dal sequencer come prima.
 
+## Schermo del programma (fase 12)
+
+Il Display mostra quello che è in onda: la scena narrativa o la battaglia. Lo decide il Master con `show`.
+
+- **`ProgramScreen`** (`display/program/`) sostituisce `PlayerScreen` nel Display e nell'anteprima del Master. `programOf(show)` sceglie lo strato:
+  - `mode: 'scene'` con una scena in `live` → `NarrativeScene`, con chiave `scene:<cue>`;
+  - altrimenti → lo schermo di battaglia di sempre (attesa in preparazione, poi la battaglia), con chiave `battle`. Finché nessuna scena è mai andata in onda, chi usa solo le battaglie vede lo schermo come prima.
+- **Dissolvenza incrociata**: `AnimatePresence` **senza** `mode="wait"`, una chiave per `cue`. Lo strato nuovo sta sopra (z-index = `cue`) e sfuma da 0 a 1 in `live.transitionSeconds`; quello vecchio resta pieno sotto e se ne va quando l'altro è coperto. Sfumare solo lo strato entrante evita il calo di luminosità a metà. La stessa durata vale per l'entrata e l'uscita della battaglia; con `0` il taglio è netto.
+- **Attesa del file**: lo strato nuovo aspetta che l'immagine sia caricata (`onLoad`) o che il video abbia il primo fotogramma (`onLoadedData`), al massimo `READY_TIMEOUT_MS` (1,5 s). Una scena senza immagine, o con il file cancellato, è nera e parte subito. `useAssetLoad` distingue "in caricamento" (`undefined`) da "assente" (`null`).
+- **Schermo nero**: uno strato sopra tutto, con dissolvenza di `BLACKOUT_FADE_SECONDS` (0,8 s). La musica resta finché la fase 14 non gestisce `withAudio`.
+- **Movimento ridotto**: con `prefers-reduced-motion` le dissolvenze durano al massimo 0,2 s.
+- **Musica**: quella di battaglia suona solo quando la battaglia è sullo schermo; con una scena narrativa in onda sfuma. La musica delle scene arriva nella fase 14.
+- **Battaglia e scena** (`app/show/battleLink.ts`, montato nella shell del Master): lo schermo segue la fase della battaglia. Preparare una battaglia lascia in onda la scena; "Inizia battaglia" manda `ENTER_BATTLE`; "Termina scena" (ritorno alla preparazione) manda `EXIT_BATTLE` e si torna alla scena di prima con la sua dissolvenza. Il banner dell'esito fa parte della battaglia, e "Riprendi" resta sulla battaglia.
+- **Anteprima del Master**: mostra lo stesso `ProgramScreen`; la barra dice "Schermo nero", "In onda: <scena>" o "In attesa".
+- **Nomi**: la sezione "Controllo schermo" si chiama ora "Battaglia" (la rotta cambia con la Regia, fase 13).
+- **Demo**: `#/display?demo=scene` gira tra due scene disegnate in SVG (alba e notte), una battaglia e uno schermo nero, un passo ogni 5 s.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -340,7 +357,7 @@ Il modello dati della Regia. In questa fase non cambia niente di visibile: le pa
 | 9    | Nuovo nome **Fable Screen**, nomi di salvataggio in un solo modulo, migrazione automatica dei dati `fu-battle.*`                                                                 | ✅    |
 | 10   | App desktop Electron (Windows installer e portable, Linux AppImage), display a schermo intero sul secondo monitor, aggiornamenti da GitHub Releases                              | ✅    |
 | 11   | Modello Area → Scena (narrativa o battaglia), stato "in onda" del Master, protocollo di sincronizzazione v2                                                                      | ✅    |
-| 12   | Display: scene narrative a tutto schermo, dissolvenza incrociata tra scene, schermo nero, ritorno dalla battaglia                                                                |       |
+| 12   | Display: scene narrative a tutto schermo, dissolvenza incrociata tra scene, schermo nero, ritorno dalla battaglia                                                                | ✅    |
 | 13   | Regia (nuova home): aree e scene, anteprima, "Manda in onda", scorciatoie, trascinamento                                                                                         |       |
 | 14   | Audio di scena: fade in, fade out e dissolvenza incrociata configurabili, audio dei video                                                                                        |       |
 | 15   | Testi in sovrimpressione: stile, font inclusi e caricati, posizione libera, comparsa e scomparsa automatiche o manuali, testo rapido                                             |       |

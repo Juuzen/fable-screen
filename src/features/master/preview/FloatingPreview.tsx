@@ -9,9 +9,9 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useBattleStore } from '@/app/store'
+import { useBattleStore, useShowStore } from '@/app/store'
 import { projectForPlayers } from '@/domain'
-import { PlayerScreen, ScaledStage } from '@/features/display'
+import { ProgramScreen, ScaledStage } from '@/features/display'
 
 import { PREVIEW_MIN_WIDTH, usePreviewWindow } from './previewWindowStore'
 
@@ -36,14 +36,15 @@ function useViewport() {
   return size
 }
 
-/** What the players see, from the Master's own state (the waiting screen while preparing). */
+/** What the players see, from the Master's own state: the scene on air, or the battle. */
 function PreviewStage() {
   const battle = useBattleStore((s) => s.battle)
+  const show = useShowStore((s) => s.show)
   const visible = useMemo(() => projectForPlayers(battle), [battle])
   return (
     <div aria-hidden="true" className="pointer-events-none overflow-hidden rounded-md">
       <ScaledStage>
-        <PlayerScreen battle={visible} />
+        <ProgramScreen battle={visible} show={show} />
       </ScaledStage>
     </div>
   )
@@ -59,6 +60,16 @@ export function FloatingPreview() {
   const { open, minimized, position, width, close, setMinimized, moveTo, resizeTo } =
     usePreviewWindow()
   const preparing = useBattleStore((s) => s.battle.phase === 'preparation')
+  const blackout = useShowStore((s) => s.show.blackout.on)
+  const sceneOnAir = useShowStore((s) => (s.show.mode === 'scene' ? s.show.live?.name : null))
+  // What the players see right now, in a word: the blackout hides everything else.
+  const status = blackout
+    ? t('master.preview.blackout')
+    : sceneOnAir
+      ? t('master.preview.onAir', { name: sceneOnAir })
+      : preparing
+        ? t('master.preview.waiting')
+        : null
   const viewport = useViewport()
   // Live geometry while dragging; committed to the store on release.
   const [drag, setDrag] = useState<{ x: number; y: number; width: number } | null>(null)
@@ -147,9 +158,7 @@ export function FloatingPreview() {
           <span className="font-display truncate text-sm font-semibold tracking-wide text-white">
             {t('master.preview.title')}
           </span>
-          {preparing && (
-            <span className="truncate text-xs text-amber-200">{t('master.preview.waiting')}</span>
-          )}
+          {status && <span className="truncate text-xs text-amber-200">{status}</span>}
         </div>
         <button
           type="button"
