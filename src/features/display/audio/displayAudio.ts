@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 
 import { library } from '@/app/library/library'
-import { musicFor, soundCues, type BattleEvent, type BattleState, type ShowState } from '@/domain'
+import { soundCues, type BattleEvent, type BattleState, type ShowState } from '@/domain'
 import { createAudioEngine, type AudioEngine } from '@/infra/audio/audioEngine'
 
-import { programOf } from '../program/program'
+import { BLACKOUT_FADE_SECONDS } from '../program/ProgramScreen'
 import { useLibraryFeed } from '../state/libraryFeed'
+import { isSilenced, programMusic } from './programMusic'
 
 let engine: AudioEngine | null | undefined
 
@@ -29,18 +30,16 @@ export function playUpdateSounds(events: BattleEvent[]) {
 }
 
 /**
- * Follows the battle's audio settings: volumes and mute at once, and the track (see musicFor):
- * the battle's while it is on, then the victory or defeat music. In preparation, with the
- * Master closed, or while a narrative scene holds the screen, the music fades out (scene music
- * comes with phase 14).
+ * The sound of what is on air: volumes and mute (the battle's audio settings) at once, the
+ * music of the program (see programMusic) with its fades, and the blackout taking the music
+ * with it when the GM asked so. Scene videos with sound join through VideoSoundContext.
  */
-export function useDisplayMusic(battle: BattleState | null, show: ShowState | null = null) {
+export function useProgramAudio(battle: BattleState | null, show: ShowState | null = null) {
   const audio = battle?.presentation.audio
   const sounds = useLibraryFeed((s) => s.sounds)
-  const onScreen = programOf(show).kind === 'battle'
-  const cue = battle && onScreen ? musicFor(battle, sounds) : null
-  const track = cue?.assetId ?? null
-  const loop = cue?.loop ?? true
+  const { assetId: track, loop, timings } = programMusic(show, battle, sounds)
+  const { fadeIn, fadeOut, crossfade } = timings
+  const silenced = isSilenced(show)
   const music = audio?.musicVolume
   const sfx = audio?.sfxVolume
   const muted = audio?.muted
@@ -51,6 +50,10 @@ export function useDisplayMusic(battle: BattleState | null, show: ShowState | nu
   }, [music, sfx, muted])
 
   useEffect(() => {
-    displayAudio()?.playMusic(track, { loop })
-  }, [track, loop])
+    displayAudio()?.playMusic(track, { loop, fadeIn, fadeOut, crossfade })
+  }, [track, loop, fadeIn, fadeOut, crossfade])
+
+  useEffect(() => {
+    displayAudio()?.setSilenced(silenced, BLACKOUT_FADE_SECONDS)
+  }, [silenced])
 }

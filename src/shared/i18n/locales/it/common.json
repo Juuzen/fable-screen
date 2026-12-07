@@ -695,7 +695,13 @@
       "ended": "Battaglia terminata",
       "waiting": "In attesa della battaglia",
       "show": "Cosa mostrare",
-      "battleShort": "Battaglia"
+      "battleShort": "Battaglia",
+      "music": "Musica",
+      "noMusic": "Nessuna musica",
+      "videoSound": "Suono del video",
+      "volumes": "Volumi",
+      "blackoutAudio": "Anche la musica",
+      "blackoutAudioHint": "Con lo schermo nero sfuma anche la musica; gli effetti restano."
     }
   },
   "sceneEditor": {
@@ -707,20 +713,36 @@
     "name": "Nome della scena",
     "namePlaceholder": "Es. Il molo all'alba",
     "picture": "Immagine o video",
-    "pictureHint": "A tutto schermo per i giocatori. Video e GIF girano in loop; i video restano muti.",
+    "pictureHint": "A tutto schermo per i giocatori. Video e GIF girano in loop; i video sono muti, a meno di accendere il loro suono qui sotto, in Musica.",
     "transition": "Dissolvenza in entrata",
-    "transitionDefault": "Predefinita ({{seconds}} s)",
     "cut": "Cambio netto",
     "seconds": "{{seconds}} s",
     "transitionHint": "Quanto dura il passaggio a questa scena, dalla scena precedente o dalla battaglia.",
-    "liveHint": "Le modifiche arrivano subito sullo schermo dei giocatori."
+    "liveHint": "Le modifiche arrivano subito sullo schermo dei giocatori.",
+    "default": "Predefinita ({{value}})",
+    "audio": "Musica",
+    "music": "Musica della scena",
+    "musicHint": "Gira in loop finché la scena è in onda. Se la scena dopo ha la stessa traccia, continua senza interruzioni; se non ne ha, sfuma.",
+    "videoSound": "Suono del video",
+    "videoSoundHint": "Il video suona insieme alla musica, con gli stessi volumi e le stesse dissolvenze.",
+    "fadeIn": "Entrata",
+    "crossfade": "Incrocio",
+    "fadeOut": "Uscita",
+    "fadesHint": "Entrata: dal silenzio. Incrocio: quanto questa traccia si sovrappone a quella di prima; senza, la prima sfuma e poi parte questa. Uscita: verso il silenzio, se la scena dopo non ha musica.",
+    "noFade": "Nessuna",
+    "noCrossfade": "Nessuno: una dopo l'altra"
   },
   "settings": {
-    "intro": "Valori predefiniti delle scene e, nell'app desktop, il monitor dello schermo giocatori.",
+    "intro": "Valori predefiniti di immagini e musica delle scene e, nell'app desktop, il monitor dello schermo giocatori.",
     "scenes": "Scene",
     "scenesHint": "Valgono per ogni scena che non ne indica di propri.",
     "transition": "Dissolvenza tra le scene",
     "display": "Schermo giocatori",
-    "displayHint": "Il monitor su cui si apre lo schermo giocatori, a tutto schermo."
+    "displayHint": "Il monitor su cui si apre lo schermo giocatori, a tutto schermo.",
+    "crossfade": "Incrocio tra due tracce",
+    "fadeIn": "Entrata della musica",
+    "fadeOut": "Uscita della musica",
+    "music": "Musica delle scene",
+    "musicHint": "Valgono per ogni scena che non ne indica di proprie. L'incrocio è quanto due tracce si sovrappongono; senza, una sfuma e poi parte l'altra."
   }
 }

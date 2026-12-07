@@ -485,14 +485,14 @@ Una miniatura 16:9 su Nero Console con ring bianco al 10% e il nome sotto in Bod
 
 ### Anteprima (Regia)
 
-Il monitor della scena selezionata: lo stage scalato dentro un ring indaco-500 al 70% di 2px. Sotto, nome in Title e un solo dato in Body Grigio Silenzio (dissolvenza in secondi o "Stacco netto"; per le battaglie la formazione), con il link "Modifica" ghost a destra. Poi il comando primario a tutta larghezza, alto 48px a 16px con icona da 20px: **"Manda in onda"** con il tasto Invio accanto. Per una scena di battaglia il comando è **"Prepara la battaglia"**, poi **"Inizia battaglia"**, con una riga di suggerimento sotto. Senza scena selezionata il monitor è un riquadro vuoto con una frase e il comando resta al suo posto, disabilitato.
+Il monitor della scena selezionata: lo stage scalato dentro un ring indaco-500 al 70% di 2px. Sotto, nome in Title con il link "Modifica" ghost a destra, e una riga in Body Grigio Silenzio: un dato (dissolvenza in secondi o "Cambio netto"; per le battaglie la formazione), un punto e la nota musicale con la traccia della scena in ardesia-200 ("Nessuna musica" resta grigia). Poi il comando primario a tutta larghezza, alto 48px a 16px con icona da 20px: **"Manda in onda"** con il tasto Invio accanto. Per una scena di battaglia il comando è **"Prepara la battaglia"**, poi **"Inizia battaglia"**, con una riga di suggerimento sotto. Senza scena selezionata il monitor è un riquadro vuoto con una frase e il comando resta al suo posto, disabilitato.
 
 ### Monitor "In onda" (Regia)
 
-Finestra JRPG con padding 16px × 14px. Intestazione: punto rosa, "IN ONDA" in Tally Tag rosa-100, e in Nav Item il nome di ciò che vedono i giocatori (scena, "Schermo nero", battaglia). Dentro, il programma scalato con il **ring rosa di 3px**. Sotto, i comandi della finestra (36px, testo indaco-50 senza rilievo, fondo nero al 25% che sale al 40% in hover, focus bianco):
+Finestra JRPG con padding 16px × 12px. Intestazione: punto rosa, "IN ONDA" in Tally Tag rosa-100 (mai a capo), e in Nav Item il nome di ciò che vedono i giocatori (scena, "Schermo nero", battaglia). Sotto, in Label 12px, la nota musicale e ciò che sentono: la traccia, "Suono del video", o "Nessuna musica"; in indaco-200 al 70% quando non si sente (muto, o schermo nero con la musica). A destra dell'intestazione due pulsanti icona da 32px: **Silenzia** (`aria-pressed`, acceso rosa-700) e **Volumi** (popover con i cursori di musica ed effetti). Dentro, il programma scalato con il **ring rosa di 3px**. Sotto, i comandi della finestra (36px, testo indaco-50 senza rilievo, fondo nero al 25% che sale al 40% in hover, focus bianco):
 
 - **Switch scena/battaglia**, controllo segmentato con `aria-pressed`, solo quando una battaglia è in corso o terminata dietro una scena: il segmento acceso è Bianco Cornice con testo Blu Cartuccia medio.
-- **Schermo nero**, interruttore con etichetta costante, `aria-pressed` e il tasto B: acceso diventa nero pieno con ring bianco al 70%.
+- **Schermo nero**, interruttore con etichetta costante, `aria-pressed` e il tasto B: acceso diventa nero pieno con ring bianco al 70%. Accanto, l'interruttore icona **Anche la musica** (`aria-pressed`, acceso Bianco Cornice): lo schermo nero sfuma anche la musica, gli effetti restano.
 
 ### Tasti (kbd)
 

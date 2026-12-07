@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import type { LiveScene } from '@/domain'
 import { useAssetLoad } from '@/infra/assets/assetResolver'
 
+import { useVideoSound } from '../audio/videoSound'
 import { BackgroundMedia } from '../scene/BackgroundMedia'
 
 type Props = {
@@ -20,6 +21,11 @@ export function NarrativeScene({ scene, onReady }: Props) {
   const picture = asset && (asset.kind === 'image' || asset.kind === 'video') ? asset : null
   // Nothing to wait for: no picture, a missing file, or one that is not a picture.
   const nothingToLoad = asset !== undefined && picture === null
+  // A video may bring its own sound, on the player screen only.
+  const withSound = picture?.kind === 'video' && (scene.media?.videoAudio ?? false)
+  const videoSound = useVideoSound(
+    withSound ? { fadeIn: scene.audio.fadeInSeconds, fadeOut: scene.audio.fadeOutSeconds } : null,
+  )
 
   useEffect(() => {
     if (nothingToLoad) onReady?.()
@@ -31,7 +37,15 @@ export function NarrativeScene({ scene, onReady }: Props) {
       data-testid="narrative-scene"
       data-scene-id={scene.sceneId}
     >
-      {picture && <BackgroundMedia key={picture.url} asset={picture} onReady={onReady} />}
+      {picture && (
+        <BackgroundMedia
+          key={picture.url}
+          asset={picture}
+          onReady={onReady}
+          sound={videoSound.on}
+          videoRef={videoSound.ref}
+        />
+      )}
     </div>
   )
 }

@@ -1,10 +1,15 @@
-import { Moon } from 'lucide-react'
+import { Moon, Music, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAssetMeta, useSoundSettings } from '@/app/library/assetHooks'
 import { useBattleStore, useShowStore } from '@/app/store'
 import { projectForPlayers } from '@/domain'
-import { ProgramScreen, ScaledStage } from '@/features/display'
+import { programMusic, ProgramScreen, ScaledStage } from '@/features/display'
+import { Popover } from '@/shared/ui/Popover'
+
+import { VolumeSliders } from '../screen/LiveAudio'
+import { useSetAudio } from '../screen/useSetAudio'
 
 const KBD =
   'rounded bg-black/30 px-1.5 py-0.5 font-sans text-xs font-semibold [text-shadow:none] shadow-[inset_0_-1px_0_rgba(255,255,255,0.2)]'
@@ -58,6 +63,67 @@ function ProgramSwitch() {
   )
 }
 
+/** What the players hear now: the track, the video's own sound, or nothing. */
+function NowPlaying() {
+  const { t } = useTranslation()
+  const show = useShowStore((s) => s.show)
+  const battle = useBattleStore((s) => s.battle)
+  const sounds = useSoundSettings()
+  const { assetId } = programMusic(show, battle, sounds)
+  const track = useAssetMeta(assetId)
+  const videoSound = show.mode === 'scene' && (show.live?.media?.videoAudio ?? false)
+  const playing = [track?.name, videoSound ? t('stage.onAir.videoSound') : null].filter(Boolean)
+  // Muted, or blacked out with the music: it is playing, but nobody hears it.
+  const quiet = battle.presentation.audio.muted || (show.blackout.on && show.blackout.withAudio)
+
+  return (
+    <p className="flex min-w-0 items-center gap-1.5 text-xs [text-shadow:none]">
+      <Music className="h-3.5 w-3.5 shrink-0 text-indigo-200" aria-hidden="true" />
+      <span className="sr-only">{t('stage.onAir.music')}:</span>
+      <span
+        className={`truncate ${playing.length === 0 || quiet ? 'text-indigo-200/70' : 'text-indigo-50'}`}
+      >
+        {playing.length > 0 ? playing.join(' · ') : t('stage.onAir.noMusic')}
+      </span>
+    </p>
+  )
+}
+
+/** Mute at once, and the two volumes. */
+function SoundButtons() {
+  const { t } = useTranslation()
+  const muted = useBattleStore((s) => s.battle.presentation.audio.muted)
+  const setAudio = useSetAudio()
+  const Speaker = muted ? VolumeX : Volume2
+  return (
+    <div className="flex shrink-0 gap-1">
+      <button
+        type="button"
+        aria-pressed={muted}
+        aria-label={t('master.liveAudio.mute')}
+        title={t('master.liveAudio.muteHint')}
+        onClick={() => setAudio({ muted: !muted })}
+        className={`${WINDOW_BUTTON} h-8 w-8 px-0! ${
+          muted ? 'bg-rose-700 text-white' : 'bg-black/25 text-indigo-50 hover:bg-black/40'
+        }`}
+      >
+        <Speaker className="h-4 w-4" aria-hidden="true" />
+      </button>
+      <Popover
+        label={t('stage.onAir.volumes')}
+        title={t('stage.onAir.volumes')}
+        triggerClassName={`${WINDOW_BUTTON} h-8 w-8 px-0! bg-black/25 text-indigo-50 hover:bg-black/40`}
+        panelClassName="w-[min(20rem,calc(100vw-2rem))]"
+        trigger={<SlidersHorizontal className="h-4 w-4" aria-hidden="true" />}
+      >
+        <div className="flex flex-col gap-4">
+          <VolumeSliders />
+        </div>
+      </Popover>
+    </div>
+  )
+}
+
 /**
  * The program monitor: exactly what the player screen shows, in the JRPG window, with a rose
  * tally frame. Under it, what acts on the screen as a whole: the blackout, scene or battle.
@@ -70,45 +136,70 @@ export function OnAirPanel() {
   const visible = useMemo(() => projectForPlayers(battle), [battle])
   const status = useOnAirStatus()
   const dark = show.blackout.on
+  const withAudio = show.blackout.withAudio
 
   return (
     <section
       aria-labelledby="regia-on-air"
-      className="jrpg-window flex h-auto flex-col gap-3 px-4 py-3.5"
+      className="jrpg-window flex h-auto flex-col gap-2.5 px-4 py-3"
     >
-      <h2 id="regia-on-air" className="flex min-w-0 items-baseline gap-2">
-        <span
-          aria-hidden="true"
-          className="h-2 w-2 shrink-0 translate-y-[-1px] self-center rounded-full bg-rose-500"
-        />
-        <span className="text-xs font-bold tracking-wider text-rose-100 uppercase">
-          {t('stage.onAir.title')}
-        </span>
-        <span className="font-display truncate text-sm font-semibold tracking-wide">{status}</span>
-      </h2>
+      <header className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 id="regia-on-air" className="flex min-w-0 items-baseline gap-2">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 shrink-0 translate-y-[-1px] self-center rounded-full bg-rose-500"
+            />
+            <span className="shrink-0 text-xs font-bold tracking-wider whitespace-nowrap text-rose-100 uppercase">
+              {t('stage.onAir.title')}
+            </span>
+            <span className="font-display truncate text-sm font-semibold tracking-wide">
+              {status}
+            </span>
+          </h2>
+          <NowPlaying />
+        </div>
+        <SoundButtons />
+      </header>
       <div aria-hidden="true" className="pointer-events-none rounded-lg ring-3 ring-rose-500">
         <ScaledStage>
           <ProgramScreen battle={visible} show={show} />
         </ScaledStage>
       </div>
       <ProgramSwitch />
-      <button
-        type="button"
-        aria-pressed={dark}
-        aria-keyshortcuts="B"
-        onClick={() => dispatch({ type: 'SET_BLACKOUT', on: !dark })}
-        className={`${WINDOW_BUTTON} ${
-          dark
-            ? 'bg-black text-white ring-2 ring-white/70'
-            : 'bg-black/25 text-indigo-50 hover:bg-black/40'
-        }`}
-      >
-        <Moon className="h-4 w-4" aria-hidden="true" />
-        {t('stage.onAir.blackout')}
-        <kbd className={`ml-auto ${KBD}`} aria-hidden="true">
-          B
-        </kbd>
-      </button>
+      <div className="flex gap-1.5">
+        <button
+          type="button"
+          aria-pressed={dark}
+          aria-keyshortcuts="B"
+          onClick={() => dispatch({ type: 'SET_BLACKOUT', on: !dark })}
+          className={`${WINDOW_BUTTON} min-w-0 flex-1 ${
+            dark
+              ? 'bg-black text-white ring-2 ring-white/70'
+              : 'bg-black/25 text-indigo-50 hover:bg-black/40'
+          }`}
+        >
+          <Moon className="h-4 w-4" aria-hidden="true" />
+          {t('stage.onAir.blackout')}
+          <kbd className={`ml-auto ${KBD}`} aria-hidden="true">
+            B
+          </kbd>
+        </button>
+        <button
+          type="button"
+          aria-pressed={withAudio}
+          aria-label={t('stage.onAir.blackoutAudio')}
+          title={t('stage.onAir.blackoutAudioHint')}
+          onClick={() => dispatch({ type: 'SET_BLACKOUT', on: dark, withAudio: !withAudio })}
+          className={`${WINDOW_BUTTON} w-9 shrink-0 px-0! ${
+            withAudio
+              ? 'bg-[#eef1ff] text-[#16226a]'
+              : 'bg-black/25 text-indigo-50 hover:bg-black/40'
+          }`}
+        >
+          <Music className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
     </section>
   )
 }

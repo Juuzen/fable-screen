@@ -1,43 +1,55 @@
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useShowDefaults } from '@/app/library/hooks'
 import { library } from '@/app/library/library'
 import { desktopBridge } from '@/app/platform/desktop'
-import { MAX_TRANSITION_SECONDS } from '@/domain'
+import type { ShowDefaults } from '@/domain'
 
-import { SELECT } from '../action/pickers'
 import { LibraryBlock } from '../assets/LibraryPage'
+import { FADE_CHOICES, TRANSITION_CHOICES } from '../scenes/secondsChoices'
+import { SecondsSelect } from '../scenes/SecondsSelect'
 import { MonitorPicker } from '../shell/DesktopControls'
 
-/** Crossfade lengths offered as the default, in seconds. */
-const TRANSITIONS = [0, 0.5, 1, 1.5, 2, 3, 5, 8, MAX_TRANSITION_SECONDS] as const
+type Key = keyof ShowDefaults
 
-/** How scenes crossfade when they say nothing of their own. */
-function TransitionDefault() {
+/** The timings every scene uses unless it sets its own: the picture's, or the music's. */
+function SceneDefaults({ part }: { part: 'picture' | 'music' }) {
   const { t } = useTranslation()
-  const id = useId()
   const defaults = useShowDefaults()
   if (!defaults) return null
+  const field = (key: Key, label: string, zeroLabel: string, choices: readonly number[]) => (
+    <SecondsSelect
+      label={label}
+      value={defaults[key]}
+      choices={choices}
+      zeroLabel={zeroLabel}
+      onChange={(seconds) =>
+        void library.saveShowDefaults({ ...defaults, [key]: seconds ?? defaults[key] })
+      }
+    />
+  )
+  if (part === 'picture') {
+    return (
+      <div className="max-w-xs">
+        {field(
+          'transitionSeconds',
+          t('settings.transition'),
+          t('sceneEditor.cut'),
+          TRANSITION_CHOICES,
+        )}
+      </div>
+    )
+  }
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-medium tracking-wide text-slate-400 uppercase">
-        {t('settings.transition')}
-      </label>
-      <select
-        id={id}
-        className={`${SELECT} max-w-xs`}
-        value={String(defaults.transitionSeconds)}
-        onChange={(e) =>
-          void library.saveShowDefaults({ ...defaults, transitionSeconds: Number(e.target.value) })
-        }
-      >
-        {TRANSITIONS.map((s) => (
-          <option key={s} value={String(s)}>
-            {s === 0 ? t('sceneEditor.cut') : t('sceneEditor.seconds', { seconds: s })}
-          </option>
-        ))}
-      </select>
+    <div className="grid max-w-3xl gap-4 sm:grid-cols-3">
+      {field('fadeInSeconds', t('settings.fadeIn'), t('sceneEditor.noFade'), FADE_CHOICES)}
+      {field(
+        'crossfadeSeconds',
+        t('settings.crossfade'),
+        t('sceneEditor.noCrossfade'),
+        FADE_CHOICES,
+      )}
+      {field('fadeOutSeconds', t('settings.fadeOut'), t('sceneEditor.noFade'), FADE_CHOICES)}
     </div>
   )
 }
@@ -61,7 +73,10 @@ export function SettingsPage() {
         <p className="text-sm text-slate-400">{t('settings.intro')}</p>
       </header>
       <LibraryBlock title={t('settings.scenes')} hint={t('settings.scenesHint')}>
-        <TransitionDefault />
+        <SceneDefaults part="picture" />
+      </LibraryBlock>
+      <LibraryBlock title={t('settings.music')} hint={t('settings.musicHint')}>
+        <SceneDefaults part="music" />
       </LibraryBlock>
       {desktop && (
         <LibraryBlock title={t('settings.display')} hint={t('settings.displayHint')}>

@@ -3,22 +3,17 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAssets } from '@/app/library/assetHooks'
-import { useBattleActions, useBattleStore } from '@/app/store'
-import { MAX_VOLUME, type AudioSettings } from '@/domain'
+import { useBattleStore } from '@/app/store'
+import { MAX_VOLUME } from '@/domain'
 import { Button } from '@/shared/ui/Button'
 import { Slider } from '@/shared/ui/fields'
 import { Popover } from '@/shared/ui/Popover'
 
 import { SELECT } from '../action/pickers'
 import { PreviewButton } from '../assets/AssetPicker'
+import { useSetAudio } from './useSetAudio'
 
 const NONE = ''
-
-function useSetAudio() {
-  const { dispatch } = useBattleActions()
-  return (audio: Partial<AudioSettings>) =>
-    dispatch({ type: 'SET_PRESENTATION', changes: { audio } })
-}
 
 /** Silences the player screen at once (music and effects), and back. */
 export function MuteButton() {
@@ -93,23 +88,35 @@ export function LiveAudio() {
             <p className="text-xs text-slate-400">{t('master.liveAudio.trackHint')}</p>
           </div>
         )}
-        <Slider
-          label={t('master.liveAudio.music')}
-          min={0}
-          max={MAX_VOLUME}
-          value={audio.musicVolume}
-          onChange={(musicVolume) => setAudio({ musicVolume })}
-          format={(v) => `${v}%`}
-        />
-        <Slider
-          label={t('master.liveAudio.sfx')}
-          min={0}
-          max={MAX_VOLUME}
-          value={audio.sfxVolume}
-          onChange={(sfxVolume) => setAudio({ sfxVolume })}
-          format={(v) => `${v}%`}
-        />
+        <VolumeSliders />
       </div>
     </Popover>
+  )
+}
+
+/** Music and effects volumes of the player screen (they apply to scenes and battles alike). */
+export function VolumeSliders() {
+  const { t } = useTranslation()
+  const audio = useBattleStore((s) => s.battle.presentation.audio)
+  const setAudio = useSetAudio()
+  return (
+    <>
+      <Slider
+        label={t('master.liveAudio.music')}
+        min={0}
+        max={MAX_VOLUME}
+        value={audio.musicVolume}
+        onChange={(musicVolume) => setAudio({ musicVolume })}
+        format={(v) => `${v}%`}
+      />
+      <Slider
+        label={t('master.liveAudio.sfx')}
+        min={0}
+        max={MAX_VOLUME}
+        value={audio.sfxVolume}
+        onChange={(sfxVolume) => setAudio({ sfxVolume })}
+        format={(v) => `${v}%`}
+      />
+    </>
   )
 }
