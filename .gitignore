@@ -26,3 +26,7 @@ dist-ssr
 # PWA dev output
 dev-dist
 coverage
+
+# Desktop app
+dist-electron
+release

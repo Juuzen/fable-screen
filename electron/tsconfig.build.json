@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": null,
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "../dist-electron",
+    "sourceMap": false
+  },
+  "exclude": ["**/*.test.ts"]
+}

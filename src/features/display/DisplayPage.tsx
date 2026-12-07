@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
+import { isDesktop } from '@/app/platform/desktop'
+
 import { displayAudio, useDisplayMusic } from './audio/displayAudio'
 import { demoBattle } from './demo/demoBattle'
 import { FxContext } from './fx/fxContext'
@@ -16,11 +18,13 @@ import { useDisplaySync } from './state/useDisplaySync'
 /**
  * Player-facing screen. Read-only: it renders whatever the Master window publishes.
  * `#/display?demo=1` shows a sample encounter, handy to preview layouts and sprites.
- * The first click unlocks audio playback (browser autoplay policy).
+ * In the browser the first click unlocks audio playback (autoplay policy); the desktop app
+ * needs no click.
  */
 export function DisplayPage() {
   const { t } = useTranslation()
-  const [started, setStarted] = useState(false)
+  // The desktop app may start sound without a click (its player window allows autoplay).
+  const [started, setStarted] = useState(isDesktop)
   const [params] = useSearchParams()
   const isDemo = params.get('demo') === '1'
   const battle = useDisplayStore((s) => s.battle)
@@ -35,6 +39,10 @@ export function DisplayPage() {
   useEffect(() => {
     if (isDemo) showBattle(demoBattle)
   }, [isDemo, showBattle])
+
+  useEffect(() => {
+    if (isDesktop()) displayAudio()?.unlock()
+  }, [])
 
   return (
     <Stage>

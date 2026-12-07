@@ -8,6 +8,18 @@
     "openDisplay": "Open player screen",
     "openDisplayHint": "Move the window to the second screen and press F11 for full screen.",
     "popupBlocked": "The browser blocked the window. Allow pop-ups for this site.",
+    "openDisplayHintDesktop": "Opens full screen on the chosen monitor. F11 toggles full screen.",
+    "desktop": {
+      "monitor": "Player screen monitor",
+      "monitorAuto": "Automatic (second monitor)",
+      "primary": "primary",
+      "update": {
+        "downloading": "Downloading update… {{percent}}%",
+        "ready": "Version {{version}} ready",
+        "install": "Restart and update",
+        "installHint": "Closes the app and installs the update. The battle and the library stay saved."
+      }
+    },
     "preview": {
       "title": "Player screen",
       "toggle": "Preview",

@@ -17,5 +17,5 @@
     "import/no-named-as-default-member": "off",
     "no-console": ["warn", { "allow": ["warn", "error"] }]
   },
-  "ignorePatterns": ["dist", "dev-dist", "coverage"]
+  "ignorePatterns": ["dist", "dev-dist", "coverage", "dist-electron", "release"]
 }

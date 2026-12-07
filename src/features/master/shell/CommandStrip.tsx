@@ -2,12 +2,14 @@ import { MonitorCheck, MonitorOff, MonitorUp, PictureInPicture2 } from 'lucide-r
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { isDesktop } from '@/app/platform/desktop'
+import { openPlayerScreen } from '@/app/platform/displayWindow'
 import { Button } from '@/shared/ui/Button'
 
 import { ErrorBanner } from '../controls/ErrorBanner'
-import { openDisplayWindow } from '../openDisplayWindow'
 import { usePreviewWindow } from '../preview/previewWindowStore'
 import { BattlePhaseControls } from './BattlePhaseControls'
+import { DesktopControls } from './DesktopControls'
 import { ShortcutHelp } from './ShortcutHelp'
 
 /** Shows or hides the floating player-screen preview. */
@@ -56,8 +58,8 @@ function DisplayConnection({ displays }: { displays: number }) {
       {!connected && (
         <Button
           variant="secondary"
-          title={t('master.openDisplayHint')}
-          onClick={() => setPopupBlocked(openDisplayWindow() === null)}
+          title={t(isDesktop() ? 'master.openDisplayHintDesktop' : 'master.openDisplayHint')}
+          onClick={() => void openPlayerScreen().then((opened) => setPopupBlocked(!opened))}
         >
           <MonitorUp className="h-4 w-4" aria-hidden="true" />
           {t(wasConnected ? 'master.strip.reopen' : 'master.openDisplay')}
@@ -85,6 +87,7 @@ export function CommandStrip({ displays }: { displays: number }) {
     >
       <div className="flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
         <DisplayConnection displays={displays} />
+        <DesktopControls />
         <div className="ml-auto flex min-w-0 items-center gap-3">
           <PreviewToggle />
           <BattlePhaseControls />
