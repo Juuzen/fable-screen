@@ -131,7 +131,7 @@ describe('live audio', () => {
   it('changes track and volumes, and mutes the player screen', async () => {
     const theme = await library.addAsset({ name: 'Tema', blob: ogg('tema.ogg'), role: 'music' })
     const user = userEvent.setup()
-    renderMaster('/master/screen')
+    renderMaster('/master/battle')
     await user.click(await screen.findByRole('button', { name: 'Audio dello schermo giocatori' }))
     const panel = await screen.findByRole('dialog', { name: 'Audio dello schermo giocatori' })
     await user.selectOptions(await within(panel).findByLabelText('Brano'), 'Tema')

@@ -1,20 +1,36 @@
-import { Film, Map, MonitorPlay, Music, Skull, Users, type LucideIcon } from 'lucide-react'
+import {
+  Clapperboard,
+  Film,
+  Music,
+  Settings,
+  Skull,
+  Swords,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 
-export type SectionId = 'screen' | 'party' | 'enemies' | 'scenes' | 'audio' | 'video'
-export type SectionGroup = 'live' | 'prep' | 'library'
+export type SectionId = 'stage' | 'battle' | 'party' | 'enemies' | 'audio' | 'video' | 'settings'
+export type SectionGroup = 'live' | 'prep' | 'library' | 'system'
 
 export type Section = { id: SectionId; group: SectionGroup; icon: LucideIcon }
 
-/** Sidebar order, which is also the Alt+1…6 order. Split by time: live, preparation, library. */
+/**
+ * Sidebar order, which is also the Alt+1…7 order. Split by time: live (the scenes on air, the
+ * battle), preparation, library, and the app's own settings.
+ */
 export const SECTIONS: readonly Section[] = [
-  { id: 'screen', group: 'live', icon: MonitorPlay },
+  { id: 'stage', group: 'live', icon: Clapperboard },
+  { id: 'battle', group: 'live', icon: Swords },
   { id: 'party', group: 'prep', icon: Users },
   { id: 'enemies', group: 'prep', icon: Skull },
-  { id: 'scenes', group: 'prep', icon: Map },
   { id: 'audio', group: 'library', icon: Music },
   { id: 'video', group: 'library', icon: Film },
+  { id: 'settings', group: 'system', icon: Settings },
 ]
 
-export const SECTION_GROUPS: readonly SectionGroup[] = ['live', 'prep', 'library']
+export const SECTION_GROUPS: readonly SectionGroup[] = ['live', 'prep', 'library', 'system']
 
 export const sectionPath = (id: SectionId) => `/master/${id}`
+
+/** The editor of one scene (narrative or battle), reached from the Regia. */
+export const scenePath = (sceneId: string) => `/master/scenes/${sceneId}`

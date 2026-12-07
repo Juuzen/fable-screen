@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Outlet, useMatch } from 'react-router'
 
 import { usePartyWriteBack } from '@/app/library/hooks'
 import { useBattleShowLink } from '@/app/show/battleLink'
@@ -20,6 +20,8 @@ export function MasterLayout() {
   usePartyWriteBack()
   useLiveSceneRefresh()
   useBattleShowLink()
+  // The Regia has its own on-air monitor; the floating one would cover it.
+  const onStage = useMatch('/master/stage') !== null
 
   return (
     <div className="flex min-h-screen bg-slate-950 text-slate-100">
@@ -31,7 +33,7 @@ export function MasterLayout() {
         </main>
       </div>
       {/* Above every section: the GM can keep an eye on the player screen while editing sheets. */}
-      <FloatingPreview />
+      {!onStage && <FloatingPreview />}
     </div>
   )
 }

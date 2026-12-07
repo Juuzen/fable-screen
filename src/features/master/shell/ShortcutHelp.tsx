@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import { useDismiss } from '@/shared/ui/useDismiss'
 
+import { SECTIONS } from './sections'
+
 type Row = { keys: string[]; label: string }
 
 /** True when the key press belongs to a field the GM is typing in. */
@@ -53,6 +55,14 @@ export function ShortcutHelp() {
   const enter = t('master.strip.keys.enter')
   const groups: { title: string; rows: Row[] }[] = [
     {
+      title: t('master.strip.shortcutGroups.stage'),
+      rows: [
+        { keys: ['←', '→', '↑', '↓'], label: t('master.strip.shortcutList.walkScenes') },
+        { keys: [enter], label: t('master.strip.shortcutList.goLive') },
+        { keys: ['B'], label: t('master.strip.shortcutList.blackout') },
+      ],
+    },
+    {
       title: t('master.strip.shortcutGroups.action'),
       rows: [
         { keys: [enter], label: t('master.strip.shortcutList.perform') },
@@ -62,7 +72,10 @@ export function ShortcutHelp() {
     {
       title: t('master.strip.shortcutGroups.everywhere'),
       rows: [
-        { keys: ['Alt', '1…6'], label: t('master.strip.shortcutList.sections') },
+        {
+          keys: ['Alt', `1…${SECTIONS.length}`],
+          label: t('master.strip.shortcutList.sections', { count: SECTIONS.length }),
+        },
         { keys: ['?'], label: t('master.strip.shortcutList.help') },
         { keys: ['F11'], label: t('master.strip.shortcutList.fullscreen') },
       ],

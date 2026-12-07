@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 
 import { SECTIONS, sectionPath } from './sections'
 
-/** Alt+1…6 jumps to a sidebar section. Uses `code`, so it works on any keyboard layout. */
+/** Alt+1…9 jumps to a sidebar section. Uses `code`, so it works on any keyboard layout. */
 export function useSectionShortcuts() {
   const navigate = useNavigate()
 

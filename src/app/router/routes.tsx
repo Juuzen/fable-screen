@@ -18,13 +18,22 @@ export const routes: RouteObject[] = [
       Component: (await import('@/features/master/shell/MasterLayout')).MasterLayout,
     }),
     children: [
-      { index: true, element: <Navigate to="screen" replace /> },
+      { index: true, element: <Navigate to="stage" replace /> },
       {
-        path: 'screen',
+        path: 'stage',
+        lazy: async () => ({
+          Component: (await import('@/features/master/stage/RegiaPage')).RegiaPage,
+        }),
+      },
+      {
+        path: 'battle',
         lazy: async () => ({
           Component: (await import('@/features/master/screen/ScreenControlPage')).ScreenControlPage,
         }),
       },
+      // Older bookmarks: the battle page was "screen", scenes had a page of their own.
+      { path: 'screen', element: <Navigate to="../battle" replace /> },
+      { path: 'scenes', element: <Navigate to="../stage" replace /> },
       ...LIBRARY_SECTIONS.map(({ path, kind }): RouteObject => ({
         path,
         lazy: async () => {
@@ -33,9 +42,9 @@ export const routes: RouteObject[] = [
         },
       })),
       {
-        path: 'scenes',
+        path: 'scenes/:sceneId',
         lazy: async () => ({
-          Component: (await import('@/features/master/scenes/SceneLibraryPage')).SceneLibraryPage,
+          Component: (await import('@/features/master/scenes/SceneEditorPage')).SceneEditorPage,
         }),
       },
       {
@@ -48,6 +57,12 @@ export const routes: RouteObject[] = [
         path: 'video',
         lazy: async () => ({
           Component: (await import('@/features/master/assets/VideoLibraryPage')).VideoLibraryPage,
+        }),
+      },
+      {
+        path: 'settings',
+        lazy: async () => ({
+          Component: (await import('@/features/master/settings/SettingsPage')).SettingsPage,
         }),
       },
     ],

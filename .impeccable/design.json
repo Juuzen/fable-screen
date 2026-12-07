@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-20T00:21:45.726Z",
+  "generatedAt": "2026-12-07T16:32:34.909Z",
   "title": "Design System: Fable Screen",
   "extensions": {
     "colorMeta": {
@@ -522,6 +522,20 @@
           "#e2e8f0"
         ]
       },
+      "console-soft": {
+        "role": "neutral",
+        "displayName": "Grigio Tenue",
+        "tonalRamp": [
+          "#020617",
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
       "console-ink": {
         "role": "neutral",
         "displayName": "Inchiostro Console",
@@ -578,6 +592,34 @@
           "#c7d2fe"
         ]
       },
+      "tally-rose": {
+        "role": "tertiary",
+        "displayName": "Rosa Tally",
+        "tonalRamp": [
+          "#4c0519",
+          "#881337",
+          "#9f1239",
+          "#be123c",
+          "#e11d48",
+          "#f43f5e",
+          "#fb7185",
+          "#fecdd3"
+        ]
+      },
+      "tally-rose-tag": {
+        "role": "tertiary",
+        "displayName": "Rosa Tally (etichetta)",
+        "tonalRamp": [
+          "#4c0519",
+          "#881337",
+          "#9f1239",
+          "#be123c",
+          "#e11d48",
+          "#f43f5e",
+          "#fb7185",
+          "#fecdd3"
+        ]
+      },
       "action-danger": {
         "role": "tertiary",
         "displayName": "Rosa Danno",
@@ -620,13 +662,21 @@
         "displayName": "Combat Number",
         "purpose": "Testo fluttuante di danno, cura e stati (48–72px)."
       },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "Titolo di pagina del Master (Impostazioni)."
+      },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Nome del membro del party; titolo della plancia."
+        "purpose": "Nome del membro del party; nome dell'area aperta in Regia; titolo dell'editor di scena."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Nomi nemici, titoli dei Panel, nomi nelle card del Master."
+        "purpose": "Nome della scena sotto l'anteprima, nomi nemici, titoli dei Panel."
+      },
+      "nav-item": {
+        "displayName": "Nav Item",
+        "purpose": "Voci del menu laterale; nome di ciò che è in onda nel monitor."
       },
       "gauge-value": {
         "displayName": "Gauge Value",
@@ -634,15 +684,23 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Controlli e testo operativo del Master."
+        "purpose": "Controlli, pulsanti, nomi di aree e scene in Regia, testo operativo."
+      },
+      "section-label": {
+        "displayName": "Section Label",
+        "purpose": "Intestazioni di colonna della Regia e gruppi del menu, maiuscolo."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Etichette maiuscole dei campi."
+        "purpose": "Etichette dei campi; conteggi e suggerimenti in minuscolo."
       },
       "tag": {
         "displayName": "Tag",
-        "purpose": "Etichette KO e Crisi."
+        "purpose": "KO e Crisi sul Display, maiuscolo."
+      },
+      "tally-tag": {
+        "displayName": "Tally Tag",
+        "purpose": "IN ONDA sulla card e nel monitor, maiuscolo."
       }
     },
     "shadows": [
@@ -667,14 +725,29 @@
         "purpose": "Picco della pulsazione Crisi sullo sprite (filter)."
       },
       {
-        "name": "badge-drop",
-        "value": "drop-shadow(0 2px 2px rgba(0,0,0,.6))",
-        "purpose": "Badge di status (filter)."
-      },
-      {
         "name": "text-outline",
         "value": "-webkit-text-stroke: 6px rgba(10,10,25,.9); paint-order: stroke fill",
         "purpose": "Contorno del testo fluttuante."
+      },
+      {
+        "name": "badge-drop",
+        "value": "drop-shadow(0 2px 2px rgba(0,0,0,.6))",
+        "purpose": "Badge di status e cursore del menu (filter)."
+      },
+      {
+        "name": "floating",
+        "value": "0 10px 30px rgba(0,0,0,.55)",
+        "purpose": "Popover, menu, card della scena trascinata."
+      },
+      {
+        "name": "floating-help",
+        "value": "0 12px 32px rgba(0,0,0,.6)",
+        "purpose": "Guida scorciatoie."
+      },
+      {
+        "name": "key-edge",
+        "value": "inset 0 -1px 0 rgba(255,255,255,.15)",
+        "purpose": "Spessore del tasto dentro un comando (0.2 nella finestra JRPG)."
       }
     ],
     "motion": [
@@ -737,6 +810,31 @@
         "name": "floating-text",
         "value": "1.4s, opacità 0 → 1 → 1 → 0 a 0 / 0.15 / 0.7 / 1",
         "purpose": "Testo fluttuante, fermo sul posto."
+      },
+      {
+        "name": "program-crossfade",
+        "value": "lineare, 1s predefinito (0–10s, 0 = stacco)",
+        "purpose": "Dissolvenza incrociata tra scene sullo schermo giocatori."
+      },
+      {
+        "name": "blackout-fade",
+        "value": "0.8s ease-in-out",
+        "purpose": "Entrata e uscita dello schermo nero."
+      },
+      {
+        "name": "reduced-motion-cap",
+        "value": "0.2s",
+        "purpose": "Tetto di dissolvenze e schermo nero con riduci movimento."
+      },
+      {
+        "name": "live-blink",
+        "value": "1.2s steps(1) infinite, opacità 1 → 0.25",
+        "purpose": "Punto rosa di battaglia in corso nel menu."
+      },
+      {
+        "name": "ui-colors",
+        "value": "150ms (transition-colors Tailwind)",
+        "purpose": "Hover e stati di pulsanti, righe e card del Master."
       }
     ],
     "breakpoints": [
@@ -745,8 +843,20 @@
         "value": "1920×1080 logico, scalato uniformemente"
       },
       {
-        "name": "master-xl",
-        "value": "1280px"
+        "name": "sidebar-labels",
+        "value": "1440px (viewport): rotaia 72px → barra 256px"
+      },
+      {
+        "name": "editor-split",
+        "value": "56rem (container): editor di scena a due colonne"
+      },
+      {
+        "name": "regia-columns",
+        "value": "64rem (container): Regia a tre colonne e Battaglia master/detail"
+      },
+      {
+        "name": "regia-wide",
+        "value": "80rem (container): colonne 15rem / flessibile / 25rem"
       }
     ]
   },
@@ -760,36 +870,44 @@
       "css": ".ds-jrpg-window { background: linear-gradient(180deg, #2a3f9e 0%, #16226a 55%, #0c1446 100%); border: 3px solid #eef1ff; box-shadow: inset 0 0 0 2px #0c1446, inset 0 0 0 4px rgba(255,255,255,.18), 0 10px 30px rgba(0,0,0,.55); border-radius: 12px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.6); padding: 12px 56px; display: inline-block; } .ds-jrpg-title { font: 700 36px/1.1 Cinzel, Georgia, serif; letter-spacing: .05em; white-space: nowrap; }"
     },
     {
-      "name": "Gauge PV (scia JRPG)",
+      "name": "Card della scena",
+      "kind": "card",
+      "refersTo": "scene-card",
+      "description": "Scena in Regia: miniatura 16:9, nome, chip del tipo; selezionata in indaco, in onda con cornice rosa e IN ONDA.",
+      "html": "<ul class=\"ds-scene-grid\"><li class=\"ds-scene\"><button class=\"ds-scene-btn\"><span class=\"ds-scene-thumb\"></span><span class=\"ds-scene-name\">Il molo all'alba</span></button></li><li class=\"ds-scene\"><button class=\"ds-scene-btn\"><span class=\"ds-scene-thumb ds-on-air\"><span class=\"ds-tally\">IN ONDA</span></span><span class=\"ds-scene-name\">Taverna dell'Ancora</span></button></li><li class=\"ds-scene ds-selected\"><button class=\"ds-scene-btn\"><span class=\"ds-scene-thumb\"><span class=\"ds-kind\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\"/><line x1=\"13\" x2=\"19\" y1=\"19\" y2=\"13\"/><line x1=\"16\" x2=\"20\" y1=\"16\" y2=\"20\"/><line x1=\"19\" x2=\"21\" y1=\"21\" y2=\"19\"/></svg>battaglia</span></span><span class=\"ds-scene-name\">Agguato al molo</span></button></li></ul>",
+      "css": ".ds-scene-grid { list-style: none; margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(3, 152px); gap: 8px; background: #020617; font-family: 'Inter Variable', system-ui, sans-serif; } .ds-scene { border-radius: 8px; padding: 6px; transition: background-color .15s; } .ds-scene:hover { background: rgba(30,41,59,.6); } .ds-scene.ds-selected { background: rgba(79,70,229,.2); box-shadow: 0 0 0 2px #6366f1; } .ds-scene-btn { all: unset; display: flex; flex-direction: column; gap: 6px; width: 100%; cursor: pointer; border-radius: 6px; } .ds-scene-btn:focus-visible { outline: 2px solid #818cf8; outline-offset: 4px; } .ds-scene-thumb { position: relative; display: block; aspect-ratio: 16/9; border-radius: 6px; background: linear-gradient(180deg, #3b2a63, #c27a5a 70%, #3d3a2c); box-shadow: 0 0 0 1px rgba(255,255,255,.1); } .ds-scene-thumb.ds-on-air { box-shadow: 0 0 0 3px #f43f5e; } .ds-tally { position: absolute; top: 6px; left: 6px; background: #e11d48; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .05em; padding: 2px 6px; border-radius: 2px; } .ds-kind { position: absolute; right: 6px; bottom: 6px; display: inline-flex; gap: 4px; align-items: center; background: rgba(2,6,23,.8); color: #e2e8f0; font-size: 12px; padding: 2px 6px; border-radius: 2px; } .ds-scene-name { color: #f1f5f9; font-size: 14px; font-weight: 500; padding: 0 2px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    },
+    {
+      "name": "Monitor In onda",
       "kind": "custom",
-      "refersTo": "gauge-hp",
-      "description": "Barra PV con valore tabellare; il colore segue lo stato sano / Crisi / KO.",
-      "html": "<div class=\"ds-gauge\"><div class=\"ds-gauge-row\"><span class=\"ds-gauge-label\">PV</span><span class=\"ds-gauge-val\">48<span class=\"ds-gauge-max\"> / 62</span></span></div><div class=\"ds-gauge-track\"><div class=\"ds-gauge-trail\"></div><div class=\"ds-gauge-fill\"></div></div></div><div class=\"ds-gauge ds-gauge--crisis\"><div class=\"ds-gauge-row\"><span class=\"ds-gauge-label\">PV</span><span class=\"ds-gauge-val\">21<span class=\"ds-gauge-max\"> / 62</span></span></div><div class=\"ds-gauge-track\"><div class=\"ds-gauge-fill\"></div></div></div>",
-      "css": ".ds-gauge { width: 280px; padding: 10px 12px; background: #020617; font-family: 'Inter Variable', system-ui, sans-serif; color: #fff; margin-bottom: 4px; } .ds-gauge-row { display: flex; justify-content: space-between; align-items: baseline; } .ds-gauge-label { font-weight: 700; font-size: 18px; letter-spacing: .025em; color: #e2e8f0; } .ds-gauge-val { font-weight: 600; font-size: 24px; font-variant-numeric: tabular-nums; } .ds-gauge-max { font-size: 16px; color: #cbd5e1; } .ds-gauge-track { position: relative; height: 10px; border-radius: 9999px; background: rgba(0,0,0,.6); box-shadow: 0 0 0 1px rgba(255,255,255,.3); overflow: hidden; } .ds-gauge-trail, .ds-gauge-fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 9999px; } .ds-gauge-trail { width: 92%; background: rgba(255,228,230,.9); } .ds-gauge-fill { width: 77%; background: linear-gradient(90deg, #10b981, #bef264); transition: width .2s ease-out; } .ds-gauge--crisis .ds-gauge-val { color: #fcd34d; } .ds-gauge--crisis .ds-gauge-fill { width: 34%; background: linear-gradient(90deg, #f59e0b, #fde047); }"
+      "refersTo": "on-air-window",
+      "description": "Finestra JRPG con il programma dentro la cornice tally rosa, e lo schermo nero con il suo tasto.",
+      "html": "<section class=\"ds-onair\"><h2 class=\"ds-onair-head\"><span class=\"ds-dot\"></span><span class=\"ds-onair-label\">IN ONDA</span><span class=\"ds-onair-name\">Taverna dell'Ancora</span></h2><div class=\"ds-program\"></div><button class=\"ds-wbtn\" aria-pressed=\"false\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/></svg>Schermo nero<kbd class=\"ds-wkbd\">B</kbd></button></section>",
+      "css": ".ds-onair { width: 336px; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 12px; color: #fff; font-family: 'Inter Variable', system-ui, sans-serif; background: linear-gradient(180deg, #2a3f9e 0%, #16226a 55%, #0c1446 100%); border: 3px solid #eef1ff; box-shadow: inset 0 0 0 2px #0c1446, inset 0 0 0 4px rgba(255,255,255,.18), 0 10px 30px rgba(0,0,0,.55); text-shadow: 0 2px 0 rgba(0,0,0,.6); } .ds-onair-head { margin: 0; display: flex; align-items: baseline; gap: 8px; } .ds-dot { width: 8px; height: 8px; border-radius: 9999px; background: #f43f5e; align-self: center; } .ds-onair-label { font-size: 12px; font-weight: 700; letter-spacing: .05em; color: #ffe4e6; } .ds-onair-name { font-family: Cinzel, Georgia, serif; font-size: 14px; font-weight: 600; letter-spacing: .025em; } .ds-program { aspect-ratio: 16/9; border-radius: 8px; background: linear-gradient(180deg, #5a3a1a, #120c08); box-shadow: 0 0 0 3px #f43f5e; } .ds-wbtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: rgba(0,0,0,.25); color: #eef2ff; font: 600 14px 'Inter Variable', system-ui, sans-serif; text-shadow: none; cursor: pointer; transition: background-color .15s; } .ds-wbtn:hover { background: rgba(0,0,0,.4); } .ds-wbtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .ds-wbtn[aria-pressed='true'] { background: #000; box-shadow: 0 0 0 2px rgba(255,255,255,.7); } .ds-wkbd { margin-left: auto; font: 600 12px 'Inter Variable', system-ui, sans-serif; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,.3); box-shadow: inset 0 -1px 0 rgba(255,255,255,.2); }"
     },
     {
-      "name": "Tag KO / Crisi",
-      "kind": "chip",
-      "refersTo": "state-tag-crisis",
-      "description": "Etichetta testuale di stato, sempre accanto al nome.",
-      "html": "<span class=\"ds-tag ds-tag--crisis\">Crisi</span> <span class=\"ds-tag ds-tag--ko\">KO</span>",
-      "css": ".ds-tag { display: inline-block; padding: 2px 8px; border-radius: 2px; font: 700 14px/1.43 'Inter Variable', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; } .ds-tag--crisis { background: #fbbf24; color: #451a03; animation: ds-pulse 2s cubic-bezier(.4,0,.6,1) infinite; } .ds-tag--ko { background: #dc2626; color: #fff; } @keyframes ds-pulse { 50% { opacity: .5; } } @media (prefers-reduced-motion: reduce) { .ds-tag--crisis { animation: none; } }"
+      "name": "Menu laterale",
+      "kind": "nav",
+      "refersTo": "master-sidebar",
+      "description": "Menu principale da JRPG: finestra blu, gruppi per momento, cursore a cuneo sulla voce attiva, punto rosa sulla battaglia in corso.",
+      "html": "<nav class=\"ds-side\"><h2 class=\"ds-group\">Dal vivo</h2><a class=\"ds-item ds-active\" href=\"#\"><svg class=\"ds-cursor\" viewBox=\"0 0 12 14\"><path d=\"M1 1 L11 7 L1 13 Z\" fill=\"#eef1ff\" stroke=\"#0c1446\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>Regia</a><a class=\"ds-item\" href=\"#\">Battaglia<span class=\"ds-live\"></span></a><h2 class=\"ds-group\">Preparazione</h2><a class=\"ds-item\" href=\"#\">Party</a></nav>",
+      "css": ".ds-side { width: 230px; display: flex; flex-direction: column; gap: 2px; padding: 16px 12px; border-radius: 12px; color: #fff; background: linear-gradient(180deg, #2a3f9e 0%, #16226a 55%, #0c1446 100%); border: 3px solid #eef1ff; box-shadow: inset 0 0 0 2px #0c1446, inset 0 0 0 4px rgba(255,255,255,.18), 0 10px 30px rgba(0,0,0,.55); text-shadow: 0 2px 0 rgba(0,0,0,.6); } .ds-group { margin: 12px 0 4px; padding-left: 24px; font: 500 12px 'Inter Variable', system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: rgba(199,210,254,.8); text-shadow: none; } .ds-item { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 8px 0 24px; border-radius: 6px; color: rgba(224,231,255,.85); text-decoration: none; font: 600 14px Cinzel, Georgia, serif; letter-spacing: .025em; transition: background-color .15s, color .15s; } .ds-item:hover { background: rgba(255,255,255,.08); color: #fff; } .ds-item:focus-visible { outline: 2px solid #fff; outline-offset: -2px; } .ds-item.ds-active { background: rgba(255,255,255,.15); color: #fff; } .ds-cursor { position: absolute; left: 6px; top: 50%; width: 12px; height: 14px; transform: translateY(-50%); filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); } .ds-live { margin-left: auto; width: 10px; height: 10px; border-radius: 9999px; background: #f43f5e; box-shadow: 0 0 0 2px #16226a; animation: ds-blink 1.2s steps(1,end) infinite; } @keyframes ds-blink { 50% { opacity: .25; } } @media (prefers-reduced-motion: reduce) { .ds-live { animation: none; } }"
     },
     {
-      "name": "Badge di status",
-      "kind": "chip",
-      "refersTo": "status-badge",
-      "description": "Cerchio per gli status semplici, rombo per quelli maggiori.",
-      "html": "<span class=\"ds-status\" role=\"img\" aria-label=\"Avvelenato\"><span class=\"ds-status-shape ds-status--poisoned\"></span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"11.9\" r=\"2\"/><path d=\"M6.7 3.4c-.9 2.5 0 5.2 2.2 6.7C6.5 9 3.7 9.6 2 11.6\"/><path d=\"m8.9 10.1 1.4.8\"/><path d=\"M17.3 3.4c.9 2.5 0 5.2-2.2 6.7 2.4-1.2 5.2-.6 6.9 1.5\"/><path d=\"m15.1 10.1-1.4.8\"/><path d=\"M16.7 20.8c-2.6-.4-4.6-2.6-4.7-5.3-.2 2.6-2.1 4.8-4.7 5.2\"/><path d=\"M12 13.9v1.6\"/><path d=\"M13.5 5.4c-1-.2-2-.2-3 0\"/><path d=\"M17 16.4c.7-.7 1.2-1.6 1.5-2.5\"/><path d=\"M5.5 13.9c.3.9.8 1.8 1.5 2.5\"/></svg></span> <span class=\"ds-status\" role=\"img\" aria-label=\"Furente\"><span class=\"ds-status-shape ds-status--major ds-status--enraged\"></span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/></svg></span>",
-      "css": ".ds-status { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); } .ds-status svg { position: relative; } .ds-status-shape { position: absolute; inset: 0; border-radius: 9999px; box-shadow: 0 0 0 2px rgba(255,255,255,.8); } .ds-status--major { inset: 12%; border-radius: 3px; transform: rotate(45deg); } .ds-status--poisoned { background: #059669; } .ds-status--enraged { background: #dc2626; }"
+      "name": "Manda in onda",
+      "kind": "button",
+      "refersTo": "button-go-live",
+      "description": "L'unico comando primario della Regia: a tutta larghezza, 48px, con il suo tasto.",
+      "html": "<button class=\"ds-golive\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4.9 19.1C1 15.2 1 8.8 4.9 4.9\"/><path d=\"M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5\"/><path d=\"M19.1 4.9C23 8.8 23 15.1 19.1 19\"/></svg>Manda in onda<kbd class=\"ds-kbd-in\">Invio</kbd></button>",
+      "css": ".ds-golive { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 336px; height: 48px; border: 0; border-radius: 6px; background: #4f46e5; color: #fff; font: 500 16px 'Inter Variable', system-ui, sans-serif; cursor: pointer; transition: background-color .15s; } .ds-golive:hover { background: #6366f1; } .ds-golive:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; } .ds-golive:disabled { opacity: .4; cursor: not-allowed; } .ds-kbd-in { margin-left: 4px; font: 600 12px 'Inter Variable', system-ui, sans-serif; padding: 2px 6px; border-radius: 4px; background: rgba(30,27,75,.6); color: #e0e7ff; box-shadow: inset 0 -1px 0 rgba(255,255,255,.15); }"
     },
     {
-      "name": "Testo fluttuante",
-      "kind": "custom",
-      "refersTo": "combat-number",
-      "description": "Numeri di danno e cura sopra lo sprite, con contorno scuro di 6px.",
-      "html": "<div class=\"ds-float-stage\"><span class=\"ds-float\">27</span><span class=\"ds-float ds-float--heal\">+12</span></div>",
-      "css": ".ds-float-stage { display: flex; gap: 32px; padding: 16px 24px; background: linear-gradient(180deg, #3b2a63, #c27a5a); } .ds-float { font: 900 72px/1 Cinzel, Georgia, serif; color: #fff; -webkit-text-stroke: 6px rgba(10,10,25,.9); paint-order: stroke fill; } .ds-float--heal { color: #6ee7b7; }"
+      "name": "Riga d'area",
+      "kind": "nav",
+      "refersTo": "area-row",
+      "description": "Area in Regia: copertina 52×32, nome, conteggio; aperta in indaco, punto rosa se contiene la scena in onda.",
+      "html": "<ul class=\"ds-areas\"><li class=\"ds-area ds-open\"><span class=\"ds-cover\"></span><span class=\"ds-area-text\"><span class=\"ds-area-name\">Porto di Nerea</span><span class=\"ds-area-count\">8 scene</span></span><span class=\"ds-area-dot\"></span></li><li class=\"ds-area\"><span class=\"ds-cover ds-cover-2\"></span><span class=\"ds-area-text\"><span class=\"ds-area-name\">Foresta di Vellum</span><span class=\"ds-area-count\">4 scene</span></span></li></ul>",
+      "css": ".ds-areas { list-style: none; margin: 0; padding: 8px; width: 216px; display: flex; flex-direction: column; gap: 4px; background: #020617; font-family: 'Inter Variable', system-ui, sans-serif; } .ds-area { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 24px 6px 6px; border-radius: 6px; cursor: pointer; transition: background-color .15s; } .ds-area:hover { background: rgba(30,41,59,.6); } .ds-area.ds-open { background: rgba(79,70,229,.2); box-shadow: 0 0 0 1px rgba(99,102,241,.7); } .ds-cover { width: 52px; height: 32px; flex-shrink: 0; border-radius: 2px; background: linear-gradient(180deg, #0e7490, #0c1446); box-shadow: 0 0 0 1px rgba(255,255,255,.1); } .ds-cover-2 { background: linear-gradient(180deg, #166534, #052e16); } .ds-area-text { display: flex; flex-direction: column; min-width: 0; } .ds-area-name { color: #f1f5f9; font-size: 14px; font-weight: 600; } .ds-area-count { color: #94a3b8; font-size: 12px; font-variant-numeric: tabular-nums; } .ds-area-dot { position: absolute; right: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 9999px; background: #f43f5e; }"
     },
     {
       "name": "Pulsante primario",
@@ -824,20 +942,29 @@
       "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; width: 120px; } .ds-field-label { font: 500 12px 'Inter Variable', system-ui, sans-serif; letter-spacing: .025em; text-transform: uppercase; color: #94a3b8; } .ds-input { height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #475569; background: #020617; color: #f1f5f9; font: 400 16px 'Inter Variable', system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-input:focus { outline: none; border-color: #818cf8; }"
     },
     {
-      "name": "Panel del Master",
-      "kind": "card",
-      "refersTo": "panel",
-      "description": "Sezione titolata della plancia.",
-      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">Azione</h2><p class=\"ds-panel-body\">Scegli chi agisce e su chi.</p></section>",
-      "css": ".ds-panel { width: 320px; padding: 16px; border-radius: 12px; border: 1px solid #1e293b; background: rgba(15,23,42,.8); } .ds-panel-title { margin: 0 0 12px; font: 600 18px Cinzel, Georgia, serif; letter-spacing: .025em; color: #f1f5f9; } .ds-panel-body { margin: 0; font: 400 14px 'Inter Variable', system-ui, sans-serif; color: #94a3b8; }"
+      "name": "Gauge PV (scia JRPG)",
+      "kind": "custom",
+      "refersTo": "gauge-hp",
+      "description": "Barra PV con valore tabellare; il colore segue lo stato sano / Crisi / KO.",
+      "html": "<div class=\"ds-gauge\"><div class=\"ds-gauge-row\"><span class=\"ds-gauge-label\">PV</span><span class=\"ds-gauge-val\">48<span class=\"ds-gauge-max\"> / 62</span></span></div><div class=\"ds-gauge-track\"><div class=\"ds-gauge-trail\"></div><div class=\"ds-gauge-fill\"></div></div></div><div class=\"ds-gauge ds-gauge--crisis\"><div class=\"ds-gauge-row\"><span class=\"ds-gauge-label\">PV</span><span class=\"ds-gauge-val\">21<span class=\"ds-gauge-max\"> / 62</span></span></div><div class=\"ds-gauge-track\"><div class=\"ds-gauge-fill\"></div></div></div>",
+      "css": ".ds-gauge { width: 280px; padding: 10px 12px; background: #020617; font-family: 'Inter Variable', system-ui, sans-serif; color: #fff; margin-bottom: 4px; } .ds-gauge-row { display: flex; justify-content: space-between; align-items: baseline; } .ds-gauge-label { font-weight: 700; font-size: 18px; letter-spacing: .025em; color: #e2e8f0; } .ds-gauge-val { font-weight: 600; font-size: 24px; font-variant-numeric: tabular-nums; } .ds-gauge-max { font-size: 16px; color: #cbd5e1; } .ds-gauge-track { position: relative; height: 10px; border-radius: 9999px; background: rgba(0,0,0,.6); box-shadow: 0 0 0 1px rgba(255,255,255,.3); overflow: hidden; } .ds-gauge-trail, .ds-gauge-fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 9999px; } .ds-gauge-trail { width: 92%; background: rgba(255,228,230,.9); } .ds-gauge-fill { width: 77%; background: linear-gradient(90deg, #10b981, #bef264); transition: width .2s ease-out; } .ds-gauge--crisis .ds-gauge-val { color: #fcd34d; } .ds-gauge--crisis .ds-gauge-fill { width: 34%; background: linear-gradient(90deg, #f59e0b, #fde047); }"
+    },
+    {
+      "name": "Tag KO / Crisi",
+      "kind": "chip",
+      "refersTo": "state-tag-crisis",
+      "description": "Etichetta testuale di stato, sempre accanto al nome.",
+      "html": "<span class=\"ds-tag ds-tag--crisis\">Crisi</span> <span class=\"ds-tag ds-tag--ko\">KO</span>",
+      "css": ".ds-tag { display: inline-block; padding: 2px 8px; border-radius: 2px; font: 700 14px/1.43 'Inter Variable', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; } .ds-tag--crisis { background: #fbbf24; color: #451a03; animation: ds-pulse 2s cubic-bezier(.4,0,.6,1) infinite; } .ds-tag--ko { background: #dc2626; color: #fff; } @keyframes ds-pulse { 50% { opacity: .5; } } @media (prefers-reduced-motion: reduce) { .ds-tag--crisis { animation: none; } }"
     }
   ],
   "narrative": {
     "northStar": "La Cartuccia Ritrovata",
-    "overview": "Il sistema è un JRPG anni '90-2000 tirato fuori dal cassetto e rimasterizzato in HD. Il tono è classico e luminoso: blu saturo, cornici bianche nette, numeri enormi e colore usato come segnale, non come decorazione. Lo schermo dei giocatori è il gioco: uno stage logico fisso a 1920×1080, letterboxato sul nero, che deve leggersi da una TV dall'altra parte del tavolo come da una finestra compressa su Discord. Ogni elemento è dimensionato per quella distanza: nomi in Cinzel a 24px, valori PV a 24px tabellari, testo fluttuante a 72px con contorno scuro di 6px.\n\nLa plancia del Master è oggi il retroscena: una console slate scura con accenti indaco, densa e operativa, dove il GM applica danni e stati in pochi secondi. Condivide già con il Display il carattere Cinzel per titoli e nomi e le stesse icone di status. La direzione confermata è avvicinarla al Display: nelle prossime iterazioni il Master prende in prestito cornici, gauge e gerarchia JRPG, senza perdere la rapidità d'uso (vedi Do's and Don'ts).\n\nI componenti sono netti e giocosi: premere un pulsante deve dare la sensazione di premere A sul pad. Le transizioni sono brevi (200–300ms), le barre hanno la scia classica che si svuota dopo il colpo, la Crisi pulsa e il KO sfuma in grigio. La profondità viene dalle cornici; il bagliore è riservato agli stati.",
+    "overview": "Il sistema è un JRPG anni '90-2000 tirato fuori dal cassetto e rimasterizzato in HD. Il tono è classico e luminoso: blu cartuccia saturo, cornici bianche nette, numeri enormi e colore usato come segnale, non come decorazione. Lo schermo dei giocatori è il gioco: uno stage logico fisso a 1920×1080, letterboxato sul nero, che deve leggersi da una TV dall'altra parte del tavolo come da una finestra compressa su Discord.\n\nIl Master è la cabina di regia dietro quel gioco: una console ardesia scura, densa e operativa, su cui la finestra JRPG compare solo dove il gioco entra nella plancia. La barra laterale è un menu principale da JRPG (finestra blu con il cursore a cuneo bianco accanto alla voce attiva) e il monitor \"In onda\" della Regia è una finestra JRPG con dentro esattamente ciò che vedono i giocatori. Tutto il resto è ardesia piatta con un solo accento indaco per la selezione e per l'unico comando primario di ogni schermata.\n\nDue colori di segnale si dividono la plancia senza sovrapporsi: l'**indaco** dice \"questo l'ho scelto io\" (selezione, focus, comando primario), il **rosa tally** dice \"questo lo vedono i giocatori adesso\" (cornice del monitor, etichetta IN ONDA sulla card, punto sull'area). I componenti sono netti e giocosi: premere \"Manda in onda\" deve dare la sensazione di premere A sul pad. Le transizioni sono brevi, la profondità viene dalle cornici e il bagliore è riservato agli stati.",
     "keyCharacteristics": [
-      "Finestra JRPG blu a doppio bordo bianco come contenitore firma.",
-      "Semantica cromatica fissa: verde sano, ambra Crisi, rosso KO, azzurro PM.",
+      "Finestra JRPG blu a doppio bordo bianco come contenitore firma, sul Display e nei due punti del Master che parlano di gioco: menu laterale e monitor in onda.",
+      "Semantica cromatica fissa sul Display: verde sano, ambra Crisi, rosso KO, azzurro PM.",
+      "Sul Master: indaco per ciò che il GM sceglie, rosa tally per ciò che i giocatori vedono.",
       "Cinzel per tutto ciò che è nome o evento, Inter per numeri, etichette e controlli.",
       "Stato sempre doppio: colore più testo o forma, mai solo colore.",
       "Movimento rapido e coreografato, con fallback statico per \"riduci movimento\"."
@@ -850,46 +977,62 @@
       },
       {
         "name": "La Regola dell'Unico Comando",
-        "body": "Sul Master l'indaco segna solo l'azione primaria, il focus e gli interruttori attivi. Rosso e verde dei pulsanti significano danno e cura, come sul Display.",
+        "body": "Sul Master l'indaco pieno compare su un solo comando per schermata (in Regia \"Manda in onda\", o \"Prepara la battaglia\" / \"Inizia battaglia\"); la selezione usa l'indaco solo come tinta al 20% con ring. Rosso e verde dei pulsanti significano danno e cura, come sul Display.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regola del Tally",
+        "body": "Rosa-500 come cornice o punto e rosa-600 come etichetta significano una sola cosa: \"i giocatori vedono questo adesso\". Selezione e messa in onda sono stati separati e possono coesistere sulla stessa card (ring indaco esterno, cornice rosa sulla miniatura).",
         "section": "colors"
       },
       {
         "name": "La Regola del Nome Inciso",
-        "body": "Ciò che ha un nome nel mondo di gioco (personaggi, nemici, abilità, eventi) va in Cinzel. Ciò che si conta o si regola va in Inter.",
+        "body": "Ciò che ha un nome nel mondo di gioco (personaggi, nemici, abilità, luoghi, scene sui monitor, voci del menu) va in Cinzel. Ciò che si conta, si regola o si preme va in Inter.",
         "section": "typography"
       },
       {
         "name": "La Regola dei Numeri in Fila",
-        "body": "Ogni valore numerico usa cifre tabellari, così un PV che scende da 100 a 99 non fa ballare la riga.",
+        "body": "Ogni valore numerico usa cifre tabellari (PV, PM, conteggi delle scene, secondi di dissolvenza), così una cifra che cambia non fa ballare la riga.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regola del Gradino Minimo",
+        "body": "Sul Master il testo più piccolo è 12px (`text-xs`). Non esistono gradini intermedi o arbitrari: ogni dimensione del Master è un gradino della scala (12, 14, 16, 18, 20, 24, 30px).",
         "section": "typography"
       },
       {
         "name": "La Regola della Cornice",
-        "body": "Una superficie del Display che contiene informazione di gioco porta la cornice JRPG o un ring bianco al 20–35%. Niente ombre morbide senza bordo.",
+        "body": "Una superficie che contiene il gioco (informazione di battaglia sul Display, menu principale e monitor in onda sul Master) porta la cornice JRPG. Niente ombre morbide senza bordo.",
         "section": "elevation"
       },
       {
         "name": "La Regola del Bagliore Guadagnato",
-        "body": "Un glow appare solo come risposta a uno stato o a un evento e sparisce con esso. Nessun elemento brilla a riposo.",
+        "body": "Un glow appare solo come risposta a uno stato o a un evento e sparisce con esso. Nessun elemento brilla a riposo; l'unico lampeggio del Master è il punto rosa di una battaglia in corso.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do usare la finestra JRPG (gradiente Blu Cartuccia, bordo Bianco Cornice da 3px, doppio filetto interno) per ogni contenitore di informazione di gioco sul Display.",
-      "Do accoppiare ogni stato a un segnale non cromatico: tag testuale per KO e Crisi, cerchio o rombo per gli status, barrato per i nemici abbattuti.",
-      "Do dimensionare il Display in pixel di stage 1920×1080 e verificare la leggibilità a distanza: nomi ≥ 18px, valori PV del party a 24px, testo fluttuante ≥ 48px.",
-      "Do dare al testo sopra la scena un contorno o un rilievo scuro (6px di stroke per il testo fluttuante, `0 2px 0` per il testo nelle finestre).",
-      "Do usare la terminologia italiana del manuale (PV, PM, Crisi, KO e i nomi degli status) in tutte le etichette.",
-      "Do portare gradualmente sul Master gli elementi del Display: cornici JRPG sulle sezioni chiave, gauge con la stessa semantica, Cinzel per i nomi. Va fatto senza aumentare i clic e senza togliere densità.",
-      "Do fornire un'alternativa statica a ogni animazione sotto `prefers-reduced-motion`."
+      "**Do** usare la finestra JRPG (gradiente Blu Cartuccia, bordo Bianco Cornice da 3px, doppio filetto interno) per ogni contenitore di informazione di gioco sul Display e, sul Master, solo dove il gioco entra nella plancia: menu laterale e monitor in onda.",
+      "**Do** tenere separati selezione e messa in onda: indaco (tinta al 20% e ring) per ciò che il GM ha scelto, rosa (ring di 3px, punto, etichetta IN ONDA) per ciò che vedono i giocatori.",
+      "**Do** dare a ogni schermata del Master un solo comando indaco pieno; in Regia è a tutta larghezza sotto l'anteprima e mostra il suo tasto (Invio).",
+      "**Do** mostrare la scorciatoia dentro il comando che la usa (Invio, B) e raccoglierle tutte nella guida aperta da \"?\".",
+      "**Do** accoppiare ogni stato a un segnale non cromatico: tag testuale per KO, Crisi e IN ONDA, cerchio o rombo per gli status, etichetta costante e `aria-pressed` per gli interruttori come Schermo nero.",
+      "**Do** dimensionare il Display in pixel di stage 1920×1080 e verificare la leggibilità a distanza: nomi ≥ 18px, valori PV del party a 24px, testo fluttuante ≥ 48px.",
+      "**Do** dare al testo sopra la scena un contorno o un rilievo scuro (6px di stroke per il testo fluttuante, `0 2px 0` per il testo nelle finestre) e toglierlo ai controlli dentro le finestre.",
+      "**Do** mostrare le scene sempre in 16:9, come lo stage, e far parlare il chip del tipo solo per ciò che differisce dall'immagine fissa.",
+      "**Do** usare la terminologia italiana del manuale (PV, PM, Crisi, KO e i nomi degli status) in tutte le etichette.",
+      "**Do** fornire un'alternativa statica a ogni animazione sotto `prefers-reduced-motion`."
     ],
     "donts": [
-      "Don't usare verde, ambra o rosso sul Display per significati diversi da PV, Crisi e KO.",
-      "Don't introdurre loghi, illustrazioni o grafica ufficiale di Fabula Ultima: il progetto è fan-made e gli asset restano placeholder finché il GM non li carica.",
-      "Don't aggiungere glow o pulsazioni a elementi a riposo: il bagliore segnala solo stati ed eventi.",
-      "Don't rendere responsive la composizione del Display: si scala lo stage intero, non si riorganizzano i pannelli.",
-      "Don't usare cifre proporzionali per PV, PM o importi.",
-      "Don't aggiungere al Master un secondo colore d'accento accanto all'indaco."
+      "**Don't** usare verde, ambra o rosso sul Display per significati diversi da PV, Crisi e KO.",
+      "**Don't** usare rosa-500 o rosa-600 come cornice, punto o etichetta per qualcosa che non sia in onda; i comandi distruttivi restano rosa-700 pieno con etichetta.",
+      "**Don't** affiancare all'indaco un secondo colore d'accento sul Master, né usare l'indaco pieno per la selezione.",
+      "**Don't** nascondere anteprima o monitor in onda in un modale o in un cassetto: in Regia entrambi restano sempre in vista.",
+      "**Don't** scendere sotto i 12px né usare dimensioni di testo fuori scala sul Master.",
+      "**Don't** introdurre loghi, illustrazioni o grafica ufficiale di Fabula Ultima: il progetto è fan-made e gli asset restano placeholder finché il GM non li carica.",
+      "**Don't** aggiungere glow o pulsazioni a elementi a riposo: il bagliore segnala solo stati ed eventi.",
+      "**Don't** rendere responsive la composizione del Display: si scala lo stage intero, non si riorganizzano i pannelli.",
+      "**Don't** usare cifre proporzionali per PV, PM, conteggi o importi."
     ]
   }
 }

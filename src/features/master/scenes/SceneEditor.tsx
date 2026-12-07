@@ -1,4 +1,4 @@
-import { Minus, MonitorPlay, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { Minus, MonitorPlay, Plus, RotateCcw, X } from 'lucide-react'
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -25,6 +25,7 @@ import { useAutosave } from '../library/useAutosave'
 import { SaveIndicator } from '../library/SaveIndicator'
 import { previewBattle, type PreviewScene } from './layout/previewBattle'
 import { SceneLayoutEditor } from './layout/SceneLayoutEditor'
+import { DeleteSceneButton } from './DeleteSceneButton'
 import { LoadSceneButton } from './LoadSceneButton'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -155,33 +156,6 @@ function EnemyRow({
         <X className="h-4 w-4" aria-hidden="true" />
       </Button>
     </li>
-  )
-}
-
-function DeleteScene({ scene, onDeleted }: { scene: BattleScene; onDeleted: () => void }) {
-  const { t } = useTranslation()
-  const [armed, setArmed] = useState(false)
-  if (!armed) {
-    return (
-      <Button variant="ghost" onClick={() => setArmed(true)} className="hover:text-rose-300">
-        <Trash2 className="h-4 w-4" aria-hidden="true" />
-        {t('scenes.deleteAction')}
-      </Button>
-    )
-  }
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button
-        variant="danger"
-        autoFocus
-        onClick={() => void library.deleteScene(scene.id).then(onDeleted)}
-      >
-        {t('library.delete.confirm', { name: scene.name })}
-      </Button>
-      <Button variant="ghost" onClick={() => setArmed(false)}>
-        {t('library.delete.cancel')}
-      </Button>
-    </div>
   )
 }
 
@@ -425,7 +399,7 @@ export function SceneEditor({ scene, autoFocusName, onDeleted, onLoaded }: Props
           {parsed.success && <LoadSceneButton scene={parsed.data} onLoaded={onLoaded} />}
           <SaveIndicator status={status} />
         </div>
-        <DeleteScene scene={scene} onDeleted={onDeleted} />
+        <DeleteSceneButton scene={scene} onDeleted={onDeleted} />
       </footer>
     </article>
   )
