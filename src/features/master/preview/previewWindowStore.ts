@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
+import { STORAGE_KEYS } from '@/shared/lib/storageKeys'
+
 export const PREVIEW_MIN_WIDTH = 280
 export const PREVIEW_DEFAULT_WIDTH = 440
 
@@ -36,7 +38,7 @@ export const usePreviewWindow = create<PreviewWindowState>()(
       resizeTo: (width) => set({ width: Math.round(Math.max(PREVIEW_MIN_WIDTH, width)) }),
     }),
     {
-      name: 'fu-battle.preview-window',
+      name: STORAGE_KEYS.previewWindow,
       version: 1,
       // createJSONStorage swallows an unavailable localStorage: the preview still works.
       storage: createJSONStorage(() => localStorage),

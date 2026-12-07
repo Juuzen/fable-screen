@@ -1,4 +1,6 @@
-export const DISPLAY_WINDOW_NAME = 'fu-battle-display'
+import { DISPLAY_WINDOW_NAME } from '@/shared/lib/storageKeys'
+
+export { DISPLAY_WINDOW_NAME }
 
 /**
  * Opens (or focuses, if already open) the player-facing Display window.

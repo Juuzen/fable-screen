@@ -9,8 +9,9 @@ import {
   type SceneSprite,
   type Unit,
 } from '@/domain'
+import { LIBRARY_DB_NAME } from '@/shared/lib/storageKeys'
 
-export const LIBRARY_DB_NAME = 'fu-battle-library'
+export { LIBRARY_DB_NAME }
 
 /**
  * The bytes of an asset, kept apart from its metadata so lists never load them. Stored as an

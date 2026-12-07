@@ -4,22 +4,22 @@
 
 ## Platform
 
-web
+web (PWA), più app desktop Electron (Windows, Linux) dalla fase 10
 
 ## Users
 
 Un GM di Fabula Ultima (il proprietario del progetto) e il suo gruppo di gioco. Strumento personale: non è prevista una distribuzione pubblica.
 
-- **GM:** gestisce lo scontro dalla plancia del Master durante la sessione, in tempo reale, mentre conduce il gioco. Deve applicare danni, cure, status e azioni in pochi secondi senza interrompere il ritmo al tavolo.
-- **Giocatori:** guardano lo schermo di battaglia. Non interagiscono con l'app.
+- **GM:** conduce la sessione dalla plancia del Master, in tempo reale, mentre gioca. Fuori dal combattimento sceglie quale scena mostrare (luogo, immagine o video, musica, testi) e la manda in onda; in battaglia applica danni, cure, status e azioni in pochi secondi senza interrompere il ritmo al tavolo.
+- **Giocatori:** guardano il secondo schermo. Non interagiscono con l'app.
 
 ## Product Purpose
 
-Trasformare i combattimenti di Fabula Ultima in una scena da JRPG (sul modello di Final Fantasy e Octopath Traveler): il GM tiene i conti sulla plancia, i giocatori vedono sprite, barre, numeri e sequenze d'azione animate. Il successo è una battaglia che sembra un videogioco per i giocatori e che resta veloce e affidabile da condurre per il GM.
+**Fable Screen** è lo schermo di gioco del GM. Fuori dal combattimento fa da regia: scene a tutto schermo (immagini, gif, video in loop) organizzate per area, con la loro musica, dissolvenze incrociate tra una scena e l'altra e testi in sovrimpressione come il nome del luogo. In combattimento trasforma lo scontro di Fabula Ultima in una scena da JRPG (sul modello di Final Fantasy e Octopath Traveler): il GM tiene i conti sulla plancia, i giocatori vedono sprite, barre, numeri e sequenze d'azione animate. Il successo è un secondo schermo che accompagna tutta la sessione come un videogioco, e che resta veloce e affidabile da condurre per il GM.
 
 ## Positioning
 
-Uno schermo di battaglia dedicato alle regole di Fabula Ultima (PV, PM, soglia di Crisi, i sei status), diviso in plancia autorevole del GM e proiezione per i giocatori, con coreografia d'azione che ritarda lo stato visivo fino all'impatto.
+Una regia per il tavolo da gioco: scene, musica e testi mandati in onda con un comando, più uno schermo di battaglia dedicato alle regole di Fabula Ultima (PV, PM, soglia di Crisi, i sei status). Plancia autorevole del GM e proiezione per i giocatori, con coreografia d'azione che ritarda lo stato visivo fino all'impatto.
 
 ## Operating Context
 

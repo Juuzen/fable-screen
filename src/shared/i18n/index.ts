@@ -2,6 +2,8 @@ import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
+import { STORAGE_KEYS } from '@/shared/lib/storageKeys'
+
 import enCommon from './locales/en/common.json'
 import itCommon from './locales/it/common.json'
 
@@ -26,7 +28,7 @@ void i18n
     detection: {
       // Shared by both windows (same origin), so Master and Display stay in the same language.
       order: ['localStorage', 'navigator'],
-      lookupLocalStorage: 'fu-battle.lang',
+      lookupLocalStorage: STORAGE_KEYS.language,
       caches: ['localStorage'],
     },
   })

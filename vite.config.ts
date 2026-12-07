@@ -21,13 +21,13 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Fabula Ultima Battle Screen',
-        short_name: 'FU Battle',
-        description: 'JRPG-style battle screen for Fabula Ultima game masters',
+        name: 'Fable Screen',
+        short_name: 'Fable Screen',
+        description: 'Second-screen scenes, music and JRPG-style battles for tabletop game masters',
         theme_color: '#14112b',
         background_color: '#14112b',
         display: 'standalone',
-        start_url: './#/master',
+        start_url: './#/',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
