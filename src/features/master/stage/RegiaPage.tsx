@@ -16,7 +16,7 @@ import {
 import { Map as MapIcon, Plus, Swords } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 import { useAreas, useAreaScenes, useScene, useSceneCounts } from '@/app/library/hooks'
 import { library } from '@/app/library/library'
@@ -25,7 +25,7 @@ import { showStore, useShowStore } from '@/app/store'
 import { createBattleScene, createNarrativeScene, type Area, type Scene } from '@/domain'
 import { Button } from '@/shared/ui/Button'
 
-import { scenePath } from '../shell/sections'
+import { scenePath, sectionPath } from '../shell/sections'
 import { AreaColumn } from './AreaColumn'
 import { toggleAllTexts, toggleTextAt } from './liveTexts'
 import { OnAirPanel } from './OnAirPanel'
@@ -241,6 +241,12 @@ function NoAreas() {
         <Plus className="h-4 w-4" aria-hidden="true" />
         {t('stage.areas.createFirst')}
       </Button>
+      <Link
+        to={sectionPath('settings')}
+        className="text-sm text-indigo-300 underline-offset-2 hover:underline"
+      >
+        {t('stage.areas.importInstead')}
+      </Link>
     </div>
   )
 }

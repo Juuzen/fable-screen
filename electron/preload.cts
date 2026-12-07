@@ -17,6 +17,7 @@ const bridge: FableScreenBridge = {
   closeDisplay: () => invoke('display:close'),
   getUpdateStatus: () => invoke('update:get-status'),
   installUpdate: () => invoke('update:install'),
+  saveFableFile: (suggestedName, data) => invoke('file:save-fable', suggestedName, data),
   onUpdateStatus(listener) {
     const channel: IpcChannel = 'update:status'
     const forward = (_event: IpcRendererEvent, status: UpdateStatus) => listener(status)

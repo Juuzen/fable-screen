@@ -667,7 +667,8 @@
       "drag": "Move {{name}}",
       "empty": "An area is a place of the campaign (a harbour, a forest, a city) and holds its scenes. Create the first one to begin.",
       "firstName": "First area",
-      "createFirst": "Create the first area"
+      "createFirst": "Create the first area",
+      "importInstead": "Have a .fable file? Import it"
     },
     "scenes": {
       "newNarrative": "New scene",
@@ -736,7 +737,7 @@
     "noCrossfade": "None: one after the other"
   },
   "settings": {
-    "intro": "Default picture and music timings of the scenes and, in the desktop app, the monitor of the player screen.",
+    "intro": "Default picture and music timings of the scenes, backup and transfer of the library and, in the desktop app, the monitor of the player screen.",
     "scenes": "Scenes",
     "scenesHint": "They apply to every scene that sets none of its own.",
     "transition": "Crossfade between scenes",
@@ -817,5 +818,56 @@
     "builtinHint": "They work offline and on any computer. SIL Open Font License.",
     "uploaded": "Your fonts",
     "uploadedHint": ".ttf, .otf, .woff or .woff2 files. They stay in this device’s library."
+  },
+  "transfer": {
+    "title": "Backup and transfer",
+    "hint": "A .fable file carries areas, scenes, sheets and files from one device to another (also from the browser to the desktop app) or from one GM to another. The backup holds the whole library.",
+    "exportAll": "Export everything",
+    "exporting": "Exporting…",
+    "exportArea": "Export area",
+    "exportAreaHint": "A .fable file with the area, its scenes and everything they use",
+    "exported": "Saved {{name}} ({{size}}).",
+    "exportFailed": "Export failed: try again.",
+    "pick": "Import a .fable file",
+    "reading": "Reading the file…",
+    "review": "Contents of {{name}}",
+    "isBackup": "Full backup of a library.",
+    "isAreas": "Areas exported from a library.",
+    "counts": {
+      "areas_one": "{{count}} area",
+      "areas_other": "{{count}} areas",
+      "scenesLabel": "Scenes",
+      "unitsLabel": "Sheets",
+      "assetsLabel": "Files",
+      "assets_one": "{{count}} file, {{size}}",
+      "assets_other": "{{count}} files, {{size}}"
+    },
+    "addsHint": "Everything is added to your library: nothing is overwritten. Files and sheets you already have are not duplicated.",
+    "withSettings": "Also replace sounds and timings",
+    "withSettingsHint": "System sounds, victory and defeat music and the scenes’ default timings take the backup’s.",
+    "import": "Import",
+    "importing": "Importing…",
+    "problems": {
+      "notFable": "This is not a Fable Screen .fable file.",
+      "newer": "The file comes from a newer Fable Screen: update the app to import it.",
+      "invalid": "The file is damaged and cannot be imported.",
+      "missingFile": "Part of the file is missing: export it again.",
+      "unknown": "Import failed: nothing was changed."
+    },
+    "done": {
+      "title": "Imported: {{what}}.",
+      "areas_one": "{{count}} area",
+      "areas_other": "{{count}} areas",
+      "scenes_one": "{{count}} scene",
+      "scenes_other": "{{count}} scenes",
+      "units_one": "{{count}} sheet",
+      "units_other": "{{count}} sheets",
+      "assets_one": "{{count}} file",
+      "assets_other": "{{count}} files",
+      "reused_one": "{{count}} item was already in the library and was not duplicated.",
+      "reused_other": "{{count}} items were already in the library and were not duplicated.",
+      "settings": "Sounds and timings are now the backup’s.",
+      "open": "Open in the Regia"
+    }
   }
 }

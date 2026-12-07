@@ -43,6 +43,11 @@ export type FableScreenBridge = {
   getUpdateStatus: () => Promise<UpdateStatus>
   /** Restarts the app to install a downloaded update. */
   installUpdate: () => Promise<void>
+  /**
+   * Asks where to save an exported .fable file (native dialog) and writes it there.
+   * Resolves false when the GM cancels.
+   */
+  saveFableFile: (suggestedName: string, data: Uint8Array) => Promise<boolean>
 }
 
 /** IPC channels between preload and main. */
@@ -56,3 +61,4 @@ export type IpcChannel =
   | 'update:status'
   | 'update:get-status'
   | 'update:install'
+  | 'file:save-fable'

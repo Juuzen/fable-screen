@@ -42,7 +42,7 @@ La stessa app, impacchettata con [Electron](https://www.electronjs.org/). Rispet
 
 **Firma.** Gli eseguibili non sono firmati: al primo avvio Windows mostra l'avviso di SmartScreen (“Ulteriori informazioni” → “Esegui comunque”).
 
-**Dati.** Il browser e l'app desktop non condividono i dati: ognuno ha la propria libreria. Per spostarli servirà l'import/export (fase 16).
+**Dati.** Il browser e l'app desktop non condividono i dati: ognuno ha la propria libreria. Per spostarli: Impostazioni → Backup e trasferimento → "Esporta tutto" da una parte e "Importa un file .fable" dall'altra.
 
 ## Hook di commit
 

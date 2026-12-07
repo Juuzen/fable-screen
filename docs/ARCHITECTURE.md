@@ -291,7 +291,7 @@ La stessa web app, impacchettata con Electron per Windows (installer NSIS e port
 - **Schermo giocatori.** Senza bordi e a schermo intero sul monitor scelto (`chooseDisplay`: quello preferito se collegato, altrimenti il primo non principale); con un solo monitor si apre come finestra 1280×720. F11 alterna lo schermo intero, Esc lo lascia. Se un monitor viene scollegato la finestra torna visibile. La finestra ammette l'autoplay, quindi il Display salta "Premi per iniziare" e sblocca l'audio da solo. Il monitor si sceglie dalla barra dei comandi (`DesktopControls`, solo con più monitor) e resta in `desktop-settings.json`.
 - **Sicurezza.** `contextIsolation`, `sandbox`, niente `nodeIntegration`; nessuna nuova finestra né navigazione fuori dall'app; permessi negati tranne lo schermo intero; un'istanza sola (due Master si contenderebbero lo stesso schermo e la stessa libreria); menu nascosto fuori dallo sviluppo.
 - **Aggiornamenti.** `electron-updater` controlla le GitHub Release all'avvio e ogni 6 ore, solo nell'app installata e nell'AppImage (non nella portable né in sviluppo). Scarica in sottofondo; la barra dei comandi mostra il download e poi **Riavvia e aggiorna**: l'app non si riavvia mai da sola durante una sessione. Il workflow `release.yml` parte dai tag `v*`, verifica che il tag corrisponda a `package.json`, esegue i test e pubblica Windows e Linux.
-- **Dati separati.** Browser e app desktop hanno origini diverse, quindi librerie diverse: per spostare i dati servirà l'import/export della fase 16.
+- **Dati separati.** Browser e app desktop hanno origini diverse, quindi librerie diverse: i dati si spostano con un backup `.fable` (fase 16).
 
 ## Aree, scene e messa in onda (fase 11)
 
@@ -378,6 +378,16 @@ I testi di una scena (`TextOverlay` in `domain/text.ts`): parole, stile (font, g
 - **Font** (`/master/fonts`): i font inclusi con un campione e lo scaffale dei font caricati, ciascuno col suo campione.
 - **Popover**: il pannello ora è `position: fixed`, sotto o sopra il pulsante, sempre dentro la finestra, così la colonna con lo scroll della Regia non lo taglia più.
 
+## Import/export (fase 16)
+
+Un file `.fable` è uno zip (`fflate`): `manifest.json` e un file `assets/<id>` per ogni asset, salvati senza ricomprimere (immagini, video e audio sono già compressi). Codice in `app/library/transfer/`.
+
+- **Manifest** (`fableFile.ts`): `format: 'fable-screen'`, `version: 1`, `scope` (`areas` o `backup`), aree, scene, schede, effetti personalizzati, metadati dei file e, solo nei backup, le impostazioni (suoni e tempi delle scene; il monitor no, è del dispositivo). Validato con Zod; i problemi (`notFable`, `newer`, `invalid`, `missingFile`) diventano un `FableFileError`.
+- **Export** (`exportLibrary.ts`): un'area porta le sue scene, le schede usate dalle sue battaglie, gli effetti personalizzati delle loro abilità e ogni file che tutti questi mostrano o suonano (`references.ts`); il backup porta tutto. Nome del file: l'area in slug (`porto-di-nerea.fable`) o `fable-screen-backup-AAAA-MM-GG.fable`.
+- **Import** (`importLibrary.ts`): ogni elemento prende un id nuovo, quindi nulla viene sovrascritto, e ogni riferimento lo segue: area delle scene, schede di party e nemici, chiavi del layout (`party:<id>`, `enemy:<id>:<n>`), effetti delle abilità, file di copertine, scene, testi (font), schede, effetti e suoni. Un riferimento a qualcosa che il file non porta cade (un'immagine diventa nessuna, un font torna Cinzel). I file si riconoscono dal contenuto (SHA-256 con `crypto.subtle`; si calcola solo per i file della libreria con la stessa dimensione), le schede e gli effetti identici dal contenuto: reimportare non duplica nulla tranne aree e scene. Le aree vanno in fondo. Tutto si scrive in una transazione Dexie, dopo aver calcolato gli hash (fuori dalla transazione, che non sopporta promesse non Dexie). Le impostazioni del backup si applicano solo se il master lo chiede.
+- **Dove**: "Esporta area" nel modulo di modifica dell'area (Regia); in Impostazioni → Backup e trasferimento "Esporta tutto" e "Importa un file .fable", che mostra cosa contiene prima di importare e poi porta alla prima area importata. La Regia vuota rimanda lì. Il salvataggio passa da `saveFableFile`: nell'app desktop il dialogo nativo (IPC `file:save-fable`, il main scrive il file), nel browser un download.
+- **Limiti**: lo zip si costruisce e si legge in memoria, nel thread della pagina. Va bene per librerie da qualche centinaio di MB; per video molto grandi servirebbe uno zip in streaming.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -398,4 +408,4 @@ I testi di una scena (`TextOverlay` in `domain/text.ts`): parole, stile (font, g
 | 13   | Regia (nuova home): aree e scene, anteprima, "Manda in onda", scorciatoie, trascinamento                                                                                         | ✅    |
 | 14   | Audio di scena: fade in, fade out e dissolvenza incrociata configurabili, audio dei video                                                                                        | ✅    |
 | 15   | Testi in sovrimpressione: stile, font inclusi e caricati, posizione libera, comparsa e scomparsa automatiche o manuali, testo rapido                                             | ✅    |
-| 16   | Import/export di aree e backup completo                                                                                                                                          |       |
+| 16   | Import/export di aree e backup completo                                                                                                                                          | ✅    |
