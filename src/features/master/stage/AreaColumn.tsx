@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, MapPin, Pencil, Plus } from 'lucide-react'
+import { Download, GripVertical, MapPin, Pencil, Plus } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -11,6 +11,8 @@ import { TextField } from '@/shared/ui/fields'
 
 import { AssetPicker } from '../assets/AssetPicker'
 import { AssetThumb } from '../assets/AssetThumb'
+import { ExportStatusLine } from '../transfer/ExportStatusLine'
+import { useFableExport } from '../transfer/useFableExport'
 import { dragHandle } from './dragHandle'
 import { areaDragId } from './regiaModel'
 
@@ -59,10 +61,11 @@ function AreaNameForm({
   )
 }
 
-/** Name, cover and deletion of an area, in place of its row. */
+/** Name, cover, export and deletion of an area, in place of its row. */
 function AreaEditor({ area, count, onDone }: { area: Area; count: number; onDone: () => void }) {
   const { t } = useTranslation()
   const [armed, setArmed] = useState(false)
+  const exporter = useFableExport()
   return (
     <div className="flex flex-col gap-4 rounded-lg bg-slate-900 p-3 ring-1 ring-indigo-500/60">
       <AreaNameForm
@@ -78,6 +81,18 @@ function AreaEditor({ area, count, onDone }: { area: Area; count: number; onDone
         onChange={(coverAssetId) => void library.saveArea({ ...area, coverAssetId })}
       />
       <p className="text-xs text-slate-400">{t('stage.areas.coverHint')}</p>
+      <div className="flex flex-col items-start gap-1.5 border-t border-slate-800 pt-3">
+        <Button
+          size="sm"
+          title={t('transfer.exportAreaHint')}
+          disabled={exporter.status.state === 'busy'}
+          onClick={() => void exporter.run({ kind: 'areas', areaIds: [area.id] })}
+        >
+          <Download className="h-4 w-4" aria-hidden="true" />
+          {exporter.status.state === 'busy' ? t('transfer.exporting') : t('transfer.exportArea')}
+        </Button>
+        <ExportStatusLine status={exporter.status} />
+      </div>
       <div className="border-t border-slate-800 pt-3">
         {armed ? (
           <div className="flex flex-col gap-2">

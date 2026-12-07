@@ -28,6 +28,7 @@ function installBridge(
     closeDisplay: vi.fn<FableScreenBridge['closeDisplay']>(async () => {}),
     getUpdateStatus: vi.fn<FableScreenBridge['getUpdateStatus']>(async () => update),
     installUpdate: vi.fn<FableScreenBridge['installUpdate']>(async () => {}),
+    saveFableFile: vi.fn<FableScreenBridge['saveFableFile']>(async () => true),
     onUpdateStatus: vi.fn<FableScreenBridge['onUpdateStatus']>((cb) => {
       listener = cb
       return () => {

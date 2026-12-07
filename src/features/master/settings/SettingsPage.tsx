@@ -9,6 +9,7 @@ import { LibraryBlock } from '../assets/LibraryPage'
 import { FADE_CHOICES, TRANSITION_CHOICES } from '../scenes/secondsChoices'
 import { SecondsSelect } from '../scenes/SecondsSelect'
 import { MonitorPicker } from '../shell/DesktopControls'
+import { TransferBlock } from '../transfer/TransferBlock'
 
 type Key = keyof ShowDefaults
 
@@ -54,7 +55,10 @@ function SceneDefaults({ part }: { part: 'picture' | 'music' }) {
   )
 }
 
-/** The app's own settings: defaults of the scenes and, in the desktop app, the monitor. */
+/**
+ * The app's own settings: defaults of the scenes, backup and transfer of the library and, in
+ * the desktop app, the monitor.
+ */
 export function SettingsPage() {
   const { t } = useTranslation()
   const desktop = desktopBridge()
@@ -83,6 +87,7 @@ export function SettingsPage() {
           <MonitorPicker desktop={desktop} />
         </LibraryBlock>
       )}
+      <TransferBlock />
     </section>
   )
 }

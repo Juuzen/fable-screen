@@ -1,9 +1,10 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import {
   app,
   BrowserWindow,
+  dialog,
   ipcMain,
   Menu,
   protocol,
@@ -193,6 +194,22 @@ function registerIpc(): void {
   handle('display:close', () => displayWindow?.close())
   handle('update:get-status', () => updateStatus)
   handle('update:install', () => installUpdate())
+  handle('file:save-fable', (name, data) => saveFableFile(name, data))
+}
+
+/** Saves an exported .fable file where the GM chooses; false when they cancel. */
+async function saveFableFile(name: unknown, data: unknown): Promise<boolean> {
+  if (typeof name !== 'string' || !(data instanceof Uint8Array)) throw new Error('Bad file')
+  const options: Electron.SaveDialogOptions = {
+    defaultPath: path.join(app.getPath('documents'), path.basename(name)),
+    filters: [{ name: 'Fable Screen', extensions: ['fable'] }],
+  }
+  const { canceled, filePath } = masterWindow
+    ? await dialog.showSaveDialog(masterWindow, options)
+    : await dialog.showSaveDialog(options)
+  if (canceled || !filePath) return false
+  await writeFile(filePath, data)
+  return true
 }
 
 // ── Security ─────────────────────────────────────────────────────────────────
