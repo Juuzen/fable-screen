@@ -7,6 +7,7 @@ import { startDisplaySync } from '@/app/sync/displaySync'
 import { SYNC_CHANNEL_NAME } from '@/app/sync/protocol'
 import { createCombatant, createEmptyBattle, type BattleState } from '@/domain'
 import { createBroadcastChannelTransport } from '@/infra/sync/broadcastChannelTransport'
+import { STORAGE_KEYS } from '@/shared/lib/storageKeys'
 
 import { useActionDraft } from './action/actionDraft'
 import { usePreviewWindow } from './preview/previewWindowStore'
@@ -347,7 +348,7 @@ describe('Screen Control', () => {
       expect(moved).not.toBeNull()
       await user.keyboard('{ArrowRight}')
       expect(usePreviewWindow.getState().position?.x).toBe(moved!.x + 16)
-      expect(JSON.parse(localStorage.getItem('fu-battle.preview-window')!).state.position).toEqual(
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.previewWindow)!).state.position).toEqual(
         usePreviewWindow.getState().position,
       )
     })

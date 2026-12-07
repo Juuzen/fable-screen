@@ -1,6 +1,6 @@
 # Architettura
 
-Web app React offline che simula uno schermo di battaglia JRPG (Final Fantasy, Octopath Traveler) per il GM di Fabula Ultima, su doppio schermo.
+Web app React offline per il GM, su doppio schermo: scene a tutto schermo con musica e testi per i momenti fuori dal combattimento, e uno schermo di battaglia JRPG (Final Fantasy, Octopath Traveler) per Fabula Ultima. Il progetto si chiamava "Fabula Ultima Battle Screen" fino alla fase 9.
 
 ## Decisioni di perimetro (v1)
 
@@ -53,7 +53,7 @@ Regola di dipendenza: `features → app → domain`; `infra` implementa le inter
 
 - `dispatch(command)` applica il comando e pubblica un `BattleChange` sul bus `battleStore.changes`, a cui si collega la sincronizzazione. I comandi senza effetto non pubblicano nulla.
 - Non c'è annullamento: le operazioni distruttive chiedono conferma (rimuovere un combattente, terminare la battaglia, sostituire il campo con una scena) e ogni valore si corregge con un'azione del GM.
-- Lo stato della battaglia viene salvato in `localStorage` (`fu-battle.battle`) ed è versionato: ora è alla v8, e `migrations.ts` aggiorna i salvataggi delle versioni precedenti (v2: PM e ritratti; v3: fase della battaglia; v4: sfondo della schermata di attesa; v5: scheda di provenienza dei combattenti; v6: musica, volumi e muto; v7: posizione e profondità dal layout della scena; v8: esito della battaglia). Al ricaricamento viene validato con Zod; se è corrotto viene scartato.
+- Lo stato della battaglia viene salvato in `localStorage` (`fable-screen.battle`) ed è versionato: ora è alla v8, e `migrations.ts` aggiorna i salvataggi delle versioni precedenti (v2: PM e ritratti; v3: fase della battaglia; v4: sfondo della schermata di attesa; v5: scheda di provenienza dei combattenti; v6: musica, volumi e muto; v7: posizione e profondità dal layout della scena; v8: esito della battaglia). Al ricaricamento viene validato con Zod; se è corrotto viene scartato.
 - Gli hook per React sono `useBattleStore`, `useBattleActions`, `useCombatants(side)` e `useCombatant(id)`.
 
 ## Display statico (fase 2)
@@ -101,7 +101,7 @@ Regola di dipendenza: `features → app → domain`; `infra` implementa le inter
   - nessuno selezionato: **Azione del GM**, senza attore (trappole, pozioni, correzioni);
   - combattente selezionato: intestazione con PV/PM, status e note del GM della scheda; elenco delle abilità salvate (tipo, effetto, promemoria) più "Azione libera";
   - scelta un'abilità, il **compositore**: nome, effetto (anche "Nessun effetto"), costo PM se l'attore ha PM, e la lista dei bersagli. Ogni bersaglio spuntato ha il suo esito: tipo (Danno PV, Cura PV, Danno PM, Recupero PM), valore facoltativo e status da aggiungere o togliere (un clic su un'icona aggiunge lo status, o lo toglie se il bersaglio lo ha già). "Agisci" esegue `PERFORM_ACTION`; Invio in un campo fa lo stesso; Esc torna indietro di un livello.
-- **Anteprima flottante** (`master/preview`): lo schermo dei giocatori in una finestra sopra la plancia, in tutte le sezioni. Si trascina dalla barra del titolo (o con le frecce), si ridimensiona dall'angolo in 16:9, si riduce alla sola barra. Aperta/chiusa, posizione e dimensione restano nel browser (`fu-battle.preview-window`); il pulsante "Anteprima" della barra in alto la mostra o la nasconde.
+- **Anteprima flottante** (`master/preview`): lo schermo dei giocatori in una finestra sopra la plancia, in tutte le sezioni. Si trascina dalla barra del titolo (o con le frecce), si ridimensiona dall'angolo in 16:9, si riduce alla sola barra. Aperta/chiusa, posizione e dimensione restano nel browser (`fable-screen.preview-window`); il pulsante "Anteprima" della barra in alto la mostra o la nasconde.
 - **Battaglia:** "Inizia battaglia" è disattivato se non ci sono nemici; "Termina battaglia" apre la scelta dell'esito (fase 8); "Termina scena" chiede una conferma in due passi. In preparazione i nemici mostrano l'etichetta "Nascosti ai giocatori".
 - **Libreria in battaglia:** le schede Party e Nemici restano modificabili anche a battaglia in corso. Ogni salvataggio manda `SYNC_UNIT`, così chi è in campo da quella scheda si aggiorna subito. Per un personaggio in campo i PV/PM attuali sono in sola lettura nella scheda (si cambiano dalla plancia e tornano sulla scheda quando esce); una scheda in campo non si può eliminare.
 - **Errori di dominio:** compaiono in un banner localizzato in base al codice, che si può chiudere.
@@ -140,7 +140,7 @@ Si usa l'hash routing, che funziona offline e su qualsiasi host statico:
 
 ## Sincronizzazione Master → Display (fase 4)
 
-- **Trasporto:** `SyncTransport` (`src/app/sync/transport.ts`). L'implementazione reale è su `BroadcastChannel('fu-battle.sync')` (`src/infra/sync`); ce n'è una in memoria per i test. Si può sostituire, per esempio con un WebSocket per un Display su un altro PC, senza toccare la logica.
+- **Trasporto:** `SyncTransport` (`src/app/sync/transport.ts`). L'implementazione reale è su `BroadcastChannel('fable-screen.sync')` (`src/infra/sync`); ce n'è una in memoria per i test. Si può sostituire, per esempio con un WebSocket per un Display su un altro PC, senza toccare la logica.
 - **Protocollo** (`protocol.ts`, v1): ogni messaggio in arrivo è validato con Zod e quelli non validi vengono ignorati.
 
 ```ts
@@ -202,7 +202,7 @@ Il passo corrente si trova in `useChoreoStore`.
 
 ## Libreria asset e audio (fase 7)
 
-**Dove stanno i file.** Tutto è nel database `fu-battle-library` (Dexie, versione 3: la v3 sposta lo specchia dalle schede al layout delle scene), accanto a schede e scene:
+**Dove stanno i file.** Tutto è nel database `fable-screen-library` (Dexie, versione 3: la v3 sposta lo specchia dalle schede al layout delle scene), accanto a schede e scene:
 
 - `assets`: i metadati di ogni file (`AssetMeta`: nome, tipo, scaffale, MIME, dimensione, pixel, durata);
 - `assetBlobs`: i byte, come `ArrayBuffer` + MIME, separati dai metadati così gli elenchi non li caricano (e l'`ArrayBuffer` si clona in modo affidabile in ogni browser e nei test);
@@ -270,6 +270,16 @@ I testi lunghi vanno a capo su due righe bilanciate. Con "Termina scena" il bann
 
 **Musica.** In Audio → Fine della battaglia si sceglie un brano per la vittoria e uno per la sconfitta (`SoundSettings.outcomes`), da suonare in loop o una volta sola. `musicFor(battle, settings)` (puro) decide cosa suona: la musica della battaglia in `active`, quella dell'esito in `ended`, silenzio per fuga e personalizzato e in preparazione. Il cambio è la solita dissolvenza incrociata. `RESUME_BATTLE` riporta la musica della battaglia, perché il brano resta in `presentation.audio` finché la scena non termina.
 
+## Nome e salvataggi (fase 9)
+
+Il progetto diventa **Fable Screen**: non più solo uno schermo di battaglia, ma lo schermo di gioco del GM (scene fuori dal combattimento, musica, testi, battaglie).
+
+- **Un solo posto per i nomi.** Tutti i nomi che l'app salva o condivide tra le finestre stanno in `src/shared/lib/storageKeys.ts`, con il prefisso `fable-screen`: le chiavi di `localStorage` (`fable-screen.battle`, `.lang`, `.preview-window`), il database `fable-screen-library`, il canale `fable-screen.sync` e il nome della finestra Display.
+- **Migrazione dei vecchi dati** (`src/infra/storage/legacyMigration.ts`), a ogni avvio e senza effetto quando non c'è più niente da spostare:
+  - `localStorage`: ogni chiave `fu-battle.*` passa al nuovo nome, a meno che il nuovo non contenga già qualcosa (vince il dato più recente), poi viene tolta. Gira in modo sincrono in `src/migrateLegacyStorage.ts`, il primo import di `main.tsx`, perché gli store leggono `localStorage` appena caricati.
+  - IndexedDB: se esiste `fu-battle-library`, lo si apre con `LibraryDb` (così un database vecchio passa per i soliti upgrade), si copiano le righe a blocchi con `bulkPut` (i file pochi alla volta, perché possono essere video pesanti) e poi lo si cancella. `main.tsx` aspetta la copia prima di montare l'app; un Web Lock evita che Master e Display la facciano insieme. Se la copia si interrompe, il vecchio database resta e all'avvio successivo la copia riparte: `bulkPut` la completa senza duplicati.
+  - Canale e nome della finestra non sono mai salvati: cambiano e basta.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -283,4 +293,11 @@ I testi lunghi vanno a capo su due righe bilanciate. Con "Termina scena" il bann
 | 6    | Sequenza d'azione: avanzata, carica, effetti integrati o nessuno, impatto (stato visivo ritardato), ritorno; plancia master/detail con compositore per bersaglio e azione del GM | ✅    |
 | 7    | Libreria asset (IndexedDB) e audio con crossfade; scelta di sprite, ritratti, sfondo di battaglia e **sfondo della schermata di attesa**                                         | ✅    |
 | 8    | Fine della battaglia: esiti (vittoria, sconfitta, fuga, personalizzato) con banner e musica, scorciatoie, "Termina scena" separato                                               | ✅    |
-| —    | Rimandato: preset di incontri da importare ed esportare                                                                                                                          |       |
+| 9    | Nuovo nome **Fable Screen**, nomi di salvataggio in un solo modulo, migrazione automatica dei dati `fu-battle.*`                                                                 | ✅    |
+| 10   | App desktop Electron (Windows installer e portable, Linux AppImage), display a schermo intero sul secondo monitor, aggiornamenti da GitHub Releases                              |       |
+| 11   | Modello Area → Scena (narrativa o battaglia), stato "in onda" del Master, protocollo di sincronizzazione v2                                                                      |       |
+| 12   | Display: scene narrative a tutto schermo, dissolvenza incrociata tra scene, schermo nero, ritorno dalla battaglia                                                                |       |
+| 13   | Regia (nuova home): aree e scene, anteprima, "Manda in onda", scorciatoie, trascinamento                                                                                         |       |
+| 14   | Audio di scena: fade in, fade out e dissolvenza incrociata configurabili, audio dei video                                                                                        |       |
+| 15   | Testi in sovrimpressione: stile, font inclusi e caricati, posizione libera, comparsa e scomparsa automatiche o manuali, testo rapido                                             |       |
+| 16   | Import/export di aree e backup completo                                                                                                                                          |       |

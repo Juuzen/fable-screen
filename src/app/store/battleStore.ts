@@ -12,10 +12,11 @@ import {
   type DomainError,
 } from '@/domain'
 import { createEventBus, type EventBus } from '@/shared/lib/eventBus'
+import { STORAGE_KEYS } from '@/shared/lib/storageKeys'
 
 import { migratePersistedBattle } from './migrations'
 
-export const BATTLE_STORAGE_KEY = 'fu-battle.battle'
+export const BATTLE_STORAGE_KEY = STORAGE_KEYS.battle
 export const BATTLE_STORAGE_VERSION = 8
 
 /** Published after every state change; the sync layer forwards it to the Display. */

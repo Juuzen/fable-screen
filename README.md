@@ -1,6 +1,6 @@
-# Fabula Ultima Battle Screen
+# Fable Screen
 
-Schermo di battaglia in stile JRPG per i GM di **Fabula Ultima**, pensato per il doppio schermo: la plancia del Master su un monitor, la scena per i giocatori sull'altro. Funziona offline come PWA.
+Lo schermo di gioco per il GM, pensato per il doppio schermo: la regia del Master su un monitor, quello che vedono i giocatori sull'altro. Scene a tutto schermo con musica e testi in sovrimpressione, e battaglie in stile JRPG per **Fabula Ultima**. Funziona offline come PWA.
 
 ## Requisiti
 

@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { BattleStateSchema, type BattleEvent } from '@/domain'
 
-export const SYNC_CHANNEL_NAME = 'fu-battle.sync'
+export { SYNC_CHANNEL_NAME } from '@/shared/lib/storageKeys'
 export const PROTOCOL_VERSION = 1
 
 const version = z.literal(PROTOCOL_VERSION)

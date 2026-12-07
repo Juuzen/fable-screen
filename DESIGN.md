@@ -1,6 +1,6 @@
 ---
-name: Fabula Ultima Battle
-description: Schermo di battaglia JRPG per Fabula Ultima, con plancia del GM e proiezione per i giocatori.
+name: Fable Screen
+description: Schermo di gioco per il GM di Fabula Ultima (scene, musica e battaglie JRPG), con plancia del Master e proiezione per i giocatori.
 colors:
   cartridge-blue: '#2a3f9e'
   cartridge-blue-mid: '#16226a'
@@ -214,7 +214,7 @@ components:
     padding: '16px'
 ---
 
-# Design System: Fabula Ultima Battle
+# Design System: Fable Screen
 
 ## Overview
 
