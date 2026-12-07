@@ -8,6 +8,18 @@
     "openDisplay": "Apri schermo giocatori",
     "openDisplayHint": "Sposta la finestra sul secondo schermo e premi F11 per lo schermo intero.",
     "popupBlocked": "Il browser ha bloccato la finestra. Consenti i popup per questo sito.",
+    "openDisplayHintDesktop": "Si apre a schermo intero sul monitor scelto. F11 alterna lo schermo intero.",
+    "desktop": {
+      "monitor": "Monitor dello schermo giocatori",
+      "monitorAuto": "Automatico (secondo monitor)",
+      "primary": "principale",
+      "update": {
+        "downloading": "Download aggiornamento… {{percent}}%",
+        "ready": "Versione {{version}} pronta",
+        "install": "Riavvia e aggiorna",
+        "installHint": "Chiude l'app e installa l'aggiornamento. La battaglia e la libreria restano salvate."
+      }
+    },
     "preview": {
       "title": "Schermo giocatori",
       "toggle": "Anteprima",

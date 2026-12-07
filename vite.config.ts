@@ -6,8 +6,9 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
-export default defineConfig({
-  // Relative base: the build works from any sub-path (e.g. GitHub Pages) and from a local static server.
+export default defineConfig(({ mode }) => ({
+  // Relative base: the build works from any sub-path (e.g. GitHub Pages), from a local static
+  // server and from the desktop app's app:// protocol.
   base: './',
   resolve: {
     alias: {
@@ -18,6 +19,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
+      // The desktop app (`--mode electron`) ships its files: no service worker, no manifest.
+      // The virtual:pwa-register module still resolves, as a no-op.
+      disable: mode === 'electron',
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
@@ -45,4 +49,4 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
   },
-})
+}))

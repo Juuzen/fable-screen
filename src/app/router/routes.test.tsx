@@ -42,7 +42,7 @@ describe('routes', () => {
     vi.spyOn(window, 'open').mockReturnValue(null)
     renderAt('/master')
     await userEvent.click(await screen.findByRole('button', { name: 'Apri schermo giocatori' }))
-    expect(screen.getByRole('alert')).toHaveTextContent(/popup/i)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/popup/i)
   })
 
   it('renders the Display behind an audio-unlock gate', async () => {
