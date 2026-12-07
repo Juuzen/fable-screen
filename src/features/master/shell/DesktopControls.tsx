@@ -47,19 +47,21 @@ function useMonitors(desktop: FableScreenBridge) {
 }
 
 /**
- * Which monitor gets the player screen. Only in the desktop app, and only with more than one
- * monitor: with a single one there is nothing to choose.
+ * Which monitor gets the player screen (Settings). Only in the desktop app; with a single
+ * monitor there is nothing to choose, and it says so.
  */
-function MonitorPicker({ desktop }: { desktop: FableScreenBridge }) {
+export function MonitorPicker({ desktop }: { desktop: FableScreenBridge }) {
   const { t } = useTranslation()
   const { displays, preferred, choose } = useMonitors(desktop)
-  if (displays.length < 2) return null
+  if (displays.length < 2) {
+    return <p className="text-sm text-slate-300">{t('master.desktop.singleMonitor')}</p>
+  }
 
   return (
     <select
       aria-label={t('master.desktop.monitor')}
       title={t('master.desktop.monitor')}
-      className={`${SELECT} w-auto max-w-72`}
+      className={`${SELECT} w-auto max-w-md`}
       value={preferred === null ? AUTO : String(preferred)}
       onChange={(e) => choose(e.target.value === AUTO ? null : Number(e.target.value))}
     >
@@ -120,14 +122,9 @@ function UpdateNotice({ desktop }: { desktop: FableScreenBridge }) {
   )
 }
 
-/** Controls that exist only in the desktop app; nothing in the browser. */
+/** The update notice of the desktop app; nothing in the browser. The monitor is in Settings. */
 export function DesktopControls() {
   const desktop = desktopBridge()
   if (!desktop) return null
-  return (
-    <>
-      <MonitorPicker desktop={desktop} />
-      <UpdateNotice desktop={desktop} />
-    </>
-  )
+  return <UpdateNotice desktop={desktop} />
 }

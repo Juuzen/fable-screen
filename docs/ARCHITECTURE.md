@@ -92,7 +92,7 @@ Regola di dipendenza: `features → app → domain`; `infra` implementa le inter
 
 ## Plancia del Master (fase 3)
 
-**Controllo schermo** è una plancia master/detail (`master/screen`, `master/field`, `master/detail`). Da 1280 px la pagina occupa l'altezza della finestra e i due riquadri scorrono ciascuno per conto suo; sotto, si impilano.
+**Battaglia** (ex Controllo schermo, rotta `#/master/battle`) è una plancia master/detail (`master/screen`, `master/field`, `master/detail`). Da 1280 px la pagina occupa l'altezza della finestra e i due riquadri scorrono ciascuno per conto suo; sotto, si impilano.
 
 - **Barra della pagina:** nome della scena, "Mostra/Nascondi finestra nemici" (un comando dal vivo, sempre a portata) e ⚙ **Impostazioni schermo**, un popover con modalità della finestra nemici (Manuale/Automatica), secondi di auto-nascondi (registrati all'uscita dal campo; fuori da 1–120 vengono rifiutati) e "Mostra PV/PM di tutti i nemici".
 - **Campo (a sinistra):** party e nemici come card compatte, lette come quelle del Display: nome in Cinzel, Crisi/KO, status, barre PV/PM in linea, ritratto o sprite (o il segnaposto) come sfondo semitrasparente. Sulle card **non ci sono azioni**: il clic seleziona il combattente. Il menu "⋯" contiene solo Sposta su/giù, "Mostra/Nascondi PV/PM ai giocatori" (nemici) e "Rimuovi dalla battaglia…", con conferma.
@@ -135,7 +135,7 @@ Libreria: **Motion** (`motion/react`). `MotionConfig reducedMotion="user"` rispe
 
 Si usa l'hash routing, che funziona offline e su qualsiasi host statico:
 
-- `#/master` è la plancia del GM;
+- `#/master` è la plancia del GM e apre la **Regia** (`#/master/stage`). Le altre sezioni: `battle`, `party`, `enemies`, `audio`, `video`, `settings`; l'editor di una scena è `scenes/:sceneId` (`?new=1` mette il cursore sul nome). I vecchi indirizzi `screen` e `scenes` portano a `battle` e a `stage`;
 - `#/display` è lo schermo dei giocatori, aperto dal Master con `window.open`. Al primo clic sblocca l'audio. `?demo=1` mostra una battaglia di prova, `?demo=scene` le transizioni tra scene.
 
 ## Sincronizzazione Master → Display (fase 4)
@@ -338,8 +338,23 @@ Il Display mostra quello che è in onda: la scena narrativa o la battaglia. Lo d
 - **Musica**: quella di battaglia suona solo quando la battaglia è sullo schermo; con una scena narrativa in onda sfuma. La musica delle scene arriva nella fase 14.
 - **Battaglia e scena** (`app/show/battleLink.ts`, montato nella shell del Master): lo schermo segue la fase della battaglia. Preparare una battaglia lascia in onda la scena; "Inizia battaglia" manda `ENTER_BATTLE`; "Termina scena" (ritorno alla preparazione) manda `EXIT_BATTLE` e si torna alla scena di prima con la sua dissolvenza. Il banner dell'esito fa parte della battaglia, e "Riprendi" resta sulla battaglia.
 - **Anteprima del Master**: mostra lo stesso `ProgramScreen`; la barra dice "Schermo nero", "In onda: <scena>" o "In attesa".
-- **Nomi**: la sezione "Controllo schermo" si chiama ora "Battaglia" (la rotta cambia con la Regia, fase 13).
+- **Nomi**: la sezione "Controllo schermo" si chiama ora "Battaglia" (rotta `battle` dalla fase 13).
 - **Demo**: `#/display?demo=scene` gira tra due scene disegnate in SVG (alba e notte), una battaglia e uno schermo nero, un passo ogni 5 s.
+
+## Regia (fase 13)
+
+La home del Master (`features/master/stage/`): tre colonne da 1024 px di contenuto (13,5 rem · scene · 21 rem; da 1280 px 15 rem · scene · 25 rem), alte quanto la finestra; sotto, si impilano. Il design è descritto in DESIGN.md e nel brief `.impeccable/surfaces/src-features-master-stage.md`.
+
+- **Aree** (`AreaColumn`): copertina, nome, numero di scene e un punto rosa dove c'è la scena in onda. Matita e maniglia compaiono al passaggio o al focus; la matita apre al posto della riga nome, copertina (vista solo dal GM) ed eliminazione in due passi. "Nuova" crea un'area e la apre.
+- **Scene** (`SceneCard`): miniatura, nome, tipo (battaglia, senza immagine, video) e nota se c'è musica. _Selezionata_ (indigo) e _in onda_ (cornice rosa ed etichetta IN ONDA) sono stati distinti: il clic seleziona soltanto. Doppio clic o Invio sulla card la mandano in onda; su una battaglia fanno quello che fa il pulsante dell'anteprima (prepara, poi inizia), conferma compresa. "Scena" e "Battaglia" creano una scena e aprono il suo editor.
+- **Anteprima** (`PreviewPanel`): lo stage della scena selezionata e l'unico comando primario, "Manda in onda" (`goLive`). Per una battaglia: "Prepara la battaglia" la carica in campo mentre la scena resta in onda, poi "Inizia battaglia". Nella Regia il pulsante d'inizio della barra in alto è secondario e compare solo con nemici in campo.
+- **In onda** (`OnAirPanel`): lo stesso `ProgramScreen` del Display in una cornice rosa, lo stato (scena, battaglia, schermo nero), il passaggio scena ↔ battaglia a battaglia iniziata e "Schermo nero" (`aria-pressed`, tasto B). L'anteprima flottante è nascosta nella Regia, che ha già il suo monitor. Le fasi 14 e 15 aggiungono qui audio e testi.
+- **Stato della pagina** (`regiaStore`): area aperta e scena selezionata, in memoria. Tornando dall'editor la scena resta selezionata (`reveal`). Senza area aperta si mostra quella della scena in onda, poi la prima. Se il GM non ha scelto una scena dell'area, è selezionata quella dopo la scena in onda, o la prima non in onda (`defaultSelection`): "Manda in onda" è sempre a una pressione. Con l'area vuota il pulsante resta al suo posto, disattivato.
+- **Trascinamento** (`@dnd-kit`): si riordinano le aree e le scene dell'area; una scena lasciata su un'altra area va in fondo a quella. Col mouse si trascina tutta la riga o la card (dopo 6 px, così il clic seleziona ancora); da tastiera si usa la maniglia (Spazio, frecce, Spazio). `planDrop` (`regiaModel.ts`) traduce il rilascio in `reorderAreas` o `moveScene`.
+- **Scorciatoie**: le frecce scorrono la griglia (le colonne si leggono da `grid-template-columns`), Invio manda in onda la scena selezionata, B mette o toglie lo schermo nero. Sono spente mentre si scrive, in un menu o in un dialogo. Sono elencate nel popover "?".
+- **Editor** (`scenes/SceneEditorPage`): intestazione con "Torna alla Regia" e l'area della scena (cambiarla la sposta in fondo all'altra). Una scena narrativa ha nome, immagine o video e dissolvenza (predefinita o propria), salvati da soli, con l'anteprima e "Manda in onda" accanto. Le battaglie usano l'editor di sempre; "Carica in Battaglia" porta alla pagina Battaglia.
+- **Impostazioni** (`settings/`): la dissolvenza predefinita delle scene e, nell'app desktop, il monitor dello schermo giocatori (con un solo monitor lo dice, invece di nascondere la scelta).
+- **Sidebar**: Dal vivo (Regia, Battaglia), Preparazione (Party, Nemici), Libreria (Audio, Immagini e video), Sistema (Impostazioni); Alt+1…7.
 
 ## Roadmap
 
@@ -358,7 +373,7 @@ Il Display mostra quello che è in onda: la scena narrativa o la battaglia. Lo d
 | 10   | App desktop Electron (Windows installer e portable, Linux AppImage), display a schermo intero sul secondo monitor, aggiornamenti da GitHub Releases                              | ✅    |
 | 11   | Modello Area → Scena (narrativa o battaglia), stato "in onda" del Master, protocollo di sincronizzazione v2                                                                      | ✅    |
 | 12   | Display: scene narrative a tutto schermo, dissolvenza incrociata tra scene, schermo nero, ritorno dalla battaglia                                                                | ✅    |
-| 13   | Regia (nuova home): aree e scene, anteprima, "Manda in onda", scorciatoie, trascinamento                                                                                         |       |
+| 13   | Regia (nuova home): aree e scene, anteprima, "Manda in onda", scorciatoie, trascinamento                                                                                         | ✅    |
 | 14   | Audio di scena: fade in, fade out e dissolvenza incrociata configurabili, audio dei video                                                                                        |       |
 | 15   | Testi in sovrimpressione: stile, font inclusi e caricati, posizione libera, comparsa e scomparsa automatiche o manuali, testo rapido                                             |       |
 | 16   | Import/export di aree e backup completo                                                                                                                                          |       |

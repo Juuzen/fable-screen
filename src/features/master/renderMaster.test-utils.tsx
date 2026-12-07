@@ -4,24 +4,28 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { AudioLibraryPage } from './assets/AudioLibraryPage'
 import { VideoLibraryPage } from './assets/VideoLibraryPage'
 import { UnitLibraryPage } from './library/UnitLibraryPage'
-import { SceneLibraryPage } from './scenes/SceneLibraryPage'
+import { SceneEditorPage } from './scenes/SceneEditorPage'
 import { ScreenControlPage } from './screen/ScreenControlPage'
+import { SettingsPage } from './settings/SettingsPage'
 import { MasterLayout } from './shell/MasterLayout'
+import { RegiaPage } from './stage/RegiaPage'
 
-/** Renders the Master shell eagerly (no lazy routes), at Screen Control by default. */
-export function renderMaster(path = '/master/screen') {
+/** Renders the Master shell eagerly (no lazy routes), at the battle page by default. */
+export function renderMaster(path = '/master/battle') {
   const router = createMemoryRouter(
     [
       {
         path: '/master',
         element: <MasterLayout />,
         children: [
-          { path: 'screen', element: <ScreenControlPage /> },
+          { path: 'stage', element: <RegiaPage /> },
+          { path: 'battle', element: <ScreenControlPage /> },
           { path: 'party', element: <UnitLibraryPage kind="party" /> },
           { path: 'enemies', element: <UnitLibraryPage kind="enemy" /> },
-          { path: 'scenes', element: <SceneLibraryPage /> },
+          { path: 'scenes/:sceneId', element: <SceneEditorPage /> },
           { path: 'audio', element: <AudioLibraryPage /> },
           { path: 'video', element: <VideoLibraryPage /> },
+          { path: 'settings', element: <SettingsPage /> },
         ],
       },
     ],

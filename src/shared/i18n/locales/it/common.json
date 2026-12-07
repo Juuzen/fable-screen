@@ -18,7 +18,8 @@
         "ready": "Versione {{version}} pronta",
         "install": "Riavvia e aggiorna",
         "installHint": "Chiude l'app e installa l'aggiornamento. La battaglia e la libreria restano salvate."
-      }
+      },
+      "singleMonitor": "C'è un solo monitor: lo schermo giocatori si apre su quello."
     },
     "preview": {
       "title": "Schermo giocatori",
@@ -162,14 +163,16 @@
       "groups": {
         "live": "Dal vivo",
         "prep": "Preparazione",
-        "library": "Libreria"
+        "library": "Libreria",
+        "system": "Sistema"
       },
-      "screen": "Battaglia",
+      "stage": "Regia",
+      "battle": "Battaglia",
       "party": "Party",
       "enemies": "Nemici",
-      "scenes": "Scene di battaglia",
       "audio": "Audio",
-      "video": "Video",
+      "video": "Immagini e video",
+      "settings": "Impostazioni",
       "shortcut": "Alt+{{n}}",
       "live": "In corso"
     },
@@ -183,13 +186,17 @@
         "enter": "Invio"
       },
       "shortcutGroups": {
+        "stage": "Nella Regia",
         "action": "Nel dettaglio",
         "everywhere": "Ovunque"
       },
       "shortcutList": {
+        "walkScenes": "Scorri le scene dell'area",
+        "goLive": "Manda in onda la scena selezionata",
+        "blackout": "Schermo nero, o toglilo",
         "perform": "Agisci (da un campo dell'azione)",
         "exitAction": "Torna indietro o deseleziona",
-        "sections": "Vai alla sezione 1…6 della barra laterale",
+        "sections": "Vai alla sezione 1…{{count}} della barra laterale",
         "help": "Mostra o nascondi questo elenco",
         "fullscreen": "Schermo intero, nella finestra del Display"
       }
@@ -233,7 +240,7 @@
       "untitled": "Battaglia senza nome"
     },
     "videoLibrary": {
-      "title": "Video",
+      "title": "Immagini e video",
       "intro": "Sfondi, effetti e immagini delle schede. Tutto resta in questo browser e funziona offline.",
       "backgrounds": "Sfondi",
       "backgroundsHint": "Per le scene e per la schermata di attesa. Immagini o video in loop (senza audio).",
@@ -421,11 +428,7 @@
     "defaultName": "Battaglie"
   },
   "scenes": {
-    "create": "Nuova scena",
     "newName": "Nuova scena",
-    "listLabel": "Scene di battaglia",
-    "empty": "Nessuna scena. Prepara qui gli scontri: chi del party partecipa, quali nemici, sfondo e musica.",
-    "noMatch": "Nessuna scena corrisponde alla ricerca.",
     "fields": {
       "name": "Nome della battaglia",
       "namePlaceholder": "Es. Agguato al porto"
@@ -568,7 +571,7 @@
       "side": "Lato"
     },
     "goTo": {
-      "scenes": "Vai a Scene di battaglia",
+      "scenes": "Vai alla Regia",
       "party": "Vai a Party",
       "enemies": "Vai a Nemici"
     },
@@ -628,5 +631,96 @@
       "defeat": "Sconfitta…",
       "flee": "Fuga!"
     }
+  },
+  "stage": {
+    "kind": {
+      "battle": "battaglia",
+      "none": "nessuna immagine",
+      "video": "video",
+      "image": "immagine"
+    },
+    "onAirTag": "IN ONDA",
+    "hasMusic": "Con musica",
+    "dragScene": "Sposta {{name}}",
+    "dragHint": "Trascina per riordinare, o su un'altra area per spostarla. Da tastiera: Spazio, frecce, Spazio.",
+    "keys": {
+      "enter": "Invio"
+    },
+    "areas": {
+      "title": "Aree",
+      "create": "Nuova",
+      "createConfirm": "Crea area",
+      "name": "Nome dell'area",
+      "save": "Salva",
+      "cover": "Copertina",
+      "coverHint": "La vedi solo tu, qui nella Regia: ai giocatori non arriva.",
+      "delete": "Elimina area",
+      "deleteWarning": "L'area sparisce con le sue scene ({{count}}). Se una è in onda, resta sullo schermo.",
+      "deleteConfirm": "Conferma: elimina",
+      "count_one": "{{count}} scena",
+      "count_other": "{{count}} scene",
+      "onAir": "Qui c’è la scena in onda",
+      "edit": "Modifica {{name}}",
+      "drag": "Sposta {{name}}",
+      "empty": "Un'area è un luogo della campagna (un porto, una foresta, una città) e raccoglie le sue scene. Crea la prima per cominciare.",
+      "firstName": "Prima area",
+      "createFirst": "Crea la prima area"
+    },
+    "scenes": {
+      "newNarrative": "Nuova scena",
+      "newBattle": "Nuova battaglia",
+      "addNarrative": "Nuova scena",
+      "addBattle": "Nuova battaglia",
+      "empty": "Nessuna scena in quest'area. Aggiungi una scena (un'immagine, una GIF o un video a tutto schermo) o una battaglia.",
+      "label": "Scene di {{area}}",
+      "addNarrativeShort": "Scena",
+      "addBattleShort": "Battaglia"
+    },
+    "preview": {
+      "title": "Anteprima",
+      "empty": "Scegli una scena per vederla qui prima di mandarla in onda.",
+      "cut": "Cambio netto",
+      "transition": "Dissolvenza di {{seconds}} s",
+      "goLive": "Manda in onda",
+      "alreadyOnAir": "In onda ora",
+      "edit": "Modifica",
+      "prepare": "Prepara la battaglia",
+      "prepareHint": "Mette in campo party e nemici; i giocatori vedono la scena in onda finché non inizi.",
+      "preparedHint": "Il campo è pronto: all'inizio lo schermo passa alla battaglia."
+    },
+    "onAir": {
+      "title": "In onda",
+      "blackout": "Schermo nero",
+      "battle": "Battaglia in corso",
+      "ended": "Battaglia terminata",
+      "waiting": "In attesa della battaglia",
+      "show": "Cosa mostrare",
+      "battleShort": "Battaglia"
+    }
+  },
+  "sceneEditor": {
+    "back": "Torna alla Regia",
+    "titleNarrative": "Scena",
+    "titleBattle": "Battaglia",
+    "area": "Area",
+    "missing": "Questa scena non esiste più.",
+    "name": "Nome della scena",
+    "namePlaceholder": "Es. Il molo all'alba",
+    "picture": "Immagine o video",
+    "pictureHint": "A tutto schermo per i giocatori. Video e GIF girano in loop; i video restano muti.",
+    "transition": "Dissolvenza in entrata",
+    "transitionDefault": "Predefinita ({{seconds}} s)",
+    "cut": "Cambio netto",
+    "seconds": "{{seconds}} s",
+    "transitionHint": "Quanto dura il passaggio a questa scena, dalla scena precedente o dalla battaglia.",
+    "liveHint": "Le modifiche arrivano subito sullo schermo dei giocatori."
+  },
+  "settings": {
+    "intro": "Valori predefiniti delle scene e, nell'app desktop, il monitor dello schermo giocatori.",
+    "scenes": "Scene",
+    "scenesHint": "Valgono per ogni scena che non ne indica di propri.",
+    "transition": "Dissolvenza tra le scene",
+    "display": "Schermo giocatori",
+    "displayHint": "Il monitor su cui si apre lo schermo giocatori, a tutto schermo."
   }
 }

@@ -14,28 +14,39 @@ function renderAt(path: string) {
 }
 
 describe('routes', () => {
-  it('redirects / to the Master dashboard', async () => {
+  it('redirects / to the Regia', async () => {
     const router = renderAt('/')
     expect(await screen.findByRole('heading', { name: 'Plancia del Master' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Regia', level: 1 })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/master/stage')
+  })
+
+  it('sends the old paths to their new places', async () => {
+    const router = renderAt('/master/screen')
     expect(await screen.findByRole('region', { name: 'Campo' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/master/screen')
+    expect(router.state.location.pathname).toBe('/master/battle')
+
+    await router.navigate('/master/scenes')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/master/stage'))
   })
 
   it('navigates between sections from the sidebar, keeping the command strip', async () => {
-    const router = renderAt('/master')
+    const router = renderAt('/master/battle')
     const nav = await screen.findByRole('navigation', { name: 'Sezioni della plancia' })
     await screen.findByRole('region', { name: 'Campo' })
     const current = within(nav).getByRole('link', { name: 'Battaglia' })
     expect(current).toHaveAttribute('aria-current', 'page')
 
-    await userEvent.click(within(nav).getByRole('link', { name: 'Video' }))
-    expect(await screen.findByRole('heading', { name: 'Video', level: 2 })).toBeInTheDocument()
+    await userEvent.click(within(nav).getByRole('link', { name: 'Immagini e video' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Immagini e video', level: 2 }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Sfondi', level: 3 })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/master/video')
     expect(screen.getByTestId('battle-phase')).toBeInTheDocument()
 
     await userEvent.keyboard('{Alt>}1{/Alt}')
-    await waitFor(() => expect(router.state.location.pathname).toBe('/master/screen'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/master/stage'))
   })
 
   it('shows a pop-up warning when the Display window is blocked', async () => {

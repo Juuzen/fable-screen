@@ -1,6 +1,7 @@
 import { DoorOpen, Flag, PenLine, Play, Skull, Swords, Trophy, type LucideIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useMatch } from 'react-router'
 
 import { useBattleActions, useBattleStore, useCombatants } from '@/app/store'
 import {
@@ -210,12 +211,15 @@ export function BattlePhaseControls() {
   const { dispatch } = useBattleActions()
   const phase = useBattleStore((s) => s.battle.phase)
   const enemies = useCombatants('enemy')
+  // In the Regia "Manda in onda" is the one primary command: the start waits, secondary,
+  // until there is a battle to start.
+  const onStage = useMatch('/master/stage') !== null
 
   return (
     <div data-testid="battle-phase" data-phase={phase} className="flex items-center gap-2">
-      {phase === 'preparation' && (
+      {phase === 'preparation' && !(onStage && enemies.length === 0) && (
         <Button
-          variant="primary"
+          variant={onStage ? 'secondary' : 'primary'}
           disabled={enemies.length === 0}
           title={`${t('master.battle.prepHint')} ${t('master.battle.startHint')}`}
           onClick={() => dispatch({ type: 'START_BATTLE' })}

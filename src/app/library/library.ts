@@ -279,6 +279,16 @@ export function createLibrary(db: LibraryDb = new LibraryDb(), now: () => number
       return parsed as S
     },
 
+    /** How many scenes each area holds, by area id (areas without scenes are missing). */
+    async sceneCounts(): Promise<Record<string, number>> {
+      const counts: Record<string, number> = {}
+      for (const areaId of await db.scenes.orderBy('areaId').keys()) {
+        const key = String(areaId)
+        counts[key] = (counts[key] ?? 0) + 1
+      }
+      return counts
+    },
+
     async deleteScene(id: string): Promise<void> {
       await db.scenes.delete(id)
     },

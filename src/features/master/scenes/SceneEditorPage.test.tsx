@@ -3,29 +3,45 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { library } from '@/app/library/library'
-import { battleStore } from '@/app/store'
-import { createEmptyBattle, createUnit } from '@/domain'
+import { battleStore, showStore } from '@/app/store'
+import {
+  createBattleScene,
+  createEmptyBattle,
+  createEmptyShow,
+  createNarrativeScene,
+  createUnit,
+  type Area,
+} from '@/domain'
 import { resolveSlots } from '@/features/display'
 
 import { renderMaster } from '../renderMaster.test-utils'
+import { useRegia } from '../stage/regiaStore'
 
 const lyra = createUnit({ id: 'lyra', kind: 'party', name: 'Lyra', maxHp: 40 })
 const goblin = createUnit({ id: 'gob', kind: 'enemy', name: 'Goblin', maxHp: 20, tag: 'Bestia' })
 
-describe('Battle scenes page', () => {
-  beforeEach(async () => {
-    localStorage.clear()
-    battleStore.setState({ battle: createEmptyBattle(), lastError: null })
-    await library.db.units.clear()
-    await library.db.scenes.clear()
-    await Promise.all([library.saveUnit(lyra), library.saveUnit(goblin)])
-  })
+let porto: Area
+let foresta: Area
 
-  it('prepares a scene and loads it into Screen Control', async () => {
+async function reset() {
+  localStorage.clear()
+  battleStore.setState({ battle: createEmptyBattle(), lastError: null })
+  showStore.setState({ show: createEmptyShow() })
+  useRegia.setState({ areaId: null, sceneId: null })
+  await Promise.all([library.db.units.clear(), library.db.scenes.clear(), library.db.areas.clear()])
+  await Promise.all([library.saveUnit(lyra), library.saveUnit(goblin)])
+  porto = await library.createArea('Porto')
+  foresta = await library.createArea('Foresta')
+}
+
+describe('Battle scene editor', () => {
+  beforeEach(reset)
+
+  it('prepares a new battle from the Regia and loads it into the Battle page', async () => {
     const user = userEvent.setup()
-    const router = renderMaster('/master/scenes')
-    await user.click(await screen.findByRole('button', { name: 'Nuova scena' }))
-    const editor = await screen.findByRole('article', { name: 'Nuova scena' })
+    const router = renderMaster('/master/stage')
+    await user.click(await screen.findByRole('button', { name: 'Nuova battaglia' }))
+    const editor = await screen.findByRole('article', { name: 'Nuova battaglia' })
 
     const name = within(editor).getByLabelText('Nome della battaglia')
     expect(name).toHaveFocus()
@@ -47,7 +63,7 @@ describe('Battle scenes page', () => {
     )
 
     await user.click(within(editor).getByRole('button', { name: 'Carica in Battaglia' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/master/screen'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/master/battle'))
     expect(await screen.findByText(/Scena caricata: Agguato al porto/)).toBeInTheDocument()
     expect(battleStore.getState().battle.combatants.map((c) => c.name)).toEqual([
       'Lyra',
@@ -60,7 +76,7 @@ describe('Battle scenes page', () => {
     await library.saveScene({
       id: 's',
       kind: 'battle',
-      areaId: 'area',
+      areaId: porto.id,
       order: 0,
       name: 'Bosco',
       partyUnitIds: [],
@@ -71,7 +87,7 @@ describe('Battle scenes page', () => {
       updatedAt: 0,
     })
     await library.deleteUnit('gob')
-    renderMaster('/master/scenes')
+    renderMaster('/master/scenes/s')
     const editor = await screen.findByRole('article', { name: 'Bosco' })
     expect(within(editor).getByText('Nessun nemico in questa scena.')).toBeInTheDocument()
   })
@@ -80,7 +96,7 @@ describe('Battle scenes page', () => {
     await library.saveScene({
       id: 's',
       kind: 'battle',
-      areaId: 'area',
+      areaId: porto.id,
       order: 0,
       name: 'Bosco',
       partyUnitIds: ['lyra'],
@@ -91,7 +107,7 @@ describe('Battle scenes page', () => {
       updatedAt: 0,
     })
     const user = userEvent.setup()
-    renderMaster('/master/scenes')
+    renderMaster('/master/scenes/s')
     const editor = await screen.findByRole('article', { name: 'Bosco' })
     expect(await within(editor).findByText(/Formazione automatica/)).toBeInTheDocument()
     const open = within(editor).getByRole('button', { name: 'Apri anteprima live' })
@@ -144,7 +160,7 @@ describe('Battle scenes page', () => {
     await library.saveScene({
       id: 's',
       kind: 'battle',
-      areaId: 'area',
+      areaId: porto.id,
       order: 0,
       name: 'Bosco',
       partyUnitIds: ['lyra'],
@@ -158,7 +174,7 @@ describe('Battle scenes page', () => {
       updatedAt: 0,
     })
     const user = userEvent.setup()
-    renderMaster('/master/scenes')
+    renderMaster('/master/scenes/s')
     const editor = await screen.findByRole('article', { name: 'Bosco' })
     expect(await within(editor).findByText(/2 sprite disposti a mano/)).toBeInTheDocument()
     await user.click(within(editor).getByRole('button', { name: 'Ripristina layout di default' }))
@@ -169,5 +185,80 @@ describe('Battle scenes page', () => {
       }),
     )
     expect(await within(editor).findByText(/Formazione automatica/)).toBeInTheDocument()
+  })
+})
+
+describe('Narrative scene editor', () => {
+  beforeEach(async () => {
+    await reset()
+    await library.addScene(createNarrativeScene('molo', 'Molo'), porto.id)
+    await library.addScene(createBattleScene('agguato', 'Agguato'), porto.id)
+  })
+
+  it('saves name and transition by itself and sends the scene on air', async () => {
+    const user = userEvent.setup()
+    renderMaster('/master/scenes/molo')
+    const editor = await screen.findByRole('article', { name: 'Molo' })
+    expect(screen.getByRole('heading', { name: 'Scena' })).toBeInTheDocument()
+
+    const name = within(editor).getByLabelText('Nome della scena')
+    expect(name).not.toHaveFocus()
+    await user.clear(name)
+    expect(within(editor).getByText('Serve un nome.')).toBeInTheDocument()
+    await user.type(name, "Il molo all'alba")
+    await user.selectOptions(within(editor).getByLabelText('Dissolvenza in entrata'), '3 s')
+    await waitFor(async () =>
+      expect(await library.getScene('molo')).toMatchObject({
+        name: "Il molo all'alba",
+        transitionSeconds: 3,
+      }),
+    )
+
+    await user.click(within(editor).getByRole('button', { name: 'Manda in onda' }))
+    await waitFor(() =>
+      expect(showStore.getState().show.live).toMatchObject({
+        sceneId: 'molo',
+        name: "Il molo all'alba",
+        transitionSeconds: 3,
+      }),
+    )
+    expect(within(editor).getByRole('button', { name: 'In onda ora' })).toBeDisabled()
+  })
+
+  it('a new scene focuses its name', async () => {
+    renderMaster('/master/scenes/molo?new=1')
+    expect(await screen.findByLabelText('Nome della scena')).toHaveFocus()
+  })
+
+  it('moves the scene to another area and goes back to the Regia with it selected', async () => {
+    const user = userEvent.setup()
+    const router = renderMaster('/master/scenes/molo')
+    await screen.findByRole('article', { name: 'Molo' })
+    await user.selectOptions(await screen.findByLabelText('Area'), 'Foresta')
+    await waitFor(async () => expect((await library.getScene('molo'))?.areaId).toBe(foresta.id))
+
+    await user.click(screen.getByRole('link', { name: 'Torna alla Regia' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/master/stage'))
+    expect(await screen.findByRole('heading', { name: 'Foresta' })).toBeInTheDocument()
+    const list = await screen.findByRole('list', { name: 'Scene di Foresta' })
+    expect(within(list).getByRole('button', { name: 'Molo' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+  })
+
+  it('deleting the scene goes back to the Regia', async () => {
+    const user = userEvent.setup()
+    const router = renderMaster('/master/scenes/molo')
+    const editor = await screen.findByRole('article', { name: 'Molo' })
+    await user.click(within(editor).getByRole('button', { name: 'Elimina scena' }))
+    await user.click(within(editor).getByRole('button', { name: 'Conferma: elimina Molo' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/master/stage'))
+    expect(await library.getScene('molo')).toBeUndefined()
+  })
+
+  it('says so when the scene no longer exists', async () => {
+    renderMaster('/master/scenes/gone')
+    expect(await screen.findByText('Questa scena non esiste più.')).toBeInTheDocument()
   })
 })

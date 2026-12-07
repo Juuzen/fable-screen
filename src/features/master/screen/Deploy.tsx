@@ -43,7 +43,7 @@ function SceneTab() {
   if (!scenes) return null
   if (scenes.length === 0) {
     return (
-      <Empty text={t('deploy.scene.none')} to="/master/scenes" label={t('deploy.goTo.scenes')} />
+      <Empty text={t('deploy.scene.none')} to="/master/stage" label={t('deploy.goTo.scenes')} />
     )
   }
   return (

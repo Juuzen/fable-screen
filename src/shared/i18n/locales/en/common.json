@@ -18,7 +18,8 @@
         "ready": "Version {{version}} ready",
         "install": "Restart and update",
         "installHint": "Closes the app and installs the update. The battle and the library stay saved."
-      }
+      },
+      "singleMonitor": "There is only one monitor: the player screen opens on it."
     },
     "preview": {
       "title": "Player screen",
@@ -162,14 +163,16 @@
       "groups": {
         "live": "Live",
         "prep": "Preparation",
-        "library": "Library"
+        "library": "Library",
+        "system": "System"
       },
-      "screen": "Battle",
+      "stage": "Stage",
+      "battle": "Battle",
       "party": "Party",
       "enemies": "Enemies",
-      "scenes": "Battle scenes",
       "audio": "Audio",
-      "video": "Video",
+      "video": "Images & video",
+      "settings": "Settings",
       "shortcut": "Alt+{{n}}",
       "live": "Live"
     },
@@ -183,13 +186,17 @@
         "enter": "Enter"
       },
       "shortcutGroups": {
+        "stage": "In the Stage",
         "action": "In the detail",
         "everywhere": "Anywhere"
       },
       "shortcutList": {
+        "walkScenes": "Walk the scenes of the area",
+        "goLive": "Put the selected scene on air",
+        "blackout": "Black screen, or lift it",
         "perform": "Act (from a field of the action)",
         "exitAction": "Go back or deselect",
-        "sections": "Go to sidebar section 1…6",
+        "sections": "Go to sidebar section 1…{{count}}",
         "help": "Show or hide this list",
         "fullscreen": "Fullscreen, in the Display window"
       }
@@ -233,7 +240,7 @@
       "untitled": "Untitled battle"
     },
     "videoLibrary": {
-      "title": "Video",
+      "title": "Images & video",
       "intro": "Backgrounds, effects and sheet art. Everything stays in this browser and works offline.",
       "backgrounds": "Backgrounds",
       "backgroundsHint": "For scenes and the waiting screen. Images or looping videos (no sound).",
@@ -421,11 +428,7 @@
     "defaultName": "Battles"
   },
   "scenes": {
-    "create": "New scene",
     "newName": "New scene",
-    "listLabel": "Battle scenes",
-    "empty": "No scenes yet. Prepare encounters here: which party members join, which enemies, background and music.",
-    "noMatch": "No scene matches the search.",
     "fields": {
       "name": "Battle name",
       "namePlaceholder": "E.g. Ambush at the docks"
@@ -568,7 +571,7 @@
       "side": "Side"
     },
     "goTo": {
-      "scenes": "Go to Battle scenes",
+      "scenes": "Go to the Stage",
       "party": "Go to Party",
       "enemies": "Go to Enemies"
     },
@@ -628,5 +631,96 @@
       "defeat": "Defeat…",
       "flee": "Escaped!"
     }
+  },
+  "stage": {
+    "kind": {
+      "battle": "battle",
+      "none": "no picture",
+      "video": "video",
+      "image": "image"
+    },
+    "onAirTag": "ON AIR",
+    "hasMusic": "With music",
+    "dragScene": "Move {{name}}",
+    "dragHint": "Drag to reorder, or onto another area to move it. Keyboard: Space, arrows, Space.",
+    "keys": {
+      "enter": "Enter"
+    },
+    "areas": {
+      "title": "Areas",
+      "create": "New",
+      "createConfirm": "Create area",
+      "name": "Area name",
+      "save": "Save",
+      "cover": "Cover",
+      "coverHint": "Only you see it, here on the Stage: it never reaches the players.",
+      "delete": "Delete area",
+      "deleteWarning": "The area goes with its scenes ({{count}}). A scene on air stays on screen.",
+      "deleteConfirm": "Confirm: delete",
+      "count_one": "{{count}} scene",
+      "count_other": "{{count}} scenes",
+      "onAir": "The scene on air is here",
+      "edit": "Edit {{name}}",
+      "drag": "Move {{name}}",
+      "empty": "An area is a place of the campaign (a harbour, a forest, a city) and holds its scenes. Create the first one to begin.",
+      "firstName": "First area",
+      "createFirst": "Create the first area"
+    },
+    "scenes": {
+      "newNarrative": "New scene",
+      "newBattle": "New battle",
+      "addNarrative": "New scene",
+      "addBattle": "New battle",
+      "empty": "No scenes in this area yet. Add a scene (a full-screen image, GIF or video) or a battle.",
+      "label": "Scenes of {{area}}",
+      "addNarrativeShort": "Scene",
+      "addBattleShort": "Battle"
+    },
+    "preview": {
+      "title": "Preview",
+      "empty": "Pick a scene to see it here before it goes on air.",
+      "cut": "Hard cut",
+      "transition": "{{seconds}} s crossfade",
+      "goLive": "Go on air",
+      "alreadyOnAir": "On air now",
+      "edit": "Edit",
+      "prepare": "Prepare the battle",
+      "prepareHint": "Puts party and enemies on the field; the players keep seeing the scene on air until you start.",
+      "preparedHint": "The field is ready: when it starts, the screen switches to the battle."
+    },
+    "onAir": {
+      "title": "On air",
+      "blackout": "Blackout",
+      "battle": "Battle in progress",
+      "ended": "Battle over",
+      "waiting": "Waiting for the battle",
+      "show": "What to show",
+      "battleShort": "Battle"
+    }
+  },
+  "sceneEditor": {
+    "back": "Back to Stage",
+    "titleNarrative": "Scene",
+    "titleBattle": "Battle",
+    "area": "Area",
+    "missing": "This scene no longer exists.",
+    "name": "Scene name",
+    "namePlaceholder": "E.g. The pier at dawn",
+    "picture": "Image or video",
+    "pictureHint": "Full screen for the players. Videos and GIFs loop; videos stay muted.",
+    "transition": "Crossfade in",
+    "transitionDefault": "Default ({{seconds}} s)",
+    "cut": "Hard cut",
+    "seconds": "{{seconds}} s",
+    "transitionHint": "How long the change to this scene lasts, from the previous scene or from a battle.",
+    "liveHint": "Changes reach the player screen at once."
+  },
+  "settings": {
+    "intro": "Scene defaults and, in the desktop app, the monitor of the player screen.",
+    "scenes": "Scenes",
+    "scenesHint": "They apply to every scene that sets none of its own.",
+    "transition": "Crossfade between scenes",
+    "display": "Player screen",
+    "displayHint": "The monitor the player screen opens on, full screen."
   }
 }

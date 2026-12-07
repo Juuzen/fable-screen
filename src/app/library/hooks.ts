@@ -44,6 +44,11 @@ export function useAreaScenes(areaId: string | null): Scene[] | undefined {
   )
 }
 
+/** How many scenes each area holds, by area id. */
+export function useSceneCounts(): Record<string, number> | undefined {
+  return useLiveQuery(() => library.sceneCounts(), 'scenes:counts')
+}
+
 /** One scene by id (null = none); undefined while loading or when it does not exist. */
 export function useScene(id: string | null): Scene | undefined {
   return useLiveQuery(async () => (id ? library.getScene(id) : undefined), `scene:${id ?? ''}`)
