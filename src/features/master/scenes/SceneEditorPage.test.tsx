@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -260,6 +260,79 @@ describe('Narrative scene editor', () => {
   it('says so when the scene no longer exists', async () => {
     renderMaster('/master/scenes/gone')
     expect(await screen.findByText('Questa scena non esiste più.')).toBeInTheDocument()
+  })
+})
+
+describe('Narrative scene texts', () => {
+  beforeEach(async () => {
+    await reset()
+    await library.addScene(createNarrativeScene('molo', 'Molo'), porto.id)
+  })
+
+  const savedTexts = async () => {
+    const scene = await library.getScene('molo')
+    return scene?.kind === 'narrative' ? scene.texts : []
+  }
+
+  it('adds a text, styles it, places it on the stage and saves it', async () => {
+    const user = userEvent.setup()
+    renderMaster('/master/scenes/molo')
+    const editor = await screen.findByRole('article', { name: 'Molo' })
+    const texts = within(editor).getByRole('region', { name: 'Testi' })
+
+    await user.click(within(texts).getByRole('button', { name: 'Aggiungi testo' }))
+    const inspector = within(texts).getByRole('region', { name: 'Testo 1' })
+    const words = within(inspector).getByRole('textbox', { name: 'Testo' })
+    await user.clear(words)
+    await user.type(words, 'Porto di Nerea')
+    await user.selectOptions(within(inspector).getByLabelText('Font'), 'Uncial Antiqua')
+    fireEvent.change(within(inspector).getByLabelText('Grandezza'), { target: { value: '96' } })
+    await user.click(within(inspector).getByRole('button', { name: 'A sinistra' }))
+    await user.click(within(inspector).getByRole('switch', { name: 'Contorno' }))
+    await user.click(within(inspector).getByRole('switch', { name: /^Compare con la scena/ }))
+    await user.selectOptions(within(inspector).getByLabelText('Si nasconde'), 'Dopo 8 s')
+
+    // On the stage: focus the text and nudge it with the arrows.
+    const onStage = within(editor).getByRole('button', { name: /^Testo 1: Porto di Nerea/ })
+    onStage.focus()
+    await user.keyboard('{ArrowRight}{Shift>}{ArrowUp}{/Shift}')
+
+    await waitFor(async () =>
+      expect(await savedTexts()).toEqual([
+        expect.objectContaining({
+          text: 'Porto di Nerea',
+          style: expect.objectContaining({
+            fontId: 'builtin:uncial',
+            sizePx: 96,
+            align: 'left',
+            outline: true,
+          }),
+          anchor: 'left',
+          position: { x: 961, y: 854 },
+          autoShow: false,
+          autoHideSeconds: 8,
+        }),
+      ]),
+    )
+    expect(within(texts).getByRole('button', { name: /Porto di Nerea.*nascosto/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('deletes a text and picks the next one', async () => {
+    const user = userEvent.setup()
+    renderMaster('/master/scenes/molo')
+    const texts = await screen.findByRole('region', { name: 'Testi' })
+    await user.click(within(texts).getByRole('button', { name: 'Aggiungi testo' }))
+    await user.click(within(texts).getByRole('button', { name: 'Aggiungi testo' }))
+    await waitFor(async () => expect(await savedTexts()).toHaveLength(2))
+    const second = (await savedTexts())[1]!
+
+    await user.click(within(texts).getByRole('button', { name: /^1 ?Nuovo testo/ }))
+    await user.click(within(texts).getByRole('button', { name: 'Elimina testo' }))
+    await waitFor(async () => expect(await savedTexts()).toEqual([second]))
+    expect(within(texts).getByRole('region', { name: 'Testo 1' })).toBeInTheDocument()
   })
 })
 

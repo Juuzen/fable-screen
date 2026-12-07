@@ -1,0 +1,170 @@
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import type { LiveScene, TextOverlay } from '@/domain'
+import { NarrativeScene, OverlayText, STAGE_HEIGHT, STAGE_WIDTH } from '@/features/display'
+
+import { NO_GUIDES, type Guides } from '../layout/snapping'
+import { nudge, SAFE_MARGIN, snapText } from './textPlacement'
+
+type Point = { x: number; y: number }
+
+type Props = {
+  /** The scene as it would go on air (its picture), without the texts. */
+  scene: LiveScene
+  texts: readonly TextOverlay[]
+  selectedId: string | null
+  onSelect: (id: string | null) => void
+  onMove: (id: string, position: Point) => void
+}
+
+type Drag = { id: string; pointer: Point; from: Point; others: TextOverlay[]; moved: boolean }
+
+/** Screen px the pointer travels before a press becomes a drag. */
+const DRAG_START_PX = 3
+
+/** Keeps the stage's scale (screen px per stage px) in step with the box's width. */
+function useStageZoom() {
+  const box = useRef<HTMLDivElement>(null)
+  const [zoom, setZoom] = useState(0)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const update = () => setZoom(el.clientWidth / STAGE_WIDTH)
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return { box, zoom }
+}
+
+/**
+ * The scene as the players would see it, with every text on it: drag a text to place it
+ * (it snaps to the centre, the thirds, the safe margins and the other texts; Alt places it
+ * freely), or focus it and use the arrows. Texts that start hidden are drawn fainter.
+ */
+export function TextStage({ scene, texts, selectedId, onSelect, onMove }: Props) {
+  const { t } = useTranslation()
+  const { box, zoom } = useStageZoom()
+  const drag = useRef<Drag | null>(null)
+  const [live, setLive] = useState<{ id: string; at: Point } | null>(null)
+  const [guides, setGuides] = useState<Guides>(NO_GUIDES)
+  const hairline = 1 / Math.max(zoom, 0.01)
+
+  const start = (text: TextOverlay) => (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return
+    e.stopPropagation()
+    onSelect(text.id)
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = {
+      id: text.id,
+      pointer: { x: e.clientX, y: e.clientY },
+      from: text.position,
+      others: texts.filter((o) => o.id !== text.id),
+      moved: false,
+    }
+  }
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d || zoom === 0) return
+    const dx = e.clientX - d.pointer.x
+    const dy = e.clientY - d.pointer.y
+    if (!d.moved && Math.hypot(dx, dy) < DRAG_START_PX) return
+    d.moved = true
+    const target = { x: d.from.x + dx / zoom, y: d.from.y + dy / zoom }
+    const snapped = snapText(target, d.others, { free: e.altKey, zoom })
+    setGuides(snapped.guides)
+    setLive({ id: d.id, at: { x: snapped.x, y: snapped.y } })
+  }
+  const end = () => {
+    const d = drag.current
+    drag.current = null
+    if (d?.moved && live?.id === d.id) onMove(d.id, live.at)
+    setLive(null)
+    setGuides(NO_GUIDES)
+  }
+
+  return (
+    <div
+      ref={box}
+      data-testid="text-stage"
+      className="relative w-full touch-none overflow-hidden rounded-lg bg-black ring-1 ring-slate-700 select-none"
+      style={{ aspectRatio: `${STAGE_WIDTH} / ${STAGE_HEIGHT}` }}
+      onPointerDown={(e) => {
+        if (e.button === 0) onSelect(null)
+      }}
+    >
+      <div
+        className="absolute top-0 left-0 origin-top-left"
+        style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT, transform: `scale(${zoom})` }}
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <NarrativeScene scene={scene} />
+        </div>
+        {/* The title-safe area: texts inside it are never cut by a screen's edges. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute border-dashed border-white/20"
+          style={{ inset: SAFE_MARGIN, borderWidth: hairline }}
+        />
+        {texts.map((text, i) => {
+          const selected = text.id === selectedId
+          const empty = text.text.trim() === ''
+          const label = empty ? t('texts.untitled') : text.text
+          return (
+            <OverlayText
+              key={text.id}
+              role="button"
+              tabIndex={0}
+              aria-label={t('texts.editor.handle', { number: i + 1, text: label })}
+              aria-pressed={selected}
+              aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+              data-testid={`stage-text-${text.id}`}
+              text={label}
+              textStyle={text.style}
+              position={live?.id === text.id ? live.at : text.position}
+              anchor={text.anchor}
+              className="cursor-move focus-visible:outline-none"
+              style={{
+                opacity: text.autoShow ? (empty ? 0.5 : 1) : 0.55,
+                outline: selected
+                  ? `${2 * hairline}px solid #818cf8`
+                  : `${hairline}px dashed rgba(255,255,255,0.35)`,
+                outlineOffset: 6 * hairline,
+              }}
+              onFocus={() => onSelect(text.id)}
+              onPointerDown={start(text)}
+              onPointerMove={move}
+              onPointerUp={end}
+              onPointerCancel={end}
+              onKeyDown={(e) => {
+                const next = nudge(text.position, e.key, e.shiftKey)
+                if (!next) return
+                e.preventDefault()
+                onMove(text.id, next)
+              }}
+            />
+          )
+        })}
+        {guides.vertical.map((x) => (
+          <div
+            key={`v${x}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 bg-indigo-300"
+            style={{ left: x, width: 1.5 * hairline }}
+          />
+        ))}
+        {guides.horizontal.map((y) => (
+          <div
+            key={`h${y}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bg-indigo-300"
+            style={{ top: y, height: 1.5 * hairline }}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}

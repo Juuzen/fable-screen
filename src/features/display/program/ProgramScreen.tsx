@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { BattleState, LiveScene, ShowState } from '@/domain'
 
 import { PlayerScreen } from '../scene/PlayerScreen'
+import { TextOverlayLayer } from '../text/TextOverlayLayer'
 import { NarrativeScene } from './NarrativeScene'
 import { programOf, REDUCED_MOTION_MAX_SECONDS, transitionSecondsOf } from './program'
 
@@ -89,7 +90,7 @@ type Props = {
 
 /**
  * Everything on the player screen: the narrative scene on air or the battle, crossfading
- * from one to the next, and the blackout over all of it.
+ * from one to the next, the texts over them, and the blackout over all of it.
  */
 export function ProgramScreen({ battle, show }: Props) {
   const reducedMotion = useReducedMotion() ?? false
@@ -120,6 +121,8 @@ export function ProgramScreen({ battle, show }: Props) {
           )}
         </AnimatePresence>
       </div>
+
+      <TextOverlayLayer show={show} />
 
       <AnimatePresence>
         {show?.blackout.on && (

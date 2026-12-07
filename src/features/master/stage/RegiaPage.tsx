@@ -27,6 +27,7 @@ import { Button } from '@/shared/ui/Button'
 
 import { scenePath } from '../shell/sections'
 import { AreaColumn } from './AreaColumn'
+import { toggleAllTexts, toggleTextAt } from './liveTexts'
 import { OnAirPanel } from './OnAirPanel'
 import { PreviewPanel } from './PreviewPanel'
 import {
@@ -68,7 +69,8 @@ function useGoLive() {
 
 /**
  * Arrows walk the scenes of the open area (up and down by rows), Enter sends the selected one
- * on air, B covers the screen. Off while typing; a card's own Enter wins.
+ * on air, B covers the screen, T and 1–9 show and hide the live scene's texts. Off while
+ * typing; a card's own Enter wins.
  */
 function useRegiaShortcuts(
   scenes: Scene[],
@@ -103,6 +105,16 @@ function useRegiaShortcuts(
       e.preventDefault()
       const { show, dispatch } = showStore.getState()
       dispatch({ type: 'SET_BLACKOUT', on: !show.blackout.on })
+    } else if (e.key.toLowerCase() === 't' && !e.shiftKey && !e.repeat) {
+      e.preventDefault()
+      const { show, dispatch } = showStore.getState()
+      toggleAllTexts(show).forEach((c) => dispatch(c))
+    } else if (/^[1-9]$/.test(e.key) && !e.repeat) {
+      const { show, dispatch } = showStore.getState()
+      const command = toggleTextAt(show, Number(e.key) - 1)
+      if (!command) return
+      e.preventDefault()
+      dispatch(command)
     }
   })
 

@@ -10,12 +10,8 @@ import { Popover } from '@/shared/ui/Popover'
 
 import { VolumeSliders } from '../screen/LiveAudio'
 import { useSetAudio } from '../screen/useSetAudio'
-
-const KBD =
-  'rounded bg-black/30 px-1.5 py-0.5 font-sans text-xs font-semibold [text-shadow:none] shadow-[inset_0_-1px_0_rgba(255,255,255,0.2)]'
-
-const WINDOW_BUTTON =
-  'inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold [text-shadow:none] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+import { LiveTexts, QuickTextButton } from './LiveTextControls'
+import { KBD, WINDOW_BUTTON } from './windowButton'
 
 /** What the players see now, in a few words. */
 function useOnAirStatus(): string {
@@ -126,7 +122,8 @@ function SoundButtons() {
 
 /**
  * The program monitor: exactly what the player screen shows, in the JRPG window, with a rose
- * tally frame. Under it, what acts on the screen as a whole: the blackout, scene or battle.
+ * tally frame. Under it, what acts on the screen as a whole: scene or battle, the quick text,
+ * the blackout; last, the texts of the scene on air.
  */
 export function OnAirPanel() {
   const { t } = useTranslation()
@@ -168,6 +165,7 @@ export function OnAirPanel() {
       </div>
       <ProgramSwitch />
       <div className="flex gap-1.5">
+        <QuickTextButton />
         <button
           type="button"
           aria-pressed={dark}
@@ -200,6 +198,8 @@ export function OnAirPanel() {
           <Music className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
+      {/* Last: the blackout keeps its place above the fold, the texts have their keys. */}
+      <LiveTexts />
     </section>
   )
 }

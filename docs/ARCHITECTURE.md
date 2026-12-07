@@ -366,6 +366,18 @@ La musica segue ciò che è in onda, con le dissolvenze della scena.
 - **Suono dei video** (`display/audio/videoSound.ts`): una scena con `media.videoAudio` toglie il muto al suo video e lo collega al canale musica (`attachElement`), salendo nel `fadeIn` della scena; quando il suo strato inizia a uscire (`useIsPresent`) scende nel `fadeOut`. Il motore arriva da `VideoSoundContext`, che fornisce solo il Display: nelle anteprime del Master i video restano muti.
 - **Master**: nell'editor della scena la sezione Musica (traccia, suono del video se l'immagine è un video, Entrata, Incrocio e Uscita, predefinite o proprie; visibili solo se c'è qualcosa da sentire). In Impostazioni i valori predefiniti. Nella Regia l'anteprima dice la traccia della scena selezionata; il monitor In onda dice cosa si sente, con Silenzia, Volumi e "Anche la musica" accanto a Schermo nero.
 
+## Testi in sovrimpressione (fase 15)
+
+I testi di una scena (`TextOverlay` in `domain/text.ts`): parole, stile (font, grandezza in px dello stage, colore, allineamento, contorno, ombra), punto d'ancoraggio in coordinate 1920×1080 con uno dei 9 ancoraggi, `autoShow` e `autoHideSeconds`.
+
+- **Font** (`display/text/fonts.ts`): sei font inclusi via @fontsource, sottoinsieme latin, licenza OFL (Cinzel, Cormorant Garamond, IM Fell English, Uncial Antiqua, MedievalSharp, Inter), importati in `main.tsx`. Un font caricato (`asset:<id>`) si registra con l'API `FontFace` sotto la famiglia `fs-font-<id>` la prima volta che serve, una volta per finestra (`infra/assets/fontRegistry.ts`, `useFontFamily`); finché non c'è, e se il file non esiste più, vale Cinzel.
+- **Display** (`display/text/TextOverlayLayer.tsx`): sopra i programmi e sotto lo schermo nero. Mostra i testi della scena in onda con `textVisibility[id] === true` (solo in modalità scena) e il testo rapido (in basso al centro, in qualunque modalità), in dissolvenza di 0,5 s (0,2 s con movimento ridotto). Un testo va a capo prima di uscire dallo stage.
+- **Visibilità**: `GO_LIVE` parte dagli `autoShow`. Lo `autoHide` lo fa il Master (`app/show/textAutoHide.ts`, montato nella shell): un timer per testo visibile, con chiave cue + testo + durata, quindi mostrare di nuovo un testo, rimandare in onda la scena o cambiare la durata fa ripartire il conto. I timer emettono `SET_TEXT_VISIBLE false`, così gli interruttori del Master dicono sempre il vero.
+- **Regia**: sotto Schermo nero, gli interruttori dei testi della scena in onda (1–9) e "Testi" (T: li nasconde tutti se ce n'è uno visibile, altrimenti li mostra). Il testo rapido sta in un popover accanto a Schermo nero (testo, font, tre grandezze, "Mostra ai giocatori"; Ctrl+Invio), salvato in `show.quickText` anche quando è nascosto. L'anteprima della Regia mostra i testi che compaiono con la scena.
+- **Editor** (`scenes/texts/`): lo stage accanto all'editor è dove si posizionano i testi. Trascinandoli, l'ancoraggio si aggancia al centro, ai terzi, ai margini di sicurezza (96 px) e agli altri testi (`snapPoint` con `lines` e `rows`); Alt li lascia liberi; le frecce li spostano di 1 px, 10 con Maiusc. Sotto il nome, l'elenco dei testi nell'ordine dei tasti e l'inspector. Cambiare allineamento sposta l'ancoraggio dallo stesso lato.
+- **Font** (`/master/fonts`): i font inclusi con un campione e lo scaffale dei font caricati, ciascuno col suo campione.
+- **Popover**: il pannello ora è `position: fixed`, sotto o sopra il pulsante, sempre dentro la finestra, così la colonna con lo scroll della Regia non lo taglia più.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -385,5 +397,5 @@ La musica segue ciò che è in onda, con le dissolvenze della scena.
 | 12   | Display: scene narrative a tutto schermo, dissolvenza incrociata tra scene, schermo nero, ritorno dalla battaglia                                                                | ✅    |
 | 13   | Regia (nuova home): aree e scene, anteprima, "Manda in onda", scorciatoie, trascinamento                                                                                         | ✅    |
 | 14   | Audio di scena: fade in, fade out e dissolvenza incrociata configurabili, audio dei video                                                                                        | ✅    |
-| 15   | Testi in sovrimpressione: stile, font inclusi e caricati, posizione libera, comparsa e scomparsa automatiche o manuali, testo rapido                                             |       |
+| 15   | Testi in sovrimpressione: stile, font inclusi e caricati, posizione libera, comparsa e scomparsa automatiche o manuali, testo rapido                                             | ✅    |
 | 16   | Import/export di aree e backup completo                                                                                                                                          |       |

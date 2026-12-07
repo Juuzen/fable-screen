@@ -174,7 +174,8 @@
       "video": "Immagini e video",
       "settings": "Impostazioni",
       "shortcut": "Alt+{{n}}",
-      "live": "In corso"
+      "live": "In corso",
+      "fonts": "Font"
     },
     "strip": {
       "label": "Comandi della battaglia",
@@ -198,7 +199,9 @@
         "exitAction": "Torna indietro o deseleziona",
         "sections": "Vai alla sezione 1…{{count}} della barra laterale",
         "help": "Mostra o nascondi questo elenco",
-        "fullscreen": "Schermo intero, nella finestra del Display"
+        "fullscreen": "Schermo intero, nella finestra del Display",
+        "texts": "Mostra o nasconde i testi della scena in onda",
+        "text": "Mostra o nasconde un testo della scena in onda"
       }
     },
     "ability": {
@@ -744,5 +747,75 @@
     "fadeOut": "Uscita della musica",
     "music": "Musica delle scene",
     "musicHint": "Valgono per ogni scena che non ne indica di proprie. L'incrocio è quanto due tracce si sovrappongono; senza, una sfuma e poi parte l'altra."
+  },
+  "texts": {
+    "untitled": "Testo senza parole",
+    "font": {
+      "builtin": "Inclusi",
+      "uploaded": "Caricati",
+      "missing": "Font non più nella libreria"
+    },
+    "style": {
+      "font": "Font",
+      "size": "Grandezza",
+      "px": "{{px}} px",
+      "color": "Colore",
+      "align": "Allineamento",
+      "aligns": {
+        "left": "A sinistra",
+        "center": "Al centro",
+        "right": "A destra"
+      },
+      "outline": "Contorno",
+      "shadow": "Ombra"
+    },
+    "live": {
+      "label": "Testi della scena in onda",
+      "all": "Testi",
+      "allHint": "Nasconde tutti i testi, o li mostra se non ce n’è nessuno (T)",
+      "autoHide": "si nasconde dopo {{seconds}} s"
+    },
+    "quick": {
+      "title": "Testo rapido",
+      "text": "Testo rapido",
+      "placeholder": "Es. Tre giorni dopo…",
+      "show": "Mostra ai giocatori",
+      "hint": "Compare in basso, al centro. Ctrl+Invio lo mostra o lo nasconde; le modifiche arrivano subito.",
+      "sizes": {
+        "small": "Piccolo",
+        "medium": "Medio",
+        "large": "Grande"
+      }
+    },
+    "editor": {
+      "title": "Testi",
+      "add": "Aggiungi testo",
+      "newText": "Nuovo testo",
+      "hint": "Nomi di luoghi, date, una frase della storia. Trascinali sullo schermo qui accanto: si allineano al centro, ai terzi e ai margini (Alt per posizionarli liberamente). In Regia li mostri e nascondi con i tasti 1–9, nell’ordine di questo elenco.",
+      "full": "Hai raggiunto il massimo di {{count}} testi per scena.",
+      "list": "Testi della scena",
+      "pick": "Scegli un testo per modificarlo.",
+      "startsHidden": "nascosto",
+      "handle": "Testo {{number}}: {{text}}. Frecce per spostarlo, Maiusc per passi più lunghi.",
+      "inspector": "Testo {{number}}",
+      "text": "Testo",
+      "placeholder": "Es. Il porto di Lunaria",
+      "manageFonts": "Carica un font",
+      "autoShow": "Compare con la scena",
+      "autoShowHint": "Visibile appena la scena va in onda; altrimenti lo mostri tu dalla Regia.",
+      "autoHide": "Si nasconde",
+      "autoHideNever": "Mai: lo nascondi tu",
+      "autoHideAfter": "Dopo {{seconds}} s",
+      "delete": "Elimina testo"
+    }
+  },
+  "fonts": {
+    "title": "Font",
+    "intro": "I caratteri dei testi sulle scene: quelli inclusi nell’app e quelli che carichi tu.",
+    "sample": "Il porto di Lunaria",
+    "builtin": "Inclusi",
+    "builtinHint": "Funzionano senza connessione e su ogni computer. Licenza SIL Open Font License.",
+    "uploaded": "I tuoi font",
+    "uploadedHint": "File .ttf, .otf, .woff o .woff2. Restano nella libreria di questo dispositivo."
   }
 }

@@ -174,7 +174,8 @@
       "video": "Images & video",
       "settings": "Settings",
       "shortcut": "Alt+{{n}}",
-      "live": "Live"
+      "live": "Live",
+      "fonts": "Fonts"
     },
     "strip": {
       "label": "Battle commands",
@@ -198,7 +199,9 @@
         "exitAction": "Go back or deselect",
         "sections": "Go to sidebar section 1…{{count}}",
         "help": "Show or hide this list",
-        "fullscreen": "Fullscreen, in the Display window"
+        "fullscreen": "Fullscreen, in the Display window",
+        "texts": "Show or hide the texts of the scene on air",
+        "text": "Show or hide one text of the scene on air"
       }
     },
     "ability": {
@@ -744,5 +747,75 @@
     "fadeOut": "Music fade out",
     "music": "Scene music",
     "musicHint": "They apply to every scene that sets none of its own. The crossfade is how long two tracks overlap; with none, one fades out and then the other starts."
+  },
+  "texts": {
+    "untitled": "Text without words",
+    "font": {
+      "builtin": "Included",
+      "uploaded": "Uploaded",
+      "missing": "Font no longer in the library"
+    },
+    "style": {
+      "font": "Font",
+      "size": "Size",
+      "px": "{{px}} px",
+      "color": "Colour",
+      "align": "Alignment",
+      "aligns": {
+        "left": "Left",
+        "center": "Centre",
+        "right": "Right"
+      },
+      "outline": "Outline",
+      "shadow": "Shadow"
+    },
+    "live": {
+      "label": "Texts of the scene on air",
+      "all": "Texts",
+      "allHint": "Hides every text, or shows them all when none is on screen (T)",
+      "autoHide": "hides after {{seconds}} s"
+    },
+    "quick": {
+      "title": "Quick text",
+      "text": "Quick text",
+      "placeholder": "E.g. Three days later…",
+      "show": "Show to the players",
+      "hint": "Appears at the bottom centre. Ctrl+Enter shows or hides it; changes go out at once.",
+      "sizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      }
+    },
+    "editor": {
+      "title": "Texts",
+      "add": "Add text",
+      "newText": "New text",
+      "hint": "Place names, dates, a line of the story. Drag them on the screen beside: they line up with the centre, the thirds and the margins (Alt places them freely). In the Regia, keys 1–9 show and hide them, in the order of this list.",
+      "full": "You reached the limit of {{count}} texts per scene.",
+      "list": "Texts of the scene",
+      "pick": "Pick a text to edit it.",
+      "startsHidden": "hidden",
+      "handle": "Text {{number}}: {{text}}. Arrows move it, Shift for longer steps.",
+      "inspector": "Text {{number}}",
+      "text": "Text",
+      "placeholder": "E.g. The port of Lunaria",
+      "manageFonts": "Upload a font",
+      "autoShow": "Appears with the scene",
+      "autoShowHint": "Visible as soon as the scene goes on air; otherwise you show it from the Regia.",
+      "autoHide": "Hides",
+      "autoHideNever": "Never: you hide it",
+      "autoHideAfter": "After {{seconds}} s",
+      "delete": "Delete text"
+    }
+  },
+  "fonts": {
+    "title": "Fonts",
+    "intro": "The typefaces of the texts over scenes: those included in the app and those you upload.",
+    "sample": "The port of Lunaria",
+    "builtin": "Included",
+    "builtinHint": "They work offline and on any computer. SIL Open Font License.",
+    "uploaded": "Your fonts",
+    "uploadedHint": ".ttf, .otf, .woff or .woff2 files. They stay in this device’s library."
   }
 }

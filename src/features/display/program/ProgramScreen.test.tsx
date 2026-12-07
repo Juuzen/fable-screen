@@ -6,7 +6,9 @@ import {
   createEmptyBattle,
   createEmptyShow,
   createNarrativeScene,
+  createTextOverlay,
   DEFAULT_SHOW_DEFAULTS,
+  DEFAULT_TEXT_STYLE,
   resolveLiveScene,
   type LiveScene,
   type NarrativeScene,
@@ -175,5 +177,64 @@ describe('ProgramScreen', () => {
 
     update(applyShowCommand(dark, { type: 'SET_BLACKOUT', on: false }))
     await waitFor(() => expect(screen.queryByTestId('blackout')).not.toBeInTheDocument())
+  })
+})
+
+describe('texts over the picture', () => {
+  const title = createTextOverlay('title', 'Porto di Nerea')
+  const date = { ...createTextOverlay('date', 'Anno 1012'), autoShow: false }
+  const harbour = scene('molo', { texts: [title, date] })
+
+  it('shows the texts that appear with the scene, and those the GM turns on', async () => {
+    const onAir = play({ type: 'GO_LIVE', scene: harbour })
+    const { update } = renderProgram(onAir)
+    expect(screen.getByText('Porto di Nerea')).toBeInTheDocument()
+    expect(screen.queryByText('Anno 1012')).not.toBeInTheDocument()
+
+    const both = applyShowCommand(onAir, {
+      type: 'SET_TEXT_VISIBLE',
+      textId: 'date',
+      visible: true,
+    })
+    update(both)
+    expect(screen.getByText('Anno 1012')).toBeInTheDocument()
+
+    update(applyShowCommand(both, { type: 'SET_TEXT_VISIBLE', textId: 'title', visible: false }))
+    await waitFor(() => expect(screen.queryByText('Porto di Nerea')).not.toBeInTheDocument())
+  })
+
+  it('places a text by its anchor, in its font and size', () => {
+    renderProgram(play({ type: 'GO_LIVE', scene: harbour }))
+    const text = screen.getByText('Porto di Nerea')
+    expect(text.style.left).toBe('960px')
+    expect(text.style.top).toBe(`${title.position.y}px`)
+    expect(text.style.transform).toBe('translate(-50%, -50%)')
+    expect(text.style.fontSize).toBe('72px')
+    expect(text.style.fontFamily).toContain('Cinzel')
+  })
+
+  it('keeps the scene texts off the battle, but the quick text over anything', async () => {
+    const quick = { text: 'Tre giorni dopo', style: DEFAULT_TEXT_STYLE, visible: true }
+    const battle = play(
+      { type: 'GO_LIVE', scene: harbour },
+      { type: 'ENTER_BATTLE' },
+      { type: 'SET_QUICK_TEXT', quickText: quick },
+    )
+    const { update } = renderProgram(battle)
+    expect(screen.queryByText('Porto di Nerea')).not.toBeInTheDocument()
+    expect(screen.getByText('Tre giorni dopo')).toBeInTheDocument()
+
+    update(
+      applyShowCommand(battle, { type: 'SET_QUICK_TEXT', quickText: { ...quick, visible: false } }),
+    )
+    await waitFor(() => expect(screen.queryByText('Tre giorni dopo')).not.toBeInTheDocument())
+  })
+
+  it('goes under the blackout', () => {
+    renderProgram(play({ type: 'GO_LIVE', scene: harbour }, { type: 'SET_BLACKOUT', on: true }))
+    const layer = screen.getByTestId('text-overlays')
+    expect(layer.compareDocumentPosition(screen.getByTestId('blackout'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
   })
 })

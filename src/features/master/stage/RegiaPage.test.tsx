@@ -9,6 +9,7 @@ import {
   createEmptyBattle,
   createEmptyShow,
   createNarrativeScene,
+  createTextOverlay,
   createUnit,
   type Area,
 } from '@/domain'
@@ -272,6 +273,76 @@ describe('Regia', () => {
     expect(live().blackout).toEqual({ on: false, withAudio: true })
     await user.keyboard('b')
     expect(live().blackout).toEqual({ on: true, withAudio: true })
+  })
+
+  it('shows and hides the texts of the scene on air: switches, T and 1–9', async () => {
+    const molo = await library.getScene('molo')
+    if (molo?.kind === 'narrative') {
+      await library.saveScene({
+        ...molo,
+        texts: [
+          createTextOverlay('title', 'Porto di Nerea'),
+          { ...createTextOverlay('date', 'Anno 1012'), autoShow: false, autoHideSeconds: 8 },
+        ],
+      })
+    }
+    const user = userEvent.setup()
+    renderMaster('/master/stage')
+    const onAir = await screen.findByRole('region', { name: /^In onda/ })
+    expect(within(onAir).queryByRole('group', { name: 'Testi della scena in onda' })).toBeNull()
+
+    await card('Molo')
+    await user.click(screen.getByRole('button', { name: /^Manda in onda/ }))
+    const texts = await within(onAir).findByRole('group', { name: 'Testi della scena in onda' })
+    const title = within(texts).getByRole('button', { name: 'Porto di Nerea' })
+    const date = within(texts).getByRole('button', { name: /^Anno 1012/ })
+    expect(title).toHaveAttribute('aria-pressed', 'true')
+    expect(date).toHaveAttribute('aria-pressed', 'false')
+
+    await user.click(date)
+    expect(live().textVisibility).toEqual({ title: true, date: true })
+    await user.keyboard('1')
+    expect(live().textVisibility).toEqual({ title: false, date: true })
+    // T hides every text while any is on screen, then shows them all.
+    await user.keyboard('t')
+    expect(live().textVisibility).toEqual({ title: false, date: false })
+    expect(within(texts).getByRole('button', { name: /^Testi/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    await user.keyboard('T')
+    expect(live().textVisibility).toEqual({ title: true, date: true })
+    // No third text: the key does nothing.
+    await user.keyboard('3')
+    expect(live().textVisibility).toEqual({ title: true, date: true })
+  })
+
+  it('writes a quick text and shows it to the players', async () => {
+    const user = userEvent.setup()
+    renderMaster('/master/stage')
+    const onAir = await screen.findByRole('region', { name: /^In onda/ })
+    await user.click(within(onAir).getByRole('button', { name: 'Testo rapido' }))
+    const panel = screen.getByRole('dialog', { name: 'Testo rapido' })
+    const show = within(panel).getByRole('button', { name: 'Mostra ai giocatori' })
+    expect(show).toBeDisabled()
+
+    const field = within(panel).getByRole('textbox', { name: 'Testo rapido' })
+    await user.type(field, 'Tre giorni dopo')
+    await user.click(within(panel).getByRole('button', { name: 'Grande' }))
+    await user.click(show)
+    expect(live().quickText).toMatchObject({
+      text: 'Tre giorni dopo',
+      visible: true,
+      style: { sizePx: 112 },
+    })
+    expect(show).toHaveAttribute('aria-pressed', 'true')
+
+    // Typing in the panel never fires the Regia's keys.
+    expect(live().blackout.on).toBe(false)
+    // Ctrl+Enter in the field hides it.
+    await user.click(field)
+    await user.keyboard('{Control>}{Enter}{/Control}')
+    expect(live().quickText?.visible).toBe(false)
   })
 
   it('without areas, offers to create the first one', async () => {
