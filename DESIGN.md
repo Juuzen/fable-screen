@@ -156,7 +156,7 @@ components:
     typography: '{typography.title}'
     rounded: '{rounded.lg}'
     padding: '6px 12px'
-    width: '290px'
+    width: '310px'
   gauge-hp:
     backgroundColor: '{colors.hp-healthy}'
     rounded: '{rounded.full}'
@@ -353,7 +353,7 @@ Un blu da cartuccia saturo e una semantica di gioco ad alto contrasto sullo sche
 
 ### Primary
 
-- **Blu Cartuccia** (cartridge-blue → cartridge-blue-mid → cartridge-blue-deep): il gradiente verticale della finestra JRPG (0% → 55% → 100%). Pannello del party, finestra nemici, banner delle azioni, menu laterale del Master, monitor "In onda". È il colore che dice "questo è il gioco".
+- **Blu Cartuccia** (cartridge-blue → cartridge-blue-mid → cartridge-blue-deep): il gradiente verticale della finestra JRPG (0% → 55% → 100%). Colonna del party, colonna dei nemici, banner delle azioni, menu laterale del Master, monitor "In onda". È il colore che dice "questo è il gioco".
 - **Bianco Cornice** (frame-white): il bordo esterno di 3px delle finestre, il cursore del menu, il segmento acceso dello switch scena/battaglia. Leggermente freddo, mai bianco puro sul bordo.
 - **Indaco Comando** (command-indigo, -hover, -focus): l'accento del Master. Pieno sul comando primario e sui segmenti attivi dei controlli segmentati; come tinta al 20% con ring indaco-500 sulla riga o card selezionata; nella tinta 400 per l'anello di focus.
 
@@ -422,7 +422,7 @@ Un blu da cartuccia saturo e una semantica di gioco ad alto contrasto sullo sche
 
 ## Layout
 
-Il Display vive in uno **stage logico fisso di 1920×1080** scalato uniformemente alla finestra (`min(vw/1920, vh/1080)`) e centrato su nero. Tutte le misure del Display sono in pixel di stage, mai responsive. Il pannello del party è centrato in basso e cresce con il numero di alleati, la finestra nemici è una fascia centrata in alto (max 1840px, card da 290px che vanno a capo). Gli strati seguono z-index espliciti: testo fluttuante 1300, finestra nemici 1500, banner 1600. Lo stesso stage, scalato, è il contenuto dei monitor della Regia e dell'editor di scena.
+Il Display vive in uno **stage logico fisso di 1920×1080** scalato uniformemente alla finestra (`min(vw/1920, vh/1080)`) e centrato su nero. Tutte le misure del Display sono in pixel di stage, mai responsive: la composizione è una sola. L'HUD sta in **due colonne laterali** larghe 340px, a 20px dal bordo e centrate in verticale, così la scena occupa il centro (1200×1080) a tutta altezza. Ogni colonna sta accanto al proprio schieramento: nemici a sinistra, party a destra. La colonna del party impila gli slot dall'alto in basso: carte ritratto da 232px fino a 4 alleati, più basse con 5, righe compatte sotto i 180px. La colonna nemici impila card da 310px fino a 10 righe, poi aggiunge colonne verso il centro. Entra ed esce da sinistra e resta visibile durante le azioni, perché il banner occupa l'alto al centro. La formazione automatica degli sprite sta nell'area libera; i layout manuali possono usare tutto lo stage. Gli strati seguono z-index espliciti: testo fluttuante 1300, party 1400, finestra nemici 1500, banner 1600. Lo stesso stage, scalato, è il contenuto dei monitor della Regia e dell'editor di scena.
 
 Il Master è una shell a tre fasce: **menu laterale** a sinistra (finestra JRPG appiccicosa a tutta altezza, 12px di margine), **barra comandi** in alto (appiccicosa, minimo 64px, padding 24px × 12px: collegamento allo schermo giocatori a sinistra, fase di battaglia e guida scorciatoie a destra), **contenuto** con padding 24px. Il menu è una **rotaia di icone da 72px** fino a 1439px e diventa **una barra da 256px con etichette e titoli di gruppo da 1440px**: la rotaia tiene la larghezza per la Regia sui portatili da 1366px.
 
@@ -465,7 +465,7 @@ Gli status hanno due silhouette: **cerchio** per gli status semplici, **rombo** 
 
 ### Finestra JRPG (componente firma)
 
-Il contenitore che dice "gioco". Gradiente verticale Blu Cartuccia, bordo esterno di 3px in Bianco Cornice, doppio filetto interno, ombra profonda, testo bianco con rilievo. Sul Display: pannello del party, finestra nemici, banner d'azione. Sul Master: menu laterale e monitor "In onda". La finestra nemici entra e esce con uno scorrimento di 32px e dissolvenza in 300ms.
+Il contenitore che dice "gioco". Gradiente verticale Blu Cartuccia, bordo esterno di 3px in Bianco Cornice, doppio filetto interno, ombra profonda, testo bianco con rilievo. Sul Display: colonna del party, colonna nemici, banner d'azione. Sul Master: menu laterale e monitor "In onda". La colonna nemici entra ed esce da sinistra con uno scorrimento di 32px e dissolvenza in 300ms (solo dissolvenza con "riduci movimento").
 
 ### Menu laterale (Master)
 
@@ -505,7 +505,9 @@ Binario nero al 60% con ring bianco al 30%, riempimento a gradiente orizzontale 
 
 ### Slot del party, tag e badge (Display)
 
-Slot: ritratto a tutta altezza, targhetta col nome su gradiente scuro, badge a 30px, gauge in basso; ring di 2px bianco al 35% a riposo, ambra pulsante in Crisi, rosso al 70% in KO con ritratto desaturato. Tag "KO" su rosso con testo bianco, "Crisi" su ambra con testo ambra-950 che pulsa, sempre testuali. Badge di status: cerchio o rombo nel colore dello status, ring bianco all'80%, icona Lucide bianca; sul Master gli stessi badge fanno da interruttori (spenti al 30% e in scala di grigi).
+Slot, due forme. **Carta** (fino a 5 alleati): ritratto a tutta altezza come sfondo; targhetta con il nome in alto su un gradiente scuro; badge di status a 30px sotto il nome; gauge PV e PM in basso su un gradiente nero. **Riga compatta** (da 6 alleati): ritratto in un riquadro a sinistra (34%) con gli status a 22px sul piede; a destra nome in Cinzel 20px e gauge impilati con interlinea stretta, valori PV sempre a 24px. Ring di 2px: bianco al 35% a riposo, ambra pulsante in Crisi, rosso al 70% in KO (con ritratto desaturato e scurito al 50%).
+
+Tag "KO" su rosso con testo bianco, "Crisi" su ambra con testo ambra-950 che pulsa, sempre testuali. Badge di status: cerchio o rombo nel colore dello status, ring bianco all'80%, icona Lucide bianca; sul Master gli stessi badge fanno da interruttori (spenti al 30% e in scala di grigi).
 
 ### Testo fluttuante e banner d'azione
 

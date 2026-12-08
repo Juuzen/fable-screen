@@ -100,5 +100,10 @@ export function migratePersistedBattle(persisted: unknown, fromVersion: number):
     data = { ...data, battle: { outcome: null, ...data.battle } }
   }
 
+  if (fromVersion < 9 && data?.battle) {
+    // v9: free actions remembered for the current battle (none in older saves).
+    data = { ...data, battle: { battleAbilities: {}, ...data.battle } }
+  }
+
   return data
 }

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { createEmptyBattle, type BattleState } from './battle'
+import type { Action } from './action'
+import { battleAbilitiesOf, createEmptyBattle, type BattleState } from './battle'
 import { createCombatant } from './combatant'
 import { applyCommand, type BattleCommand, type CommandResult } from './commands'
+import { projectForPlayers } from './projection'
+import { abilityFromAction } from './unit'
 
 function battleWith(): BattleState {
   return {
@@ -425,5 +428,115 @@ describe('applyCommand', () => {
     expect(state.presentation.revealAllEnemyStats).toBe(false)
     expect(state.presentation.enemyPanel.visible).toBe(false)
     expect(events).toEqual([{ type: 'SCENE_ENDED', removedIds: ['hero', 'mage', 'gob1', 'gob2'] }])
+  })
+})
+
+describe('battle abilities (remembered free actions)', () => {
+  const action: Action = {
+    actorId: 'gob1',
+    name: 'Morso',
+    effect: 'slash',
+    soundAssetId: null,
+    mpCost: 0,
+    targets: [
+      {
+        id: 'hero',
+        change: { kind: 'damage', amount: 7 },
+        addStatuses: ['slow'],
+        removeStatuses: [],
+      },
+      { id: 'mage', change: null, addStatuses: ['weak'], removeStatuses: ['dazed'] },
+    ],
+  }
+  const bite = abilityFromAction(action, 'a1')!
+
+  /** Two goblins from the same sheet, plus one added on the fly. */
+  function goblins(): BattleState {
+    const state = battleWith()
+    return {
+      ...state,
+      combatants: state.combatants.map((c) =>
+        c.side === 'enemy' ? { ...c, unitId: 'u-goblin' } : c,
+      ),
+    }
+  }
+
+  it('turns a free action into an ability: defaults from the targets, numbers as reminders', () => {
+    expect(bite).toEqual({
+      id: 'a1',
+      name: 'Morso',
+      effect: 'slash',
+      soundAssetId: null,
+      kind: 'damage',
+      statuses: ['slow', 'weak'],
+      mpCostHint: null,
+      amountHint: 7,
+    })
+    expect(abilityFromAction({ ...action, name: '  ' }, 'a2')).toBeNull()
+    const spell = abilityFromAction({ ...action, mpCost: 5, targets: [action.targets[1]!] }, 'a3')
+    expect(spell).toMatchObject({ kind: null, statuses: ['weak'], mpCostHint: 5, amountHint: null })
+  })
+
+  it('is shared by copies of the same sheet and kept apart from others', () => {
+    const { state, events } = run(goblins(), {
+      type: 'REMEMBER_ABILITY',
+      id: 'gob1',
+      ability: bite,
+    })
+    expect(events).toEqual([])
+    const [gob1, gob2] = state.combatants.filter((c) => c.side === 'enemy')
+    expect(battleAbilitiesOf(state, gob1!)).toEqual([bite])
+    expect(battleAbilitiesOf(state, gob2!)).toEqual([bite])
+    expect(battleAbilitiesOf(state, state.combatants[0]!)).toEqual([])
+    // A combatant with no sheet keeps its own.
+    const solo = run(battleWith(), { type: 'REMEMBER_ABILITY', id: 'hero', ability: bite }).state
+    expect(Object.keys(solo.battleAbilities)).toEqual(['combatant:hero'])
+  })
+
+  it('the same name (case aside) updates the ability in place instead of adding one', () => {
+    let state = run(goblins(), { type: 'REMEMBER_ABILITY', id: 'gob1', ability: bite }).state
+    const other = { ...bite, id: 'b', name: 'Artiglio' }
+    state = run(state, { type: 'REMEMBER_ABILITY', id: 'gob1', ability: other }).state
+    const stronger = { ...bite, id: 'c', name: 'MORSO', amountHint: 12 }
+    state = run(state, { type: 'REMEMBER_ABILITY', id: 'gob2', ability: stronger }).state
+    expect(state.battleAbilities['unit:u-goblin']).toEqual([{ ...stronger, id: 'a1' }, other])
+  })
+
+  it('forgets an ability; the list goes away with its last one', () => {
+    const remembered = run(goblins(), { type: 'REMEMBER_ABILITY', id: 'gob1', ability: bite }).state
+    const forgotten = run(remembered, { type: 'FORGET_ABILITY', id: 'gob2', abilityId: 'a1' }).state
+    expect(forgotten.battleAbilities).toEqual({})
+    const unknown = run(forgotten, { type: 'FORGET_ABILITY', id: 'gob2', abilityId: 'zz' })
+    expect(unknown.state).toBe(forgotten)
+  })
+
+  it('rejects unknown combatants and invalid abilities', () => {
+    expect(
+      applyCommand(battleWith(), { type: 'REMEMBER_ABILITY', id: 'nope', ability: bite }).ok,
+    ).toBe(false)
+    const bad = applyCommand(battleWith(), {
+      type: 'REMEMBER_ABILITY',
+      id: 'hero',
+      ability: { ...bite, name: '' },
+    })
+    expect(bad).toMatchObject({ ok: false, error: { code: 'INVALID_ABILITY' } })
+  })
+
+  it('lasts for the current battle only: a new scene or the end of the scene clears them', () => {
+    const remembered = run(goblins(), { type: 'REMEMBER_ABILITY', id: 'gob1', ability: bite }).state
+    expect(run(remembered, { type: 'END_SCENE' }).state.battleAbilities).toEqual({})
+    const loaded = run(remembered, {
+      type: 'LOAD_SCENE',
+      name: 'Altra scena',
+      backgroundAssetId: null,
+      musicAssetId: null,
+      combatants: [{ id: 'g', name: 'Goblin', side: 'enemy', maxHp: 10, unitId: 'u-goblin' }],
+    }).state
+    expect(loaded.battleAbilities).toEqual({})
+  })
+
+  it('stays out of what the players receive', () => {
+    const remembered = run(goblins(), { type: 'REMEMBER_ABILITY', id: 'gob1', ability: bite }).state
+    expect(projectForPlayers({ ...remembered, phase: 'active' }).battleAbilities).toEqual({})
   })
 })

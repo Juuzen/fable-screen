@@ -3,12 +3,12 @@ import { useMemo } from 'react'
 
 import { combatantsOnSide, type BattleState, type Combatant, type Side } from '@/domain'
 
-import { useChoreoStore } from '../choreography/choreoStore'
 import { ActionBanner } from '../effects/ActionBanner'
 import { EffectLayer } from '../effects/EffectLayer'
 import { OutcomeBanner } from '../effects/OutcomeBanner'
 import { FloatingTextLayer, type Anchor } from '../fx/FloatingTextLayer'
 import { EnemyInfoWindow } from '../hud/EnemyInfoWindow'
+import { HUD_MARGIN } from '../hud/hudLayout'
 import { PartyPanel } from '../hud/PartyPanel'
 import { useEnemyPanelVisibility } from '../hud/useEnemyPanelVisibility'
 import { Backdrop } from './Backdrop'
@@ -54,7 +54,7 @@ function sideLayout(battle: BattleState, side: Side) {
 
 /**
  * The whole player-facing scene, in 1920×1080 stage coordinates. Purely presentational.
- * `hud: false` hides the party panel and the enemy window (the layout editor's toggle).
+ * `hud: false` hides the party column and the enemy window (the layout editor's toggle).
  */
 export function BattleScene({ battle, hud = true }: { battle: BattleState; hud?: boolean }) {
   const enemySide = useMemo(() => sideLayout(battle, 'enemy'), [battle])
@@ -79,11 +79,9 @@ export function BattleScene({ battle, hud = true }: { battle: BattleState; hud?:
       ),
     [enemySide, allySide],
   )
-  const enemyPanelWanted = useEnemyPanelVisibility(battle)
-  // During an action the top of the screen belongs to its name banner: the enemy band steps
-  // aside and comes back afterwards (in auto mode the action's outcome pops it up anyway).
-  const actionPlaying = useChoreoStore((s) => s.stage !== null)
-  const enemyPanelVisible = enemyPanelWanted && !actionPlaying
+  // The enemy column sits on the left, clear of the action banner: it stays up during actions,
+  // so the players see the enemies' gauges move on impact.
+  const enemyPanelVisible = useEnemyPanelVisibility(battle)
   const enemies = enemySide.combatants
   const allies = allySide.combatants
 
@@ -111,7 +109,10 @@ export function BattleScene({ battle, hud = true }: { battle: BattleState; hud?:
       )}
 
       {hud && allies.length > 0 && (
-        <div className="absolute inset-x-0 bottom-5 h-[262px]" style={{ zIndex: 1400 }}>
+        <div
+          className="absolute top-1/2 -translate-y-1/2"
+          style={{ right: HUD_MARGIN, zIndex: 1400 }}
+        >
           <PartyPanel allies={allies} />
         </div>
       )}

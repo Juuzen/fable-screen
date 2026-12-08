@@ -4,7 +4,7 @@ import { useChoreoStore } from '../choreography/choreoStore'
 
 /**
  * JRPG skill-name banner at the top of the screen while an action is played.
- * The enemy info band steps aside meanwhile (see BattleScene), so the top is free.
+ * The HUD lives in the side columns, so the top centre is always free for it.
  */
 export function ActionBanner() {
   const stage = useChoreoStore((s) => s.stage)

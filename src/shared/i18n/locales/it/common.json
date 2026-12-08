@@ -113,6 +113,7 @@
       "INVALID_BATTLE": "Battaglia non valida.",
       "INVALID_PRESENTATION": "Impostazione non valida.",
       "INVALID_ACTION": "Azione non valida: controlla bersagli e valori.",
+      "INVALID_ABILITY": "Non è stato possibile ricordare l'azione: controlla il nome.",
       "NOT_ENOUGH_MP": "PM insufficienti per questa azione.",
       "UNIT_ALREADY_DEPLOYED": "Questo personaggio è già in campo.",
       "BATTLE_NOT_ACTIVE": "Si può terminare solo una battaglia in corso.",
@@ -207,7 +208,10 @@
     "ability": {
       "title": "Abilità",
       "none": "Nessuna abilità salvata sulla scheda.",
-      "freeHint": "Nome, effetto e bersagli a tua scelta.",
+      "freeHint": "Nome, effetto e bersagli a tua scelta. Se le dai un nome, resta qui fino a fine battaglia.",
+      "battle": "Solo in questa battaglia",
+      "forget": "Dimentica {{name}}",
+      "forgetHint": "Toglila dall'elenco: la scheda non cambia.",
       "mpHint": "~{{n}} PM",
       "amountHint": "~{{n}}"
     },

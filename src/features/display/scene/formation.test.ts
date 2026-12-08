@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { HUD_FREE_LEFT } from '../hud/hudLayout'
 import { STAGE_WIDTH } from '../stage/stageScale'
 import { DEPTH_LAYER_STEP, FIELD, formationSlots, resolveSlots } from './formation'
+import { SPRITE_BOX } from './spriteBox'
 
 describe('formationSlots', () => {
   it('returns no slots for an empty side', () => {
@@ -31,6 +33,18 @@ describe('formationSlots', () => {
       }
       for (const slot of formationSlots(n, 'ally')) {
         expect(slot.x).toBeLessThanOrEqual(STAGE_WIDTH - FIELD.edgeMargin)
+      }
+    }
+  })
+
+  it('keeps every sprite box clear of the HUD columns', () => {
+    for (let n = 1; n <= 8; n++) {
+      for (const slot of formationSlots(n, 'enemy')) {
+        expect(slot.x - (SPRITE_BOX.width * slot.scale) / 2).toBeGreaterThanOrEqual(HUD_FREE_LEFT)
+      }
+      for (const slot of formationSlots(n, 'ally')) {
+        const right = slot.x + (SPRITE_BOX.width * slot.scale) / 2
+        expect(right).toBeLessThanOrEqual(STAGE_WIDTH - HUD_FREE_LEFT)
       }
     }
   })

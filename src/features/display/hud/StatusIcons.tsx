@@ -35,12 +35,19 @@ export function StatusIcon({ status, size }: { status: StatusId; size: number })
   )
 }
 
-/** Status icons on a single row, in canonical order. */
-export function StatusIcons({ statuses, size = 24 }: { statuses: StatusId[]; size?: number }) {
+type StatusIconsProps = {
+  statuses: StatusId[]
+  size?: number
+  /** Let the icons wrap onto more rows when their box is narrow (compact party rows). */
+  wrap?: boolean
+}
+
+/** Status icons in canonical order, on a single row unless `wrap` is set. */
+export function StatusIcons({ statuses, size = 24, wrap = false }: StatusIconsProps) {
   if (statuses.length === 0) return null
   return (
     <span
-      className="inline-flex items-center"
+      className={`inline-flex items-center ${wrap ? 'flex-wrap' : ''}`}
       // Spacing scales with icon size (≈8px at 26px) so icons never look cramped.
       style={{ gap: Math.round(size * 0.3) }}
       data-testid="status-icons"

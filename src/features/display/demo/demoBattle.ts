@@ -8,6 +8,7 @@ export const demoBattle: BattleState = {
   name: 'Demo',
   phase: 'active',
   outcome: null,
+  battleAbilities: {},
   backgroundAssetId: null,
   presentation: {
     ...createDefaultPresentation(),

@@ -6,11 +6,14 @@ import type { BattleEvent } from './events'
  * What the players are allowed to see. During preparation they only get the waiting
  * screen, so no combatant is sent at all (enemies being set up stay secret, not just
  * hidden by CSS). Once the battle has started (and after it ends, until the scene does)
- * they see everything. Pure, so the Master can use it for both the sync and its preview.
+ * they see everything except the GM's remembered free actions. Pure, so the Master can use it for both the sync and its preview.
  */
 export function projectForPlayers(battle: BattleState): BattleState {
-  if (battle.phase !== 'preparation') return battle
-  return { ...battle, combatants: [] }
+  // The GM's remembered free actions are none of the players' business.
+  const hidden =
+    Object.keys(battle.battleAbilities).length > 0 ? { ...battle, battleAbilities: {} } : battle
+  if (battle.phase !== 'preparation') return hidden
+  return { ...hidden, combatants: [] }
 }
 
 function subjectOf(event: BattleEvent): CombatantId | null {

@@ -95,13 +95,13 @@ describe('action sequence on the scene', () => {
     await waitFor(() => expect(screen.queryByTestId('action-banner')).not.toBeInTheDocument())
   })
 
-  it('moves the enemy band aside while an action plays, and brings it back after', () => {
+  it('keeps the enemy window on screen while an action plays', () => {
     const { container } = render(<BattleScene battle={demoBattle} />) // demo: band shown manually
     // Queried by attribute: an aria-hidden region is (correctly) not exposed by role.
     const band = () => container.querySelector('section[aria-label="Nemici"]')
     expect(band()).toHaveAttribute('data-visible', 'true')
     act(() => useChoreoStore.getState().setStage(stage('advance')))
-    expect(band()).toHaveAttribute('data-visible', 'false')
+    expect(band()).toHaveAttribute('data-visible', 'true')
     act(() => useChoreoStore.getState().setStage(null))
     expect(band()).toHaveAttribute('data-visible', 'true')
   })

@@ -213,4 +213,52 @@ describe('action composer', () => {
     await user.keyboard('{Escape}')
     expect(within(detail()).getByRole('heading', { name: 'Azione del GM' })).toBeInTheDocument()
   })
+
+  it("a named free action joins the actor's list for this battle, ready to reuse or forget", async () => {
+    const user = await select('Maga')
+    await within(detail()).findByRole('button', { name: /Palla di fuoco/ })
+    await user.click(within(detail()).getByRole('button', { name: /Azione libera/ }))
+    await user.type(within(detail()).getByLabelText('Nome azione'), 'Lampo')
+    await user.selectOptions(within(detail()).getByLabelText('Effetto'), 'thunder')
+    await user.type(within(detail()).getByLabelText(/Costo PM/), '6')
+    await user.click(target('Goblin'))
+    await user.type(amount('Goblin'), '9')
+    await user.click(within(detail()).getByRole('button', { name: 'Agisci' }))
+
+    // Back on the list: the free action is now one of Maga's abilities, the sheet is untouched.
+    const battleOnly = await within(detail()).findByRole('region', {
+      name: 'Solo in questa battaglia',
+    })
+    const lampo = within(battleOnly).getByRole('button', { name: /^Lampo/ })
+    expect(lampo).toHaveTextContent('Danno PV · Fulmine · ~6 PM · ~9')
+    expect((await library.db.units.get('u-maga'))?.abilities).toHaveLength(2)
+
+    // Reusing it prefills the composer and does not add it twice.
+    await user.click(lampo)
+    expect(within(detail()).getByLabelText('Nome azione')).toHaveValue('Lampo')
+    await user.click(target('Lupo'))
+    await user.type(amount('Lupo'), '3')
+    await user.click(within(detail()).getByRole('button', { name: 'Agisci' }))
+    expect(battle().battleAbilities['unit:u-maga']).toHaveLength(1)
+
+    await user.click(await within(detail()).findByRole('button', { name: 'Dimentica Lampo' }))
+    expect(within(detail()).queryByRole('region', { name: 'Solo in questa battaglia' })).toBeNull()
+  })
+
+  it('remembers free actions for enemies too; an unnamed one is not kept', async () => {
+    const user = await select('Goblin')
+    await user.click(within(detail()).getByRole('button', { name: /Azione libera/ }))
+    await user.click(target('Maga'))
+    await user.type(amount('Maga'), '2')
+    await user.click(within(detail()).getByRole('button', { name: 'Agisci' }))
+    expect(battle().battleAbilities).toEqual({})
+
+    await user.click(within(detail()).getByRole('button', { name: /Azione libera/ }))
+    await user.type(within(detail()).getByLabelText('Nome azione'), 'Pugnalata')
+    await user.click(target('Maga'))
+    await user.type(amount('Maga'), '4')
+    await user.click(within(detail()).getByRole('button', { name: 'Agisci' }))
+    expect(await within(detail()).findByRole('button', { name: /^Pugnalata/ })).toBeInTheDocument()
+    expect(battle().battleAbilities['combatant:gob']).toHaveLength(1)
+  })
 })

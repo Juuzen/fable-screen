@@ -53,34 +53,34 @@ Regola di dipendenza: `features → app → domain`; `infra` implementa le inter
 
 - `dispatch(command)` applica il comando e pubblica un `BattleChange` sul bus `battleStore.changes`, a cui si collega la sincronizzazione. I comandi senza effetto non pubblicano nulla.
 - Non c'è annullamento: le operazioni distruttive chiedono conferma (rimuovere un combattente, terminare la battaglia, sostituire il campo con una scena) e ogni valore si corregge con un'azione del GM.
-- Lo stato della battaglia viene salvato in `localStorage` (`fable-screen.battle`) ed è versionato: ora è alla v8, e `migrations.ts` aggiorna i salvataggi delle versioni precedenti (v2: PM e ritratti; v3: fase della battaglia; v4: sfondo della schermata di attesa; v5: scheda di provenienza dei combattenti; v6: musica, volumi e muto; v7: posizione e profondità dal layout della scena; v8: esito della battaglia). Al ricaricamento viene validato con Zod; se è corrotto viene scartato.
+- Lo stato della battaglia viene salvato in `localStorage` (`fable-screen.battle`) ed è versionato: ora è alla v9, e `migrations.ts` aggiorna i salvataggi delle versioni precedenti (v2: PM e ritratti; v3: fase della battaglia; v4: sfondo della schermata di attesa; v5: scheda di provenienza dei combattenti; v6: musica, volumi e muto; v7: posizione e profondità dal layout della scena; v8: esito della battaglia; v9: azioni libere ricordate). Al ricaricamento viene validato con Zod; se è corrotto viene scartato.
 - Gli hook per React sono `useBattleStore`, `useBattleActions`, `useCombatants(side)` e `useCombatant(id)`.
 
 ## Display statico (fase 2)
 
-- **Stage:** lo spazio logico è 1920×1080. I nemici stanno a sinistra, il party a destra.
+- **Stage:** lo spazio logico è 1920×1080. I nemici stanno a sinistra, il party a destra. L'HUD sta in due colonne laterali larghe 340px (`hud/hudLayout.ts`), a 20px dal bordo e centrate in verticale: finestra nemici a sinistra, party a destra. L'area centrale (1200×1080) resta alla scena.
 - **Formazioni:** `formationSlots(count, side)` è una funzione pura e testata. `resolveSlots(combatants, side)` la usa per chi non ha un layout e la sostituisce con `placement` dove c'è (vedi [Layout della scena](#layout-della-scena)).
   - Fino a 4 combattenti stanno in una colonna sola; oltre si aggiungono altre colonne, con le righe sfalsate in diagonale.
   - Gli sprite più in basso sono un po' più grandi e vengono disegnati sopra gli altri.
-  - I gruppi numerosi vengono compressi per restare dentro lo schermo.
+  - I gruppi numerosi vengono compressi per restare nell'area centrale: la formazione automatica non finisce mai sotto le colonne dell'HUD. I layout manuali possono invece usare tutto lo stage.
 - **Sprite:** finché non c'è un'immagine si usa un placeholder (una sagoma con l'iniziale). `flipSprite` specchia solo le immagini vere; lo decide il layout della scena (o il toggle nel Dettaglio della plancia), non la scheda.
 - **Stati sullo sprite:** in Crisi ha un bagliore rosso pulsante, statico con `prefers-reduced-motion`. Se è KO appare desaturato.
-- **Pannello del party (in basso, centrato):** uno slot per alleato, ispirato ai JRPG 2D moderni. Ogni slot contiene:
+- **Pannello del party (colonna destra):** uno slot per alleato dall'alto in basso, ispirato ai JRPG 2D moderni. Ogni slot contiene:
   - il ritratto come sfondo; se manca si usa lo sprite, e se manca anche quello un placeholder;
   - la targhetta del nome con il tag Crisi/KO;
   - gli status;
   - le barre `PV` e `PM`, con valore e massimo. La barra dei PM compare solo se `maxMp > 0`.
 
-  La larghezza degli slot (`partySlotWidth`) si adatta al numero di alleati, così il pannello sta sempre nello schermo ed è bilanciato.
+  `partySlotLayout` sceglie altezza e forma degli slot in base al numero di alleati, così la colonna sta sempre nello stage. Fino a 4 alleati gli slot sono **carte** alte 232px con il ritratto come sfondo; con 5 si abbassano. Sotto i 180px (da 6 alleati) diventano **righe compatte**: ritratto in un riquadro a sinistra con gli status sopra, nome e barre a destra, con i valori PV sempre a 24px.
 
 - **Targhette nemici:** sono su un livello sopra tutti gli sprite e mostrano nome, Crisi/KO e status. Restano visibili anche a KO finché il GM non termina la scena (`END_SCENE`).
 - **Icone di stato:** sono le stesse ovunque: party, targhette, campo e finestra nemici. Ogni icona è un glifo bianco (Lucide, incluso nel pacchetto) su sfondo colorato. Gli status base (Lento, Confuso, Debole, Scosso) stanno in un **cerchio**, quelli maggiori (Furente, Avvelenato) in un **rombo**. L'ordine è sempre lo stesso (`sortStatuses`), così le icone non si spostano. Crisi e KO restano tag testuali. Tutti e 6 gli status più Crisi stanno su una riga sola.
-- **Finestra nemici (in alto, centrata):** è speculare al pannello del party, con carte compatte. Ogni carta ha tre righe fisse:
+- **Finestra nemici (colonna sinistra):** è speculare al pannello del party, con carte compatte. Ogni carta ha tre righe fisse:
   1. il nome, con ellissi se è troppo lungo;
   2. le icone di stato e il tag Crisi/KO;
   3. PV e PM come barre sottili affiancate, solo se rivelati (`revealStats` sul singolo nemico oppure `presentation.revealAllEnemyStats`).
 
-  Tutte le carte hanno la stessa altezza: con 10 nemici la fascia sta su 2 righe, alte circa 225px in tutto. La visibilità la decide `useEnemyPanelVisibility`:
+  Tutte le carte hanno la stessa altezza. Fino a 10 nemici stanno in una colonna; oltre, `enemyGrid` aggiunge colonne bilanciate che crescono verso il centro (è un pop-up, quindi coprire la scena per un momento è accettabile). La finestra entra ed esce da sinistra (32px e dissolvenza in 300ms) e resta visibile durante le azioni. La visibilità la decide `useEnemyPanelVisibility`:
   - `manual`: la finestra segue il flag `visible` impostato dal GM;
   - `auto`: compare quando cambia qualcosa che i giocatori possono vedere sui nemici e sparisce dopo `autoHideSeconds`. Ogni nuova modifica fa ripartire il conto alla rovescia, e il GM può comunque forzarla con `visible`.
 
@@ -99,7 +99,7 @@ Regola di dipendenza: `features → app → domain`; `infra` implementa le inter
 - **Schiera:** dal pulsante "Schiera" in testa al campo si apre un popover con le schede Scena, Party, Nemici (×N) e Al volo. A campo vuoto le stesse schede stanno direttamente sotto la lista e ci restano durante l'allestimento, finché il GM preme "Fatto" o inizia la battaglia.
 - **Dettaglio (a destra):**
   - nessuno selezionato: **Azione del GM**, senza attore (trappole, pozioni, correzioni);
-  - combattente selezionato: intestazione con PV/PM, status e note del GM della scheda; elenco delle abilità salvate (tipo, effetto, promemoria) più "Azione libera";
+  - combattente selezionato: intestazione con PV/PM, status e note del GM della scheda; elenco delle abilità salvate (tipo, effetto, promemoria), poi le azioni libere usate in questa battaglia ("Solo in questa battaglia"), più "Azione libera";
   - scelta un'abilità, il **compositore**: nome, effetto (anche "Nessun effetto"), costo PM se l'attore ha PM, e la lista dei bersagli. Ogni bersaglio spuntato ha il suo esito: tipo (Danno PV, Cura PV, Danno PM, Recupero PM), valore facoltativo e status da aggiungere o togliere (un clic su un'icona aggiunge lo status, o lo toglie se il bersaglio lo ha già). "Agisci" esegue `PERFORM_ACTION`; Invio in un campo fa lo stesso; Esc torna indietro di un livello.
 - **Anteprima flottante** (`master/preview`): lo schermo dei giocatori in una finestra sopra la plancia, in tutte le sezioni. Si trascina dalla barra del titolo (o con le frecce), si ridimensiona dall'angolo in 16:9, si riduce alla sola barra. Aperta/chiusa, posizione e dimensione restano nel browser (`fable-screen.preview-window`); il pulsante "Anteprima" della barra in alto la mostra o la nasconde.
 - **Battaglia:** "Inizia battaglia" è disattivato se non ci sono nemici; "Termina battaglia" apre la scelta dell'esito (fase 8); "Termina scena" chiede una conferma in due passi. In preparazione i nemici mostrano l'etichetta "Nascosti ai giocatori".
@@ -173,6 +173,8 @@ L'azione è applicata come catena di comandi base, tutto o niente, con PM suffic
 
 Le abilità salvate (`Ability` sulla scheda) hanno `effect` e `kind` facoltativi: `kind: null` è un'abilità di soli status.
 
+**Azioni libere ricordate.** Quando un combattente esegue un'azione libera con un nome, il compositore la trasforma in un'`Ability` (`abilityFromAction`: nome, effetto e suono come usati; tipo e status aggiunti come predefiniti; costo PM e valore come promemoria; gli status tolti restano fuori) e la salva con `REMEMBER_ABILITY` in `battle.battleAbilities`. La chiave è la scheda (`abilityOwnerKey`: `unit:<id>`, o `combatant:<id>` per chi è stato aggiunto al volo), quindi le copie dello stesso nemico le condividono. Un nome già presente, maiuscole a parte, aggiorna l'abilità invece di duplicarla; una con lo stesso nome di un'abilità della scheda non viene mostrata. `FORGET_ABILITY` ne toglie una. La libreria non cambia mai: `LOAD_SCENE` e `END_SCENE` svuotano l'elenco, e `projectForPlayers` non lo manda al Display.
+
 **Display: il regista** (`choreography/sequencer.ts`, indipendente da React). Ogni aggiornamento del Master passa da una coda:
 
 - gli aggiornamenti normali vengono applicati subito;
@@ -191,7 +193,7 @@ Il passo corrente si trova in `useChoreoStore`.
 
 - L'attaccante avanza di 90 px verso il centro e ha un bagliore di carica.
 - `EffectLayer` disegna l'effetto su ogni bersaglio, in SVG animato con Motion, con un proprio `AnimatePresence`: quello del cambio schermata con `initial={false}` altrimenti farebbe partire gli effetti dall'ultimo fotogramma.
-- `ActionBanner` mostra il nome in alto. Durante l'azione la fascia nemici si sposta e poi ritorna.
+- `ActionBanner` mostra il nome in alto al centro. L'HUD sta nelle colonne laterali, quindi la finestra nemici resta al suo posto e i giocatori vedono le barre scendere all'impatto.
 - Un effetto personalizzato (fase 7) mostra il suo video al posto del disegno integrato.
 
 **Master: il compositore** (`master/action`, `master/detail`).

@@ -1,6 +1,8 @@
 import type { Combatant, Side } from '@/domain'
 
+import { HUD_FREE_LEFT } from '../hud/hudLayout'
 import { STAGE_WIDTH } from '../stage/stageScale'
+import { SPRITE_BOX } from './spriteBox'
 
 /**
  * A combatant's anchor on the stage: bottom-centre of the sprite ("feet"), in stage px,
@@ -8,22 +10,27 @@ import { STAGE_WIDTH } from '../stage/stageScale'
  */
 export type Slot = { x: number; y: number; scale: number; rotation: number; zIndex: number }
 
-/** Tunables of the battlefield, in logical stage pixels (1920×1080). */
+const MAX_SCALE = 1.05
+
+/**
+ * Tunables of the battlefield, in logical stage pixels (1920×1080). The HUD lives in two side
+ * columns, so the automatic formation keeps to the free area between them and uses its full height.
+ */
 export const FIELD = {
-  /** Vertical band where feet can be placed (the HUD sits below). */
-  top: 390,
-  bottom: 770,
-  /** Distance of the front column from the stage centre. */
-  frontOffset: 230,
-  columnGap: 320,
+  /** Vertical band where feet can be placed: enemy nameplates stay below the action banner. */
+  top: 360,
+  bottom: 980,
+  /** Distance of the front column from the stage centre (room for the actor's step forward). */
+  frontOffset: 170,
+  columnGap: 220,
   /** Horizontal shift per row, for the classic JRPG diagonal. */
-  stagger: 95,
+  stagger: 70,
   maxPerColumn: 4,
-  /** Closest a sprite's anchor may get to the stage edge (half a sprite plus margin). */
-  edgeMargin: 130,
+  /** Closest a sprite's anchor may get to the stage edge: clear of the HUD column by half a sprite. */
+  edgeMargin: HUD_FREE_LEFT + Math.ceil((SPRITE_BOX.width * MAX_SCALE) / 2) + 15,
   /** Rows lower on screen are "closer" and drawn slightly bigger. */
   minScale: 0.9,
-  maxScale: 1.05,
+  maxScale: MAX_SCALE,
 } as const
 
 /**

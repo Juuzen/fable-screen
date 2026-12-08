@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { CombatantSchema, type Combatant, type CombatantId, type Side } from './combatant'
 import { OutcomeSchema } from './outcome'
+import { AbilitySchema, type Ability } from './unit'
 
 export const ENEMY_PANEL_MODES = ['manual', 'auto'] as const
 export const MIN_AUTO_HIDE_SECONDS = 1
@@ -66,6 +67,11 @@ export const BattleStateSchema = z
     presentation: PresentationSchema,
     /** How the battle ended: set only in the ended phase. */
     outcome: OutcomeSchema.nullable(),
+    /**
+     * Free actions used in this battle, kept as abilities by sheet (see `abilityOwnerKey`) so
+     * the GM can repeat them. GM-only, and gone with the scene: never written to the library.
+     */
+    battleAbilities: z.record(z.string(), z.array(AbilitySchema)).default({}),
   })
   .refine((b) => (b.phase === 'ended') === (b.outcome !== null), {
     message: 'an outcome goes with the ended phase, and only with it',
@@ -95,6 +101,7 @@ export function createEmptyBattle(name = ''): BattleState {
     combatants: [],
     presentation: createDefaultPresentation(),
     outcome: null,
+    battleAbilities: {},
   }
 }
 
@@ -104,6 +111,24 @@ export function findCombatant(state: BattleState, id: CombatantId): Combatant | 
 
 export function combatantsOnSide(state: BattleState, side: Side): Combatant[] {
   return state.combatants.filter((c) => c.side === side)
+}
+
+/**
+ * Who owns a combatant's battle abilities: its library sheet, so copies of the same enemy share
+ * them; a combatant added on the fly owns its own.
+ */
+export function abilityOwnerKey(c: Pick<Combatant, 'id' | 'unitId'>): string {
+  return c.unitId !== null ? `unit:${c.unitId}` : `combatant:${c.id}`
+}
+
+const NO_ABILITIES: readonly Ability[] = []
+
+/** The free actions this combatant's sheet has used in the current battle, oldest first. */
+export function battleAbilitiesOf(
+  state: Pick<BattleState, 'battleAbilities'>,
+  c: Pick<Combatant, 'id' | 'unitId'>,
+): readonly Ability[] {
+  return state.battleAbilities[abilityOwnerKey(c)] ?? NO_ABILITIES
 }
 
 /** Whether the players may see this combatant's exact HP/MP. Allies are always visible. */

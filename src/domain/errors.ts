@@ -11,6 +11,7 @@ export type DomainErrorCode =
   | 'BATTLE_NOT_ACTIVE'
   | 'BATTLE_NOT_ENDED'
   | 'INVALID_OUTCOME'
+  | 'INVALID_ABILITY'
 
 export type DomainError = { code: DomainErrorCode; message: string }
 

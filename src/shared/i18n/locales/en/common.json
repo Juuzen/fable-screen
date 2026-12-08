@@ -113,6 +113,7 @@
       "INVALID_BATTLE": "Invalid battle.",
       "INVALID_PRESENTATION": "Invalid setting.",
       "INVALID_ACTION": "Invalid action: check targets and values.",
+      "INVALID_ABILITY": "The action could not be remembered: check its name.",
       "NOT_ENOUGH_MP": "Not enough MP for this action.",
       "UNIT_ALREADY_DEPLOYED": "This character is already on the field.",
       "BATTLE_NOT_ACTIVE": "Only a battle in progress can end.",
@@ -207,7 +208,10 @@
     "ability": {
       "title": "Abilities",
       "none": "No abilities saved on the sheet.",
-      "freeHint": "Name, effect and targets of your choice.",
+      "freeHint": "Name, effect and targets of your choice. Give it a name and it stays here until the battle ends.",
+      "battle": "This battle only",
+      "forget": "Forget {{name}}",
+      "forgetHint": "Remove it from the list: the sheet does not change.",
       "mpHint": "~{{n}} MP",
       "amountHint": "~{{n}}"
     },

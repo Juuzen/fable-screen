@@ -9,8 +9,11 @@ type Props = {
   label: string
   value: number
   max: number
-  /** stacked: label and numbers above the bar (party). inline: one compact line (enemy cards). */
-  layout?: 'stacked' | 'inline'
+  /**
+   * stacked: label and numbers above the bar (party cards). compact: the same at the same type
+   * size with tighter leading (compact party rows). inline: one small line (enemy cards).
+   */
+  layout?: 'stacked' | 'compact' | 'inline'
 }
 
 function tone(kind: Props['kind'], value: number, max: number): { bar: string; text: string } {
@@ -103,11 +106,18 @@ export function ResourceGauge({ kind, label, value, max, layout = 'stacked' }: P
     )
   }
 
+  const compact = layout === 'compact'
   return (
-    <div className="flex flex-col gap-0.5" data-testid={`gauge-${kind}`}>
+    <div className={`flex flex-col ${compact ? 'gap-1' : 'gap-0.5'}`} data-testid={`gauge-${kind}`}>
       <div className="flex items-baseline justify-between">
-        <span className="text-lg font-bold tracking-wide text-slate-200">{label}</span>
-        <span className={`text-2xl font-semibold tabular-nums ${text}`}>
+        <span
+          className={`text-lg font-bold tracking-wide text-slate-200 ${compact ? 'leading-6' : ''}`}
+        >
+          {label}
+        </span>
+        <span
+          className={`text-2xl font-semibold tabular-nums ${compact ? 'leading-6' : ''} ${text}`}
+        >
           <AnimatedNumber value={value} />
           <span className="text-base text-slate-300"> / {max}</span>
         </span>

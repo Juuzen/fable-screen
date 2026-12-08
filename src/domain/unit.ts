@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { ActionKindSchema } from './action'
+import { ActionKindSchema, type Action } from './action'
 import { EffectRefSchema } from './effect'
 import type { NewCombatant } from './combatant'
 import { StatusIdSchema } from './status'
@@ -35,6 +35,27 @@ export const AbilitySchema = z.object({
   amountHint: z.int().min(0).nullable(),
 })
 export type Ability = z.infer<typeof AbilitySchema>
+
+/**
+ * A performed free action, turned into an ability to repeat it: name, effect and sound as used,
+ * kind and statuses added as defaults, MP cost and amount as reminders. Statuses removed have
+ * no place in an ability and are left out. null when the action has no name to recognise it by.
+ */
+export function abilityFromAction(action: Action, id: string): Ability | null {
+  const name = action.name.trim()
+  if (!name) return null
+  const change = action.targets.find((t) => t.change !== null)?.change ?? null
+  return {
+    id,
+    name,
+    effect: action.effect,
+    soundAssetId: action.soundAssetId,
+    kind: change?.kind ?? null,
+    statuses: [...new Set(action.targets.flatMap((t) => t.addStatuses))],
+    mpCostHint: action.mpCost > 0 ? action.mpCost : null,
+    amountHint: change && change.amount > 0 ? change.amount : null,
+  }
+}
 
 const AssetRefSchema = z.string().min(1).nullable()
 

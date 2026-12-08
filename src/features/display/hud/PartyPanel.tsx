@@ -2,22 +2,22 @@ import { useTranslation } from 'react-i18next'
 
 import type { Combatant } from '@/domain'
 
-import { partySlotWidth, SLOT_GAP } from './partyLayout'
+import { HUD_COLUMN_WIDTH, PARTY_GAP, partySlotLayout } from './hudLayout'
 import { PartySlot } from './PartySlot'
 
-/** Bottom-centre party panel: one slot per ally, always horizontally balanced. */
+/** Right-hand party column: one slot per ally, top to bottom, always fitting the stage height. */
 export function PartyPanel({ allies }: { allies: Combatant[] }) {
   const { t } = useTranslation()
-  const width = partySlotWidth(allies.length)
+  const { height, variant } = partySlotLayout(allies.length)
 
   return (
     <section
       aria-label={t('display.party')}
-      className="jrpg-window mx-auto flex w-fit px-3! py-3!"
-      style={{ gap: SLOT_GAP }}
+      className="jrpg-window flex h-auto! flex-col px-3! py-3!"
+      style={{ width: HUD_COLUMN_WIDTH, gap: PARTY_GAP }}
     >
       {allies.map((c) => (
-        <PartySlot key={c.id} combatant={c} width={width} />
+        <PartySlot key={c.id} combatant={c} height={height} variant={variant} />
       ))}
     </section>
   )
