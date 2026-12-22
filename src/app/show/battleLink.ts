@@ -1,13 +1,29 @@
 import { useEffect } from 'react'
 
+import { library as defaultLibrary, type Library } from '@/app/library/library'
 import {
   battleStore as defaultBattleStore,
   showStore as defaultShowStore,
   type BattleStore,
   type ShowStore,
 } from '@/app/store'
+import { defaultTrack, outcomeMusic, resolveTrack, type BattleState } from '@/domain'
 
-type Deps = { battleStore?: BattleStore; showStore?: ShowStore }
+type Deps = { battleStore?: BattleStore; showStore?: ShowStore; library?: Library }
+
+/** The music of the ending takes over from the battle's; without one, silence. */
+async function playOutcome(battle: BattleState, store: ShowStore, library: Library) {
+  const { cue, mode } = store.getState().show
+  if (mode !== 'battle') return
+  const music = outcomeMusic(battle, await library.getSoundSettings())
+  const asset = music?.assetId ? await library.getAsset(music.assetId) : undefined
+  const { musicFadeSeconds } = await library.getShowDefaults()
+  // The GM moved on while the library was being read.
+  if (store.getState().show.cue !== cue) return
+  const track =
+    music && asset ? { ...resolveTrack(asset.id, asset, musicFadeSeconds), loop: music.loop } : null
+  store.getState().dispatch({ type: 'PLAY_MUSIC', track })
+}
 
 /**
  * The player screen follows the battle. Preparing a battle leaves the narrative scene on air;
@@ -19,6 +35,7 @@ type Deps = { battleStore?: BattleStore; showStore?: ShowStore }
 export function linkBattleToShow({
   battleStore = defaultBattleStore,
   showStore = defaultShowStore,
+  library = defaultLibrary,
 }: Deps = {}): () => void {
   return battleStore.subscribe((state, previous) => {
     const now = state.battle.phase
@@ -27,13 +44,22 @@ export function linkBattleToShow({
     const { dispatch } = showStore.getState()
     if (now === 'preparation') dispatch({ type: 'EXIT_BATTLE' })
     else if (before === 'preparation') {
-      dispatch({ type: 'ENTER_BATTLE', fadeSeconds: state.battle.fadeSeconds ?? undefined })
+      const { fadeSeconds, audio } = state.battle
+      dispatch({ type: 'ENTER_BATTLE', fadeSeconds: fadeSeconds ?? undefined, audio })
+    } else if (now === 'ended') {
+      void playOutcome(state.battle, showStore, library)
+    } else {
+      // Resumed: the battle's own music again.
+      dispatch({ type: 'PLAY_MUSIC', track: defaultTrack(state.battle.audio) })
     }
   })
 }
 
 /** Keeps the screen following the battle while the Master is open. */
 export function useBattleShowLink(deps: Deps = {}) {
-  const { battleStore, showStore } = deps
-  useEffect(() => linkBattleToShow({ battleStore, showStore }), [battleStore, showStore])
+  const { battleStore, showStore, library } = deps
+  useEffect(
+    () => linkBattleToShow({ battleStore, showStore, library }),
+    [battleStore, showStore, library],
+  )
 }

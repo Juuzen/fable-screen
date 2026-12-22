@@ -1,8 +1,8 @@
 import { ActionSchema, type Action } from './action'
+import { MAX_VOLUME, SILENT_PLAN, type AudioPlan } from './audio'
 import {
   BattleStateSchema,
   findCombatant,
-  MAX_VOLUME,
   PresentationSchema,
   type AudioSettings,
   type BattleState,
@@ -34,7 +34,7 @@ export type SheetFields = 'name' | 'maxHp' | 'maxMp' | 'spriteAssetId' | 'portra
 export type PresentationChanges = {
   revealAllEnemyStats?: boolean
   enemyPanel?: Partial<EnemyPanel>
-  /** Track, volumes and mute; volumes are clamped to 0–100. */
+  /** Volumes and mute; volumes are clamped to 0–100. */
   audio?: Partial<AudioSettings>
 }
 
@@ -52,7 +52,7 @@ export type BattleCommand =
       name: string
       backgroundAssetId: string | null
       /** The encounter's music, played from the start of the battle; null = silence. */
-      musicAssetId: string | null
+      audio: AudioPlan
       fadeSeconds: number | null
       combatants: NewCombatant[]
     }
@@ -195,8 +195,9 @@ const clampVolume = (v: number) => Math.min(Math.max(Math.round(v), 0), MAX_VOLU
 
 function mergeAudio(current: AudioSettings, changes: Partial<AudioSettings> = {}): AudioSettings {
   return {
-    musicAssetId: changes.musicAssetId === undefined ? current.musicAssetId : changes.musicAssetId,
+    masterVolume: clampVolume(changes.masterVolume ?? current.masterVolume),
     musicVolume: clampVolume(changes.musicVolume ?? current.musicVolume),
+    ambientVolume: clampVolume(changes.ambientVolume ?? current.ambientVolume),
     sfxVolume: clampVolume(changes.sfxVolume ?? current.sfxVolume),
     muted: changes.muted ?? current.muted,
   }
@@ -323,11 +324,11 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
         outcome: null,
         backgroundAssetId: command.backgroundAssetId,
         fadeSeconds: command.fadeSeconds,
+        audio: command.audio,
         combatants: [],
         presentation: mergePresentation(state.presentation, {
           revealAllEnemyStats: false,
           enemyPanel: { visible: false },
-          audio: { musicAssetId: command.musicAssetId },
         }),
       }
       const result = addCombatants(base, command.combatants)
@@ -488,12 +489,11 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
           outcome: null,
           backgroundAssetId: null,
           fadeSeconds: null,
+          audio: SILENT_PLAN,
           combatants: [],
-          // The scene's music goes with it; volumes stay as the GM set them.
           presentation: mergePresentation(state.presentation, {
             revealAllEnemyStats: false,
             enemyPanel: { visible: false },
-            audio: { musicAssetId: null },
           }),
         },
         [{ type: 'ENCOUNTER_ENDED', removedIds }],

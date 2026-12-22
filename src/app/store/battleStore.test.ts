@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { StateStorage } from 'zustand/middleware'
 
-import { createCombatant, createEmptyBattle, type BattleState } from '@/domain'
+import { createDefaultAudio, createCombatant, createEmptyBattle, type BattleState } from '@/domain'
 
 import { BATTLE_STORAGE_KEY, createBattleStore, type BattleChange } from './battleStore'
 
@@ -178,7 +178,24 @@ describe('battle store', () => {
         }),
       })
       const { audio } = createBattleStore({ storage }).getState().battle.presentation
-      expect(audio).toEqual({ musicAssetId: null, musicVolume: 70, sfxVolume: 80, muted: false })
+      expect(audio).toEqual(createDefaultAudio())
+    })
+
+    it('upgrades a v10 save: the track becomes the sound of the encounter', () => {
+      const { audio: _audio, ...battle } = createEmptyBattle()
+      const audio = { musicAssetId: 'war', musicVolume: 35, sfxVolume: 10, muted: true }
+      const v10 = { ...battle, presentation: { ...battle.presentation, audio } }
+      const storage = memoryStorage({
+        [BATTLE_STORAGE_KEY]: JSON.stringify({ state: { battle: v10 }, version: 10 }),
+      })
+      const upgraded = createBattleStore({ storage }).getState().battle
+      expect(upgraded.audio.music).toMatchObject([{ assetId: 'war', loop: true }])
+      expect(upgraded.presentation.audio).toEqual({
+        ...createDefaultAudio(),
+        musicVolume: 35,
+        sfxVolume: 10,
+        muted: true,
+      })
     })
 
     it('upgrades a v6 save: combatants keep the automatic formation', () => {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { createUnit, customEffectRef, type CustomEffect } from '@/domain'
+import { NO_AUDIO, singleTrack, createUnit, customEffectRef, type CustomEffect } from '@/domain'
 import { LibraryDb } from '@/infra/library/libraryDb'
 
 import { AssetRejectedError, createLibrary, type Library } from './library'
@@ -103,7 +103,7 @@ describe('library files', () => {
       partyUnitIds: [],
       enemies: [],
       backgroundAssetId: null,
-      musicAssetId: music.id,
+      audio: singleTrack(music.id),
       layout: {},
       updatedAt: 0,
     })
@@ -133,7 +133,7 @@ describe('library files', () => {
     await lib.deleteAsset(music.id)
     expect((await lib.getSoundSettings()).outcomes.victory).toEqual({ assetId: null, loop: true })
     expect((await lib.getUnits(['gob'])).get('gob')?.spriteAssetId).toBeNull()
-    expect((await lib.listEncounters())[0]?.musicAssetId).toBeNull()
+    expect((await lib.listEncounters())[0]?.audio).toEqual(NO_AUDIO)
     expect(await lib.listAssets()).toEqual([])
     expect(await lib.getAssetBlob(art.id)).toBeUndefined()
   })

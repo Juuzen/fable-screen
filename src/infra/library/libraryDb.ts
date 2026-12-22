@@ -4,6 +4,7 @@ import {
   enemyLayoutKey,
   partyLayoutKey,
   upgradeScene,
+  upgradeSceneAudio,
   upgradeShowDefaults,
   type Area,
   type AssetMeta,
@@ -113,6 +114,11 @@ export class LibraryDb extends Dexie {
       if (defaults) {
         await tx.table('settings').put({ ...defaults, value: upgradeShowDefaults(defaults.value) })
       }
+    })
+    // v6: scenes and encounters get several tracks and ambient sounds.
+    this.version(6).upgrade(async (tx) => {
+      const scenes: unknown[] = await tx.table('scenes').toArray()
+      await tx.table('scenes').bulkPut(scenes.map(upgradeSceneAudio))
     })
   }
 }

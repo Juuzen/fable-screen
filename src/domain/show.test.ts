@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { classifyFile, fitsRole } from './asset'
+import { classifyFile, DEFAULT_TRACK_INFO, fitsRole } from './asset'
+import { singleTrack } from './audio'
 import {
   DEFAULT_HEADING_LOOK,
   EMPTY_HEADING,
@@ -60,18 +61,19 @@ describe('scenes', () => {
 
 describe('resolveLiveScene', () => {
   it('fills the timings the scene leaves to the defaults', () => {
+    const tracks = new Map([['tema', { durationMs: null, track: DEFAULT_TRACK_INFO }]])
     const scene = narrative({
-      audio: { assetId: 'tema', fadeSeconds: 0 },
+      audio: singleTrack('tema', { fadeSeconds: 0 }),
       fadeSeconds: null,
     })
-    expect(resolveLiveScene(scene, DEFAULT_SHOW_DEFAULTS)).toEqual({
+    expect(resolveLiveScene(scene, DEFAULT_SHOW_DEFAULTS, tracks)).toMatchObject({
       sceneId: 'molo',
       name: 'Il molo',
       media: null,
       heading: null,
       texts: [],
       // 0 is the scene's own choice (no fade), not a missing value.
-      audio: { assetId: 'tema', fadeSeconds: 0 },
+      audio: { defaultMusicId: 'music', music: [{ assetId: 'tema', fadeSeconds: 0 }] },
       fadeSeconds: 1,
     })
   })

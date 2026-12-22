@@ -1,4 +1,4 @@
-import type { AssetId, CustomEffect, SoundSettings } from './asset'
+import type { AssetId, CustomEffect, OutcomeMusic, SoundSettings } from './asset'
 import type { BattleState } from './battle'
 import { customEffectId, isBuiltinEffect, type EffectRef } from './effect'
 import type { BattleEvent } from './events'
@@ -50,25 +50,11 @@ export function soundCues(
   return cues
 }
 
-export type MusicCue = { assetId: AssetId; loop: boolean }
-
-/**
- * The track the Display should play: the battle's while it is on; once it ends, the victory
- * or defeat music (looping or once, as set in the Audio section), and silence for an escape
- * or a custom ending. Nothing on the waiting screen.
- */
-export function musicFor(
-  battle: Pick<BattleState, 'phase' | 'outcome' | 'presentation'>,
+/** The music of an ending: victory and defeat may have theirs; the others are silent. */
+export function outcomeMusic(
+  battle: Pick<BattleState, 'outcome'>,
   settings: SoundSettings,
-): MusicCue | null {
-  if (battle.phase === 'active') {
-    const assetId = battle.presentation.audio.musicAssetId
-    return assetId ? { assetId, loop: true } : null
-  }
+): OutcomeMusic | null {
   const kind = battle.outcome?.kind
-  if (battle.phase === 'ended' && (kind === 'victory' || kind === 'defeat')) {
-    const { assetId, loop } = settings.outcomes[kind]
-    return assetId ? { assetId, loop } : null
-  }
-  return null
+  return kind === 'victory' || kind === 'defeat' ? settings.outcomes[kind] : null
 }

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { library } from '@/app/library/library'
 import { battleStore } from '@/app/store'
-import { createEmptyBattle, createUnit, type Encounter } from '@/domain'
+import { NO_AUDIO, createEmptyBattle, createUnit, type Encounter } from '@/domain'
 
 import { useActionDraft } from '../action/actionDraft'
 import { usePreviewWindow } from '../preview/previewWindowStore'
@@ -50,7 +50,7 @@ const scene: Encounter = {
   partyUnitIds: ['lyra'],
   enemies: [{ unitId: 'gob', count: 2 }],
   backgroundAssetId: null,
-  musicAssetId: null,
+  audio: NO_AUDIO,
   layout: {},
   updatedAt: 0,
 }

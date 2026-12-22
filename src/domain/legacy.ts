@@ -1,5 +1,9 @@
+import { DEFAULT_TRACK_INFO } from './asset'
+import { NO_AUDIO, resolveTrack, SILENT_PLAN, singleTrack, type AudioPlan } from './audio'
+import { DEFAULT_SHOW_DEFAULTS } from './showDefaults'
+
 /**
- * Data written before phase 20, brought to the current shape. Shared by everything that reads
+ * Data written before phases 20 and 22, brought to the current shape. Shared by everything that reads
  * old data: the library database, the state kept by the Master, the .fable files. The input is
  * unvalidated; the result still goes through its schema.
  */
@@ -28,5 +32,36 @@ export function upgradeShowDefaults(value: unknown): unknown {
   return {
     ...(value.transitionSeconds !== undefined && { fadeSeconds: value.transitionSeconds }),
     ...(value.crossfadeSeconds !== undefined && { musicFadeSeconds: value.crossfadeSeconds }),
+  }
+}
+
+// ── Phase 22: several tracks per scene ───────────────────────────────────────
+
+/** One track that loops, as the only music and the default one. */
+function oneTrack(assetId: unknown, fadeSeconds: unknown): unknown {
+  if (typeof assetId !== 'string') return NO_AUDIO
+  return singleTrack(assetId, typeof fadeSeconds === 'number' ? { fadeSeconds } : {})
+}
+
+/** A scene or an encounter of the library with its single track. */
+export function upgradeSceneAudio(scene: unknown): unknown {
+  if (!isRaw(scene) || (isRaw(scene.audio) && 'music' in scene.audio)) return scene
+  const { musicAssetId, ...rest } = scene
+  const { assetId, fadeSeconds } = isRaw(scene.audio)
+    ? scene.audio
+    : { assetId: musicAssetId, fadeSeconds: undefined }
+  return { ...rest, audio: oneTrack(assetId, fadeSeconds) }
+}
+
+/** The same, already resolved: the scene on air, or the battle on the field. */
+export function upgradeAudioPlan(assetId: unknown, fadeSeconds: unknown): AudioPlan {
+  if (typeof assetId !== 'string') return SILENT_PLAN
+  const fade =
+    typeof fadeSeconds === 'number' ? fadeSeconds : DEFAULT_SHOW_DEFAULTS.musicFadeSeconds
+  const source = { durationMs: null, track: DEFAULT_TRACK_INFO }
+  return {
+    ...SILENT_PLAN,
+    music: [resolveTrack(assetId, source, fade, { id: 'music', settings: {} })],
+    defaultMusicId: 'music',
   }
 }

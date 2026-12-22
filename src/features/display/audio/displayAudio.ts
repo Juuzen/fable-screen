@@ -6,7 +6,7 @@ import { createAudioEngine, type AudioEngine } from '@/infra/audio/audioEngine'
 
 import { BLACKOUT_FADE_SECONDS } from '../program/ProgramScreen'
 import { useLibraryFeed } from '../state/libraryFeed'
-import { isSilenced, programMusic } from './programMusic'
+import { isSilenced } from './silence'
 
 let engine: AudioEngine | null | undefined
 
@@ -30,27 +30,33 @@ export function playUpdateSounds(events: BattleEvent[]) {
 }
 
 /**
- * The sound of what is on air: volumes and mute (the battle's audio settings) at once, the
- * music of the program (see programMusic) with its fade, and the blackout taking the music
- * with it when the GM asked so. Scene videos with sound join through VideoSoundContext.
+ * The background sound of the player screen, exactly as the Master says: volumes and mute at
+ * once, the music and the ambient sounds with their fades, and the blackout taking them with
+ * it when the GM asked so. Scene videos with sound join through VideoSoundContext.
  */
 export function useProgramAudio(battle: BattleState | null, show: ShowState | null = null) {
-  const audio = battle?.presentation.audio
-  const sounds = useLibraryFeed((s) => s.sounds)
-  const { assetId: track, loop, fade } = programMusic(show, battle, sounds)
+  const levels = battle?.presentation.audio
+  const audio = show?.audio
   const silenced = isSilenced(show)
-  const music = audio?.musicVolume
-  const sfx = audio?.sfxVolume
-  const muted = audio?.muted
 
   useEffect(() => {
-    if (music === undefined || sfx === undefined || muted === undefined) return
-    displayAudio()?.setLevels({ music, sfx, muted })
-  }, [music, sfx, muted])
+    if (!levels) return
+    displayAudio()?.setLevels({
+      master: levels.masterVolume,
+      music: levels.musicVolume,
+      ambient: levels.ambientVolume,
+      sfx: levels.sfxVolume,
+      muted: levels.muted,
+    })
+  }, [levels])
 
+  // Every update of the Master brings new objects: telling the engine again what already
+  // plays changes nothing.
   useEffect(() => {
-    displayAudio()?.playMusic(track, { loop, fade })
-  }, [track, loop, fade])
+    if (!audio) return
+    displayAudio()?.setMusic(audio.music)
+    displayAudio()?.setAmbient(audio.ambient)
+  }, [audio])
 
   useEffect(() => {
     displayAudio()?.setSilenced(silenced, BLACKOUT_FADE_SECONDS)

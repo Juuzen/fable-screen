@@ -10,6 +10,7 @@ import {
   SoundSettingsSchema,
   UnitSchema,
   upgradeScene,
+  upgradeSceneAudio,
   upgradeShowDefaults,
 } from '@/domain'
 
@@ -17,7 +18,7 @@ import {
 export const FABLE_EXTENSION = '.fable'
 export const FABLE_FORMAT = 'fable-screen'
 /** Bumped when the manifest changes in a way older apps cannot read. */
-export const FABLE_VERSION = 2
+export const FABLE_VERSION = 3
 
 const MANIFEST = 'manifest.json'
 const ASSET_DIR = 'assets/'
@@ -68,14 +69,15 @@ export function packFable(
   return zipSync(entries)
 }
 
-/** v1 (phase 16): three music fades and a transition, now one fade each. */
+/** v1 (phase 16): three music fades and a transition, now one. v2 (phase 20): one track. */
 function upgradeManifest(json: unknown, version: unknown): unknown {
-  if (version !== 1) return json
+  if (version !== 1 && version !== 2) return json
   const old = json as { scenes?: unknown; settings?: { show?: unknown } | null }
+  const upgrade = (scene: unknown) => upgradeSceneAudio(upgradeScene(scene))
   return {
     ...old,
     version: FABLE_VERSION,
-    scenes: Array.isArray(old.scenes) ? old.scenes.map(upgradeScene) : old.scenes,
+    scenes: Array.isArray(old.scenes) ? old.scenes.map(upgrade) : old.scenes,
     settings: old.settings && { ...old.settings, show: upgradeShowDefaults(old.settings.show) },
   }
 }

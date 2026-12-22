@@ -1,13 +1,17 @@
 import { renderHook } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { createLibrary } from '@/app/library/library'
 import { createBattleStore, createShowStore, type BattleStore, type ShowStore } from '@/app/store'
 import {
+  upgradeAudioPlan,
   createNarrativeScene,
   DEFAULT_SHOW_DEFAULTS,
   resolveLiveScene,
   type NarrativeScene,
 } from '@/domain'
+
+import { LibraryDb } from '@/infra/library/libraryDb'
 
 import { linkBattleToShow, useBattleShowLink } from './battleLink'
 
@@ -79,5 +83,37 @@ describe('the screen follows the battle', () => {
     prepareFight()
     battle.getState().dispatch({ type: 'START_BATTLE' })
     expect(show.getState().show.mode).toBe('scene')
+  })
+
+  it('the battle brings its music, the ending its own, and the scene starts its again', async () => {
+    const library = createLibrary(new LibraryDb('test-battle-link'))
+    const blob = new Blob(['x'], { type: 'audio/ogg' })
+    const fanfare = await library.addAsset({ name: 'Fanfara', blob, role: 'music' })
+    const sounds = await library.getSoundSettings()
+    sounds.outcomes.victory = { assetId: fanfare.id, loop: false }
+    await library.saveSoundSettings(sounds)
+
+    const stop = linkBattleToShow({ battleStore: battle, showStore: show, library })
+    const heard = () => show.getState().show.audio.music?.assetId ?? null
+    battle.getState().dispatch({
+      type: 'LOAD_ENCOUNTER',
+      name: 'Agguato',
+      backgroundAssetId: null,
+      audio: upgradeAudioPlan('war', 3),
+      fadeSeconds: null,
+      combatants: [],
+    })
+    expect(heard()).toBeNull()
+    battle.getState().dispatch({ type: 'START_BATTLE' })
+    expect(heard()).toBe('war')
+    battle.getState().dispatch({ type: 'END_BATTLE', outcome: { kind: 'victory', text: '' } })
+    await vi.waitFor(() => expect(heard()).toBe(fanfare.id))
+    expect(show.getState().show.audio.music?.loop).toBe(false)
+    battle.getState().dispatch({ type: 'RESUME_BATTLE' })
+    expect(heard()).toBe('war')
+    battle.getState().dispatch({ type: 'END_ENCOUNTER' })
+    expect(heard()).toBeNull()
+    stop()
+    await library.db.delete()
   })
 })

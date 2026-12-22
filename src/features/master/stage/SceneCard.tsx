@@ -15,7 +15,7 @@ const pictureOf = (scene: Scene) =>
   scene.kind === 'narrative' ? (scene.media?.assetId ?? null) : scene.backgroundAssetId
 
 const hasMusic = (scene: Scene) =>
-  scene.kind === 'narrative' ? scene.audio.assetId !== null : scene.musicAssetId !== null
+  scene.audio.defaultMusicId !== null || scene.audio.ambient.length > 0
 
 /**
  * What kind of picture, in a word, with its icon; null for a still image, the common case,

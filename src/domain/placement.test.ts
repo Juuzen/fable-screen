@@ -22,6 +22,7 @@ import {
   sceneSlotRefs,
   type SceneLayout,
 } from './scene'
+import { SILENT_PLAN } from './audio'
 import { createUnit, type Unit } from './unit'
 
 const at = (x: number, y = 600, scale = 1, rotation = 0) => ({ x, y, scale, rotation })
@@ -138,7 +139,7 @@ describe('scene layout', () => {
       partyUnitIds: [],
       enemies: [],
       backgroundAssetId: null,
-      musicAssetId: null,
+      audio: SILENT_PLAN,
       updatedAt: 0,
     })
     expect(parsed.layout).toEqual({})

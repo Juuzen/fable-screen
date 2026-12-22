@@ -14,7 +14,7 @@ const UNMOUNT_FADE_SECONDS = 0.2
 
 /**
  * A scene video with its sound on: once the element exists it plays through the music
- * channel, rising over the scene's music fade; when its layer starts leaving the screen it sinks
+ * channel, rising over the scene's fade; when its layer starts leaving the screen it sinks
  * over the same fade, while the picture crossfades. `fade` null keeps the video muted.
  */
 export function useVideoSound(fade: number | null) {

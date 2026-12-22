@@ -1,12 +1,13 @@
 import { z } from 'zod'
 
 import { AssetIdSchema } from './asset'
+import { NO_AUDIO, SceneAudioSchema } from './audio'
 import type { BattleState } from './battle'
 import type { NewCombatant, Side } from './combatant'
 import { DEFAULT_FRAMING, FramingSchema } from './framing'
 import { EMPTY_HEADING, HeadingSchema } from './heading'
 import { DepthSchema, SpriteTransformSchema } from './placement'
-import { FadeSecondsSchema, PictureFadeSchema } from './showDefaults'
+import { PictureFadeSchema } from './fades'
 import { MAX_SCENE_TEXTS, TextOverlaySchema } from './text'
 import { combatantFromUnit, numberedNames, UnitIdSchema, type Unit, type UnitId } from './unit'
 
@@ -68,9 +69,9 @@ export const EncounterSchema = z
     kind: z.literal('battle'),
     partyUnitIds: z.array(UnitIdSchema),
     enemies: z.array(SceneEnemySchema),
-    /** Asset library references (phase 7); null = defaults. */
+    /** Asset library reference; null = the default backdrop. */
     backgroundAssetId: z.string().min(1).nullable(),
-    musicAssetId: z.string().min(1).nullable(),
+    audio: SceneAudioSchema,
     /** Per-sprite layout (position, size, rotation, depth, mirroring). Older scenes have none. */
     layout: SceneLayoutSchema.default({}),
     /** Crossfade when it takes the screen; null = the default. */
@@ -91,13 +92,6 @@ export const SceneMediaSchema = z.object({
   framing: FramingSchema.default(DEFAULT_FRAMING),
 })
 export type SceneMedia = z.infer<typeof SceneMediaSchema>
-
-/** The music of a scene, looping. A null fade uses the default (see ShowDefaults). */
-export const SceneAudioSchema = z.object({
-  assetId: AssetIdSchema.nullable(),
-  fadeSeconds: FadeSecondsSchema.nullable(),
-})
-export type SceneAudio = z.infer<typeof SceneAudioSchema>
 
 /** A moment outside battle: a picture on the whole screen, texts over it, its music. */
 export const NarrativeSceneSchema = z.object({
@@ -136,7 +130,7 @@ export function createNarrativeScene(id: string, name: string): NewScene {
     media: null,
     heading: EMPTY_HEADING,
     texts: [],
-    audio: { assetId: null, fadeSeconds: null },
+    audio: NO_AUDIO,
     fadeSeconds: null,
   }
 }
@@ -150,7 +144,7 @@ export function createEncounter(id: string, name: string): NewScene {
     partyUnitIds: [],
     enemies: [],
     backgroundAssetId: null,
-    musicAssetId: null,
+    audio: NO_AUDIO,
     layout: {},
     fadeSeconds: null,
   }

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { library } from '@/app/library/library'
 import { battleStore, showStore } from '@/app/store'
 import {
+  singleTrack,
   createEncounter,
   createEmptyBattle,
   createEmptyShow,
@@ -282,7 +283,7 @@ describe('Regia', () => {
     })
     const molo = await library.getScene('molo')
     if (molo?.kind === 'narrative') {
-      await library.saveScene({ ...molo, audio: { ...molo.audio, assetId: theme.id } })
+      await library.saveScene({ ...molo, audio: singleTrack(theme.id) })
     }
     const user = userEvent.setup()
     renderMaster('/master/stage')

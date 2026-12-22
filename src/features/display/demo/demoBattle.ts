@@ -1,4 +1,4 @@
-import { createCombatant, createDefaultPresentation, type BattleState } from '@/domain'
+import { createCombatant, createDefaultPresentation, SILENT_PLAN, type BattleState } from '@/domain'
 
 /**
  * Sample encounter shown with `#/display?demo=1`. Exercises every visual state:
@@ -9,6 +9,7 @@ export const demoBattle: BattleState = {
   phase: 'active',
   outcome: null,
   fadeSeconds: null,
+  audio: SILENT_PLAN,
   backgroundAssetId: null,
   presentation: {
     ...createDefaultPresentation(),

@@ -2,13 +2,13 @@ import { Moon, Music, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useAssetMeta, useSoundSettings } from '@/app/library/assetHooks'
+import { useAssetMeta } from '@/app/library/assetHooks'
 import { useBattleStore, useShowStore } from '@/app/store'
 import { projectForPlayers } from '@/domain'
-import { programMusic, ProgramScreen, ScaledStage } from '@/features/display'
+import { ProgramScreen, ScaledStage } from '@/features/display'
 import { Popover } from '@/shared/ui/Popover'
 
-import { VolumeSliders } from '../screen/LiveAudio'
+import { Mixer } from '../audio/Mixer'
 import { useSetAudio } from '../screen/useSetAudio'
 import { LiveTexts, QuickTextButton } from './LiveTextControls'
 import { KBD, WINDOW_BUTTON } from './windowButton'
@@ -65,14 +65,17 @@ function ProgramSwitch() {
 function NowPlaying() {
   const { t } = useTranslation()
   const show = useShowStore((s) => s.show)
-  const battle = useBattleStore((s) => s.battle)
-  const sounds = useSoundSettings()
-  const { assetId } = programMusic(show, battle, sounds)
-  const track = useAssetMeta(assetId)
+  const muted = useBattleStore((s) => s.battle.presentation.audio.muted)
+  const track = useAssetMeta(show.audio.music?.assetId ?? null)
+  const ambient = show.audio.ambient.length
   const videoSound = show.mode === 'scene' && (show.live?.media?.videoAudio ?? false)
-  const playing = [track?.name, videoSound ? t('stage.onAir.videoSound') : null].filter(Boolean)
+  const playing = [
+    track?.name,
+    ambient > 0 ? t('stage.onAir.ambient', { count: ambient }) : null,
+    videoSound ? t('stage.onAir.videoSound') : null,
+  ].filter(Boolean)
   // Muted, or blacked out with the music: it is playing, but nobody hears it.
-  const quiet = battle.presentation.audio.muted || (show.blackout.on && show.blackout.withAudio)
+  const quiet = muted || (show.blackout.on && show.blackout.withAudio)
 
   return (
     <p className="flex min-w-0 items-center gap-1.5 text-xs [text-shadow:none]">
@@ -87,7 +90,7 @@ function NowPlaying() {
   )
 }
 
-/** Mute at once, and the two volumes. */
+/** Mute at once, and the mixer. */
 function SoundButtons() {
   const { t } = useTranslation()
   const muted = useBattleStore((s) => s.battle.presentation.audio.muted)
@@ -108,15 +111,13 @@ function SoundButtons() {
         <Speaker className="h-4 w-4" aria-hidden="true" />
       </button>
       <Popover
-        label={t('stage.onAir.volumes')}
-        title={t('stage.onAir.volumes')}
+        label={t('audio.mixer')}
+        title={t('audio.mixerHint')}
         triggerClassName={`${WINDOW_BUTTON} h-8 w-8 px-0! bg-black/25 text-indigo-50 hover:bg-black/40`}
-        panelClassName="w-[min(20rem,calc(100vw-2rem))]"
+        panelClassName="w-[min(28rem,calc(100vw-2rem))]"
         trigger={<SlidersHorizontal className="h-4 w-4" aria-hidden="true" />}
       >
-        <div className="flex flex-col gap-4">
-          <VolumeSliders />
-        </div>
+        <Mixer />
       </Popover>
     </div>
   )

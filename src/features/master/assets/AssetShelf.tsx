@@ -1,4 +1,4 @@
-import { Trash2, Upload } from 'lucide-react'
+import { SlidersHorizontal, Trash2, Upload } from 'lucide-react'
 import { useId, useRef, useState, type ComponentType, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,6 +8,7 @@ import { library } from '@/app/library/library'
 import { ROLE_KINDS, type AssetMeta, type AssetRole } from '@/domain'
 import { Button } from '@/shared/ui/Button'
 
+import { TrackInfoEditor } from '../audio/TrackInfoEditor'
 import { PreviewButton } from './AssetPicker'
 import { AssetThumb } from './AssetThumb'
 import { useAudioPreview } from './audioPreview'
@@ -102,6 +103,8 @@ function DeleteAsset({ asset }: { asset: AssetMeta }) {
 
 type Props = {
   role: AssetRole
+  /** On the music shelf: only the tracks used as music, or as ambient sounds. */
+  use?: 'music' | 'ambient'
   title: string
   hint?: string
   /** What a card shows of its file, in place of the thumbnail (e.g. a font's sample). */
@@ -109,11 +112,14 @@ type Props = {
 }
 
 /** One shelf of the library: its files, upload (button or drop), rename, listen, delete. */
-export function AssetShelf({ role, title, hint, Preview }: Props) {
+export function AssetShelf({ role, use = 'music', title, hint, Preview }: Props) {
   const { t } = useTranslation()
   const headingId = useId()
   const input = useRef<HTMLInputElement>(null)
-  const assets = useAssets(role)
+  const shelf = useAssets(role)
+  const background = role === 'music'
+  const assets = background ? shelf?.filter((a) => a.track[use]) : shelf
+  const [settingsOf, setSettingsOf] = useState<string | null>(null)
   const [busy, setBusy] = useState(0)
   const [problem, setProblem] = useState<UploadProblem | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -126,7 +132,11 @@ export function AssetShelf({ role, title, hint, Preview }: Props) {
     setProblem(null)
     setBusy((n) => n + list.length)
     for (const file of list) {
-      const result = await uploadAsset(file, role)
+      const result = await uploadAsset(
+        file,
+        role,
+        background ? { music: use === 'music', ambient: use === 'ambient' } : undefined,
+      )
       if (result.problem) setProblem(result.problem)
       setBusy((n) => n - 1)
     }
@@ -235,8 +245,30 @@ export function AssetShelf({ role, title, hint, Preview }: Props) {
                 <div className="min-w-0 flex-1">
                   <NameField asset={asset} />
                 </div>
+                {background &&
+                  asset.track.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
                 <span className="text-xs text-slate-400 tabular-nums">{details(asset)}</span>
+                {background && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-expanded={settingsOf === asset.id}
+                    aria-label={t('audio.settingsOf', { name: asset.name })}
+                    title={t('audio.settings')}
+                    onClick={() => setSettingsOf(settingsOf === asset.id ? null : asset.id)}
+                  >
+                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                )}
                 <DeleteAsset asset={asset} />
+                {settingsOf === asset.id && <TrackInfoEditor asset={asset} />}
               </li>
             ),
           )}

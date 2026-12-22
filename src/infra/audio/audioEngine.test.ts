@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createAudioEngine } from './audioEngine'
+import type { AmbientInstance, PlayingMusic } from '@/domain'
+
+import { createAudioEngine, MAX_DECODED_SECONDS } from './audioEngine'
+import { loopRegion, seededRandom } from './voices'
 
 /** An AudioParam that records its automation, so a test can read the fades. */
 class FakeParam {
@@ -27,171 +30,266 @@ class FakeParam {
   }
 }
 
-type FakeGain = { gain: FakeParam; connect: ReturnType<typeof vi.fn>; disconnect: () => void }
+type FakeSource = {
+  buffer: { duration: number; id: string } | null
+  loop: boolean
+  loopStart: number
+  loopEnd: number
+  onended: (() => void) | null
+  start: ReturnType<typeof vi.fn>
+  stop: ReturnType<typeof vi.fn>
+}
 
-function fakeContext() {
-  const gains: FakeGain[] = []
+function setup() {
+  const gains: { gain: FakeParam }[] = []
+  const sources: FakeSource[] = []
+  const node = () => ({ connect: vi.fn<() => void>(), disconnect: vi.fn<() => void>() })
   const context = {
     currentTime: 10,
     state: 'running',
     destination: {},
     createGain() {
-      const gain: FakeGain = {
-        gain: new FakeParam(),
-        connect: vi.fn<() => void>(),
-        disconnect: vi.fn<() => void>(),
-      }
+      const gain = { gain: new FakeParam(), ...node() }
       gains.push(gain)
       return gain
     },
-    createMediaElementSource: () => ({ connect: vi.fn<() => void>() }),
-    createBufferSource: () => ({
-      connect: vi.fn<() => void>(),
-      start: vi.fn<() => void>(),
-      buffer: null,
-    }),
-    decodeAudioData: vi.fn<() => void>(),
+    createMediaElementSource: node,
+    createBufferSource() {
+      const source = {
+        ...node(),
+        buffer: null,
+        loop: false,
+        loopStart: 0,
+        loopEnd: 0,
+        onended: null,
+        start: vi.fn<() => void>(),
+        stop: vi.fn<() => void>(),
+      }
+      sources.push(source)
+      return source
+    },
+    decodeAudioData: vi.fn<(data: ArrayBuffer) => Promise<unknown>>((data) =>
+      Promise.resolve({ duration: 60, id: new TextDecoder().decode(data) }),
+    ),
     resume: () => Promise.resolve(),
     close: () => Promise.resolve(),
   }
-  return { context, gains }
-}
-
-type FakeElement = {
-  url: string
-  loop: boolean
-  play: ReturnType<typeof vi.fn>
-  pause: ReturnType<typeof vi.fn>
-  removeAttribute: ReturnType<typeof vi.fn>
-}
-
-function setup() {
-  const { context, gains } = fakeContext()
-  const elements: FakeElement[] = []
+  const elements: { play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn> }[] = []
   const engine = createAudioEngine({
-    readBlob: async () => new Blob(['x']),
+    readBlob: async (id) => (id === 'gone' ? undefined : new Blob([id])),
     context: context as unknown as AudioContext,
-    createElement: (url) => {
-      const element: FakeElement = {
-        url,
-        loop: false,
+    createElement: () => {
+      const element = {
+        currentTime: 0,
         play: vi.fn<() => Promise<void>>(() => Promise.resolve()),
         pause: vi.fn<() => void>(),
         removeAttribute: vi.fn<() => void>(),
+        addEventListener: vi.fn<() => void>(),
       }
       elements.push(element)
       return element as unknown as HTMLAudioElement
     },
   })
-  // master, music, silence, sfx are the first four gains; tracks come after.
-  const [, , silence] = gains
-  const trackGain = (n: number) => gains[4 + n]!.gain
-  return { engine, context, elements, trackGain, silence: silence!.gain }
+  // master, silence, music, ambient, sfx are the first five gains; sounds come after.
+  return {
+    engine,
+    context,
+    sources,
+    elements,
+    silence: gains[1]!.gain,
+    gain: (n: number) => gains[5 + n]!.gain,
+  }
 }
 
 const flush = () => vi.advanceTimersByTimeAsync(0)
-const slow = { fade: 3 }
 
-describe('audio engine: scene music', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-    URL.createObjectURL = vi.fn<() => string>(() => 'blob:track')
-    URL.revokeObjectURL = vi.fn<() => void>()
-  })
-  afterEach(() => vi.useRealTimers())
+const settings = {
+  linkId: null,
+  volume: 100,
+  loop: true,
+  loopStart: 0,
+  loopEnd: null,
+  fadeSeconds: 3,
+  durationSeconds: 60,
+}
+const music = (run: number, assetId: string, patch: Partial<PlayingMusic> = {}): PlayingMusic => ({
+  ...settings,
+  assetId,
+  run,
+  byDefault: true,
+  startedAt: 0,
+  ...patch,
+})
+const rain = (id: string, patch: Partial<AmbientInstance> = {}): AmbientInstance => ({
+  ...settings,
+  assetId: 'rain',
+  id,
+  offset: 0,
+  seed: 7,
+  pauses: null,
+  ...patch,
+})
 
-  it('rises from silence over its fade', async () => {
-    const { engine, elements, trackGain } = setup()
-    engine.playMusic('a', slow)
+beforeEach(() => {
+  vi.useFakeTimers()
+  URL.createObjectURL = vi.fn<() => string>(() => 'blob:track')
+  URL.revokeObjectURL = vi.fn<() => void>()
+})
+afterEach(() => vi.useRealTimers())
+
+describe('music', () => {
+  it('rises over its fade, and leaves over it when silence follows', async () => {
+    const { engine, sources, gain } = setup()
+    engine.setMusic(music(1, 'a', { volume: 50 }))
     await flush()
-    expect(elements).toHaveLength(1)
-    expect(elements[0]!.loop).toBe(true)
-    expect(elements[0]!.play).toHaveBeenCalled()
-    expect(trackGain(0).lastRamp).toEqual(['ramp', 1, 13])
-  })
-
-  it('sinks into silence over its own fade', async () => {
-    const { engine, elements, trackGain } = setup()
-    engine.playMusic('a', slow)
-    await flush()
-    engine.playMusic(null, { fade: 9 })
-    expect(trackGain(0).lastRamp).toEqual(['ramp', 0, 13])
+    expect(sources[0]).toMatchObject({ loop: true, loopStart: 0, loopEnd: 60 })
+    expect(sources[0]!.start).toHaveBeenCalledWith(0, 0)
+    expect(gain(0).lastRamp).toEqual(['ramp', 0.25, 13])
+    engine.setMusic(null)
+    expect(gain(0).lastRamp).toEqual(['ramp', 0, 13])
     await vi.advanceTimersByTimeAsync(3100)
-    expect(elements[0]!.pause).toHaveBeenCalled()
+    expect(sources[0]!.stop).toHaveBeenCalled()
   })
 
-  it('one track gives way to another over the fade of the one coming in', async () => {
-    const { engine, elements, trackGain } = setup()
-    engine.playMusic('a', slow)
+  it('gives way over the fade of what comes in, once that is ready', async () => {
+    const { engine, gain } = setup()
+    engine.setMusic(music(1, 'a'))
     await flush()
-    engine.playMusic('b', { fade: 4 })
+    engine.setMusic(music(2, 'b', { fadeSeconds: 4 }))
+    // Still loading: the first one is heard in full.
+    expect(gain(0).lastRamp).toEqual(['ramp', 1, 13])
     await flush()
-    expect(elements).toHaveLength(2)
-    expect(trackGain(0).lastRamp).toEqual(['ramp', 0, 14])
-    expect(trackGain(1).lastRamp).toEqual(['ramp', 1, 14])
-    expect(elements[1]!.play).toHaveBeenCalled()
+    expect(gain(0).lastRamp).toEqual(['ramp', 0, 14])
+    expect(gain(1).lastRamp).toEqual(['ramp', 1, 14])
   })
 
   it('a fade of 0 is a cut', async () => {
-    const { engine, trackGain } = setup()
-    engine.playMusic('a', slow)
+    const { engine, gain } = setup()
+    engine.setMusic(music(1, 'a'))
     await flush()
-    engine.playMusic('b', { fade: 0 })
+    engine.setMusic(music(2, 'b', { fadeSeconds: 0 }))
     await flush()
-    expect(trackGain(0).events.at(-1)).toEqual(['set', 0, 10])
-    expect(trackGain(1).events.at(-1)).toEqual(['set', 1, 10])
+    expect(gain(0).events.at(-1)).toEqual(['set', 0, 10])
+    expect(gain(1).events.at(-1)).toEqual(['set', 1, 10])
   })
 
-  it('keeps the same track playing, taking on the new fade', async () => {
-    const { engine, elements, trackGain } = setup()
-    engine.playMusic('a', slow)
+  it('the same run goes on, taking its new volume and loop points', async () => {
+    const { engine, sources, gain } = setup()
+    engine.setMusic(music(1, 'a'))
     await flush()
-    engine.playMusic('a', { fade: 6 })
-    await flush()
-    expect(elements).toHaveLength(1)
-    engine.playMusic(null)
-    expect(trackGain(0).lastRamp).toEqual(['ramp', 0, 16])
+    engine.setMusic(music(1, 'a', { volume: 10, loopStart: 5, loopEnd: 20 }))
+    expect(sources).toHaveLength(1)
+    expect(sources[0]).toMatchObject({ loop: true, loopStart: 5, loopEnd: 20 })
+    expect(gain(0).lastRamp?.[1]).toBeCloseTo(0.01)
   })
 
-  it('ignores a file that finishes loading after the music moved on', async () => {
-    const { engine, elements } = setup()
-    engine.playMusic('a', slow)
-    engine.playMusic('b', slow)
+  it('a track replaced while loading is never heard', async () => {
+    const { engine, sources } = setup()
+    engine.setMusic(music(1, 'a'))
+    engine.setMusic(music(2, 'b'))
     await flush()
-    expect(elements).toHaveLength(1)
-    engine.playMusic(null)
-    engine.playMusic('c', slow)
-    engine.playMusic(null)
+    expect(sources.map((s) => s.buffer?.id)).toEqual(['b'])
+    engine.setMusic(music(3, 'c'))
+    engine.setMusic(null)
     await flush()
-    expect(elements).toHaveLength(1)
+    expect(sources).toHaveLength(1)
   })
 
-  it('a fanfare plays once', async () => {
-    const { engine, elements } = setup()
-    engine.playMusic('fanfare', { loop: false })
+  it('a missing file ends the music before it', async () => {
+    const { engine, gain } = setup()
+    engine.setMusic(music(1, 'a'))
     await flush()
-    expect(elements[0]!.loop).toBe(false)
+    engine.setMusic(music(2, 'gone'))
+    await flush()
+    expect(gain(0).lastRamp).toEqual(['ramp', 0, 13])
+  })
+
+  it('streams tracks too long to hold in memory', async () => {
+    const { engine, context, elements } = setup()
+    engine.setMusic(music(1, 'a', { durationSeconds: MAX_DECODED_SECONDS + 1 }))
+    await flush()
+    expect(context.decodeAudioData).not.toHaveBeenCalled()
+    expect(elements[0]!.play).toHaveBeenCalled()
+    engine.setMusic(null)
+    await vi.advanceTimersByTimeAsync(3100)
+    expect(elements[0]!.pause).toHaveBeenCalled()
   })
 })
 
-describe('audio engine: video sound and blackout', () => {
-  beforeEach(() => vi.useFakeTimers())
-  afterEach(() => vi.useRealTimers())
+describe('ambient sounds', () => {
+  it('play together, copies sharing the file and starting apart', async () => {
+    const { engine, context, sources, gain } = setup()
+    engine.setAmbient([rain('1'), rain('2', { offset: 0.5 })])
+    await flush()
+    expect(context.decodeAudioData).toHaveBeenCalledTimes(1)
+    expect(sources[1]!.start).toHaveBeenCalledWith(0, 30)
+    engine.setAmbient([rain('2')])
+    expect(gain(0).lastRamp).toEqual(['ramp', 0, 13])
+    expect(gain(1).lastRamp).toEqual(['ramp', 1, 13])
+  })
 
-  it('routes a video through the music channel, fading in and out', async () => {
-    const { engine, trackGain } = setup()
+  it('with pauses, play once, wait a random time, and play again', async () => {
+    const { engine, sources } = setup()
+    engine.setAmbient([rain('1', { pauses: { min: 5, max: 9 } })])
+    await flush()
+    expect(sources[0]!.loop).toBe(false)
+    sources[0]!.onended?.()
+    await vi.advanceTimersByTimeAsync(4999)
+    expect(sources).toHaveLength(1)
+    await vi.advanceTimersByTimeAsync(4001)
+    expect(sources).toHaveLength(2)
+  })
+
+  it('pauses switched off during one bring the sound back at once, looping', async () => {
+    const { engine, sources } = setup()
+    engine.setAmbient([rain('1', { pauses: { min: 50, max: 90 } })])
+    await flush()
+    sources[0]!.onended?.()
+    engine.setAmbient([rain('1')])
+    expect(sources[1]).toMatchObject({ loop: true })
+    // Stopped during a pause, it does not come back.
+    engine.setAmbient([rain('1', { pauses: { min: 4, max: 4 } })])
+    sources[1]!.onended?.()
+    engine.setAmbient([])
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(sources).toHaveLength(2)
+  })
+})
+
+describe('helpers', () => {
+  it('loop points that make no loop fall back to the whole track', () => {
+    const at = (loopStart: number, loopEnd: number | null) =>
+      loopRegion({ loop: true, loopStart, loopEnd, pauses: null }, 60)
+    expect(at(5, null)).toEqual({ start: 5, end: 60 })
+    expect(at(5, 100)).toEqual({ start: 5, end: 60 })
+    expect(at(30, 20)).toEqual({ start: 0, end: 60 })
+  })
+
+  it('the same seed gives the same chances', () => {
+    const [a, b] = [seededRandom(42), seededRandom(42)]
+    const values = [a(), a(), a()]
+    expect([b(), b(), b()]).toEqual(values)
+    expect(new Set(values).size).toBe(3)
+    expect(Math.min(...values)).toBeGreaterThanOrEqual(0)
+    expect(Math.max(...values)).toBeLessThan(1)
+  })
+})
+
+describe('video sound and blackout', () => {
+  it('routes a video through the music channel, fading in and out', () => {
+    const { engine, gain } = setup()
     const video = {
       play: vi.fn<() => Promise<void>>(() => Promise.resolve()),
     } as unknown as HTMLMediaElement
     const sound = engine.attachElement(video, 2)
     expect(video.play).toHaveBeenCalled()
-    expect(trackGain(0).lastRamp).toEqual(['ramp', 1, 12])
+    expect(gain(0).lastRamp).toEqual(['ramp', 1, 12])
     sound.release(1)
     sound.release(5) // once is enough
-    expect(trackGain(0).lastRamp).toEqual(['ramp', 0, 11])
+    expect(gain(0).lastRamp).toEqual(['ramp', 0, 11])
   })
 
-  it('silences the music channel for the blackout, and brings it back', () => {
+  it('silences the background for the blackout, and brings it back', () => {
     const { engine, silence } = setup()
     engine.setSilenced(true, 0.8)
     expect(silence.lastRamp).toEqual(['ramp', 0, 10.8])

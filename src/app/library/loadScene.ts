@@ -1,5 +1,5 @@
 import { battleStore, type BattleStore } from '@/app/store'
-import { sceneCombatants, type Encounter } from '@/domain'
+import { resolveAudio, sceneCombatants, type Encounter } from '@/domain'
 
 import { library as defaultLibrary, type Library } from './library'
 
@@ -19,13 +19,14 @@ export async function loadEncounter(
   const ids = [...scene.partyUnitIds, ...scene.enemies.map((e) => e.unitId)]
   const units = await library.getUnits(ids)
   const { combatants, missing } = sceneCombatants(scene, units, () => crypto.randomUUID())
-  const { fadeSeconds } = await library.getShowDefaults()
+  const defaults = await library.getShowDefaults()
+  const tracks = await library.audioSources(scene.audio)
   const result = store.getState().dispatch({
     type: 'LOAD_ENCOUNTER',
     name: scene.name,
     backgroundAssetId: scene.backgroundAssetId,
-    musicAssetId: scene.musicAssetId,
-    fadeSeconds: scene.fadeSeconds ?? fadeSeconds,
+    audio: resolveAudio(scene.audio, tracks, defaults.musicFadeSeconds),
+    fadeSeconds: scene.fadeSeconds ?? defaults.fadeSeconds,
     combatants,
   })
   return { ok: result.ok, missing: missing.length }

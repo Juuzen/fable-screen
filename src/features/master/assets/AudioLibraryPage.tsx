@@ -105,6 +105,12 @@ export function AudioLibraryPage() {
         hint={t('master.audioLibrary.musicHint')}
       />
       <AssetShelf
+        role="music"
+        use="ambient"
+        title={t('audio.ambientShelf')}
+        hint={t('audio.ambientShelfHint')}
+      />
+      <AssetShelf
         role="sfx"
         title={t('master.audioLibrary.sfx')}
         hint={t('master.audioLibrary.sfxHint')}

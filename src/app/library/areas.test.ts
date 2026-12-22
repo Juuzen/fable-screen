@@ -2,6 +2,8 @@ import { Dexie } from 'dexie'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  singleTrack,
+  NO_AUDIO,
   DEFAULT_FRAMING,
   createEncounter,
   createNarrativeScene,
@@ -191,7 +193,7 @@ describe('files used by areas and scenes', () => {
     await lib.saveScene({
       ...scene,
       media: { assetId: picture.id, videoAudio: false, framing: DEFAULT_FRAMING },
-      audio: { ...scene.audio, assetId: theme.id },
+      audio: singleTrack(theme.id),
       texts: [text],
     })
 
@@ -203,7 +205,7 @@ describe('files used by areas and scenes', () => {
     expect((await lib.getArea(area.id))?.coverAssetId).toBeNull()
     const cleared = (await lib.getScene('molo')) as NarrativeScene
     expect(cleared.media).toBeNull()
-    expect(cleared.audio.assetId).toBeNull()
+    expect(cleared.audio).toEqual(NO_AUDIO)
     // The text stays, in the default font.
     expect(cleared.texts[0]).toMatchObject({
       text: 'Porto di Nerea',
@@ -251,7 +253,7 @@ describe('library database upgrade to v4', () => {
     partyUnitIds: [],
     enemies: [],
     backgroundAssetId: null,
-    musicAssetId: null,
+    audio: NO_AUDIO,
     layout: {},
     updatedAt: 0,
   })
@@ -330,9 +332,9 @@ describe('library database upgrade to v5', () => {
 
     const upgraded = createLibrary(new LibraryDb(name))
     const [molo, faro, agguato] = await upgraded.listScenes('porto')
-    expect(molo).toMatchObject({ fadeSeconds: 3, audio: { assetId: 'sea', fadeSeconds: 4 } })
-    expect(faro).toMatchObject({ fadeSeconds: null, audio: { fadeSeconds: 0 } })
-    expect(agguato).toMatchObject({ areaId: 'porto', musicAssetId: 'war', fadeSeconds: null })
+    expect(molo).toMatchObject({ fadeSeconds: 3, audio: singleTrack('sea', { fadeSeconds: 4 }) })
+    expect(faro).toMatchObject({ fadeSeconds: null, audio: NO_AUDIO })
+    expect(agguato).toMatchObject({ areaId: 'porto', audio: singleTrack('war'), fadeSeconds: null })
     expect(await upgraded.getShowDefaults()).toMatchObject({ fadeSeconds: 2, musicFadeSeconds: 6 })
     await upgraded.db.delete()
   })

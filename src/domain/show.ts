@@ -1,14 +1,29 @@
 import { z } from 'zod'
 
-import { AssetIdSchema } from './asset'
+import type { AssetId } from './asset'
+import {
+  addAmbient,
+  AudioPlanSchema,
+  enterPlan,
+  LiveAudioSchema,
+  resolveAudio,
+  SILENCE,
+  SILENT_PLAN,
+  startMusic,
+  updatePlan,
+  type AmbientTrack,
+  type AudioEnv,
+  type AudioPlan,
+  type LiveAudio,
+  type Pauses,
+  type Track,
+  type TrackSettings,
+  type TrackSource,
+} from './audio'
+import { PictureFadeSchema } from './fades'
 import { HEADING_ID, LiveHeadingSchema, resolveHeading } from './heading'
 import { SceneMediaSchema, type NarrativeScene } from './scene'
-import {
-  DEFAULT_SHOW_DEFAULTS,
-  FadeSecondsSchema,
-  PictureFadeSchema,
-  type ShowDefaults,
-} from './showDefaults'
+import { DEFAULT_SHOW_DEFAULTS, type ShowDefaults } from './showDefaults'
 import { MAX_TEXT_LENGTH, TextOverlaySchema, TextStyleSchema } from './text'
 
 /**
@@ -22,10 +37,7 @@ export const LiveSceneSchema = z.object({
   /** Title and subtitle; null = none. */
   heading: LiveHeadingSchema.nullable().default(null),
   texts: z.array(TextOverlaySchema),
-  audio: z.object({
-    assetId: AssetIdSchema.nullable(),
-    fadeSeconds: FadeSecondsSchema,
-  }),
+  audio: AudioPlanSchema,
   fadeSeconds: PictureFadeSchema,
 })
 export type LiveScene = z.infer<typeof LiveSceneSchema>
@@ -60,6 +72,8 @@ export const ShowStateSchema = z.object({
   textVisibility: z.record(z.string(), z.boolean()),
   quickText: QuickTextSchema.nullable(),
   blackout: BlackoutSchema,
+  /** The music and the ambient sounds playing now. */
+  audio: LiveAudioSchema,
 })
 export type ShowState = z.infer<typeof ShowStateSchema>
 
@@ -72,21 +86,24 @@ export function createEmptyShow(): ShowState {
     textVisibility: {},
     quickText: null,
     blackout: { on: false, withAudio: false },
+    audio: SILENCE,
   }
 }
 
 /** The snapshot of a scene going live: its own timings, or the defaults where it has none. */
-export function resolveLiveScene(scene: NarrativeScene, defaults: ShowDefaults): LiveScene {
+export function resolveLiveScene(
+  scene: NarrativeScene,
+  defaults: ShowDefaults,
+  /** The library's tracks; a preview without sound needs none. */
+  tracks: ReadonlyMap<AssetId, TrackSource> = new Map(),
+): LiveScene {
   return {
     sceneId: scene.id,
     name: scene.name,
     media: scene.media,
     heading: resolveHeading(scene.heading, defaults.heading),
     texts: scene.texts,
-    audio: {
-      assetId: scene.audio.assetId,
-      fadeSeconds: scene.audio.fadeSeconds ?? defaults.musicFadeSeconds,
-    },
+    audio: resolveAudio(scene.audio, tracks, defaults.musicFadeSeconds),
     fadeSeconds: scene.fadeSeconds ?? defaults.fadeSeconds,
   }
 }
@@ -100,9 +117,18 @@ export type ShowCommand =
   | { type: 'SET_QUICK_TEXT'; quickText: QuickText | null }
   | { type: 'SET_BLACKOUT'; on: boolean; withAudio?: boolean }
   /** The battle takes the screen; the narrative scene waits behind it. */
-  | { type: 'ENTER_BATTLE'; fadeSeconds?: number }
+  | { type: 'ENTER_BATTLE'; fadeSeconds?: number; audio?: AudioPlan }
   /** Back to the narrative scene that was on before the battle. */
   | { type: 'EXIT_BATTLE' }
+  // Live sound: heard until the next change of scene, never written to the library.
+  /** Replaces the music in progress; null stops it. */
+  | { type: 'PLAY_MUSIC'; track: Track | null }
+  | { type: 'SET_MUSIC'; changes: Partial<TrackSettings> }
+  | { type: 'ADD_AMBIENT'; id: string; track: AmbientTrack }
+  | { type: 'SET_AMBIENT'; id: string; changes: Partial<TrackSettings & { pauses: Pauses | null }> }
+  | { type: 'STOP_AMBIENT'; id: string }
+
+const REAL_ENV: AudioEnv = { random: Math.random, now: Date.now }
 
 /** What appears on its own when a scene goes live (the heading after its delay). */
 function initialVisibility(scene: LiveScene): Record<string, boolean> {
@@ -116,7 +142,12 @@ function initialVisibility(scene: LiveScene): Record<string, boolean> {
  * Applies a command of the GM to what is on air. Pure; returns the same object when the
  * command changes nothing, so no-op commands are not sent to the Display.
  */
-export function applyShowCommand(state: ShowState, command: ShowCommand): ShowState {
+export function applyShowCommand(
+  state: ShowState,
+  command: ShowCommand,
+  env: AudioEnv = REAL_ENV,
+): ShowState {
+  const sounding = (audio: LiveAudio) => (audio === state.audio ? state : { ...state, audio })
   switch (command.type) {
     case 'GO_LIVE':
       return {
@@ -128,6 +159,7 @@ export function applyShowCommand(state: ShowState, command: ShowCommand): ShowSt
         textVisibility: initialVisibility(command.scene),
         // An improvised line belongs to the moment: it does not follow into the next scene.
         quickText: state.quickText && { ...state.quickText, visible: false },
+        audio: enterPlan(state.audio, command.scene.audio, `${state.cue + 1}`, env),
       }
 
     case 'REFRESH_LIVE': {
@@ -141,7 +173,11 @@ export function applyShowCommand(state: ShowState, command: ShowCommand): ShowSt
           [HEADING_ID]: state.textVisibility[HEADING_ID] ?? heading.stay !== 'manual',
         }),
       }
-      return { ...state, live: command.scene, textVisibility }
+      const audio =
+        state.mode === 'scene'
+          ? updatePlan(state.audio, state.live.audio, command.scene.audio, `${state.cue}`, env)
+          : state.audio
+      return { ...state, live: command.scene, textVisibility, audio }
     }
 
     case 'SET_TEXT_VISIBLE': {
@@ -174,6 +210,7 @@ export function applyShowCommand(state: ShowState, command: ShowCommand): ShowSt
         mode: 'battle',
         cue: state.cue + 1,
         fadeSeconds: command.fadeSeconds ?? DEFAULT_SHOW_DEFAULTS.fadeSeconds,
+        audio: enterPlan(state.audio, command.audio ?? SILENT_PLAN, `${state.cue + 1}`, env),
       }
 
     case 'EXIT_BATTLE':
@@ -186,6 +223,33 @@ export function applyShowCommand(state: ShowState, command: ShowCommand): ShowSt
         fadeSeconds: state.live?.fadeSeconds ?? state.fadeSeconds,
         // Coming back is entering the scene again.
         textVisibility: state.live ? initialVisibility(state.live) : {},
+        audio: enterPlan(state.audio, state.live?.audio ?? SILENT_PLAN, `${state.cue + 1}`, env, {
+          restartMusic: true,
+        }),
       }
+
+    case 'PLAY_MUSIC':
+      return sounding(startMusic(state.audio, command.track, false, env))
+
+    case 'SET_MUSIC':
+      if (!state.audio.music) return state
+      return sounding({ ...state.audio, music: { ...state.audio.music, ...command.changes } })
+
+    case 'ADD_AMBIENT':
+      return sounding(addAmbient(state.audio, command.id, command.track, env))
+
+    case 'SET_AMBIENT':
+      return sounding({
+        ...state.audio,
+        ambient: state.audio.ambient.map((a) =>
+          a.id === command.id ? { ...a, ...command.changes } : a,
+        ),
+      })
+
+    case 'STOP_AMBIENT':
+      return sounding({
+        ...state.audio,
+        ambient: state.audio.ambient.filter((a) => a.id !== command.id),
+      })
   }
 }

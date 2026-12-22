@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { FadeSecondsSchema } from './fades'
 import { BUILTIN_EFFECTS, type EffectId } from './effect'
 
 /** What a file is, decided by its MIME type (or, for fonts, its extension) when it is uploaded. */
@@ -28,6 +29,33 @@ export const ROLE_KINDS: Record<AssetRole, readonly AssetKind[]> = {
 export const AssetIdSchema = z.string().min(1)
 export type AssetId = z.infer<typeof AssetIdSchema>
 
+export const MAX_TRACK_TAGS = 12
+
+/** Background sound: what a track is offered as, and how it plays unless a scene says otherwise. */
+export const TrackInfoSchema = z.object({
+  music: z.boolean(),
+  ambient: z.boolean(),
+  tags: z.array(z.string().trim().min(1).max(30)).max(MAX_TRACK_TAGS),
+  volume: z.int().min(0).max(100),
+  loop: z.boolean(),
+  loopStart: z.number().min(0),
+  loopEnd: z.number().min(0).nullable(),
+  /** null = the default of the settings. */
+  fadeSeconds: FadeSecondsSchema.nullable(),
+})
+export type TrackInfo = z.infer<typeof TrackInfoSchema>
+
+export const DEFAULT_TRACK_INFO: TrackInfo = {
+  music: true,
+  ambient: false,
+  tags: [],
+  volume: 100,
+  loop: true,
+  loopStart: 0,
+  loopEnd: null,
+  fadeSeconds: null,
+}
+
 /** A file in the library. The bytes are stored separately; this is what lists and pickers read. */
 export const AssetMetaSchema = z.object({
   id: AssetIdSchema,
@@ -42,6 +70,8 @@ export const AssetMetaSchema = z.object({
   /** Length of videos and audio, in milliseconds; null for images or when unknown. */
   durationMs: z.int().min(0).nullable(),
   createdAt: z.number(),
+  /** Only read on the music shelf, which holds ambient sounds too. Older files have none. */
+  track: TrackInfoSchema.default(DEFAULT_TRACK_INFO),
 })
 export type AssetMeta = z.infer<typeof AssetMetaSchema>
 

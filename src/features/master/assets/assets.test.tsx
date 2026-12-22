@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { library } from '@/app/library/library'
-import { battleStore } from '@/app/store'
-import { createEmptyBattle, createUnit } from '@/domain'
+import { battleStore, showStore } from '@/app/store'
+import { DEFAULT_PAUSES, NO_AUDIO, singleTrack, createEmptyBattle, createUnit } from '@/domain'
 
 import { renderMaster } from '../renderMaster.test-utils'
 
@@ -107,7 +107,7 @@ describe('asset library', () => {
       partyUnitIds: [],
       enemies: [],
       backgroundAssetId: null,
-      musicAssetId: theme.id,
+      audio: singleTrack(theme.id),
       layout: {},
       updatedAt: 0,
     })
@@ -118,7 +118,32 @@ describe('asset library', () => {
     expect(await within(row).findByText(/Usato in 1 punto/)).toBeInTheDocument()
     await user.click(within(row).getByRole('button', { name: 'Conferma: elimina' }))
     await waitFor(async () => expect(await library.listAssets()).toEqual([]))
-    expect((await library.listEncounters())[0]?.musicAssetId).toBeNull()
+    expect((await library.listEncounters())[0]?.audio).toEqual(NO_AUDIO)
+  })
+})
+
+describe('tracks of the library', () => {
+  it('sets what a track is for and how it plays', async () => {
+    await library.db.assets.clear()
+    const wind = await library.addAsset({ name: 'Vento', blob: ogg('v.ogg'), role: 'music' })
+    const user = userEvent.setup()
+    renderMaster('/master/audio')
+    const shelf = await screen.findByRole('region', { name: 'Musiche' })
+    const row = await within(shelf).findByRole('listitem', { name: 'Vento' })
+    await user.click(within(row).getByRole('button', { name: 'Impostazioni di Vento' }))
+    await user.type(within(row).getByLabelText('Inizio (s)'), '{Backspace}4.5')
+    await user.type(within(row).getByLabelText('Etichette'), 'notte, mare,{Enter}')
+    await user.click(within(row).getByRole('switch', { name: 'Usala come suono ambientale' }))
+    await waitFor(async () =>
+      expect((await library.getAsset(wind.id))?.track).toMatchObject({
+        music: true,
+        ambient: true,
+        loopStart: 4.5,
+        tags: ['notte', 'mare'],
+      }),
+    )
+    const ambient = screen.getByRole('region', { name: 'Suoni ambientali' })
+    expect(await within(ambient).findByRole('listitem', { name: 'Vento' })).toBeInTheDocument()
   })
 })
 
@@ -129,17 +154,46 @@ describe('live audio', () => {
     await library.db.assets.clear()
   })
 
-  it('changes track and volumes, and mutes the player screen', async () => {
+  it('mixes music and ambient sounds live, and mutes the player screen', async () => {
     const theme = await library.addAsset({ name: 'Tema', blob: ogg('tema.ogg'), role: 'music' })
+    const track = { music: false, ambient: true }
+    await library.addAsset({ name: 'Pioggia', blob: ogg('p.ogg'), role: 'music', track })
     const user = userEvent.setup()
     renderMaster('/master/battle')
-    await user.click(await screen.findByRole('button', { name: 'Audio dello schermo giocatori' }))
-    const panel = await screen.findByRole('dialog', { name: 'Audio dello schermo giocatori' })
-    await user.selectOptions(await within(panel).findByLabelText('Brano'), 'Tema')
-    expect(battleStore.getState().battle.presentation.audio.musicAssetId).toBe(theme.id)
+    await user.click(await screen.findByRole('button', { name: 'Mixer' }))
+    const panel = await screen.findByRole('dialog', { name: 'Mixer' })
+    await user.click(within(panel).getByRole('button', { name: "Un'altra musica" }))
+    await user.click(await within(panel).findByRole('button', { name: 'Tema' }))
+    const playing = () => showStore.getState().show.audio
+    expect(playing().music).toMatchObject({ assetId: theme.id, linkId: null })
+    const music = within(panel).getByRole('region', { name: 'Musica' })
+    fireEvent.change(within(music).getByLabelText('Volume'), { target: { value: '20' } })
+    expect(playing().music?.volume).toBe(20)
 
-    fireEvent.change(within(panel).getByLabelText('Volume musica'), { target: { value: '35' } })
-    expect(battleStore.getState().battle.presentation.audio.musicVolume).toBe(35)
+    // The same sound twice, each with its own settings.
+    const ambient = within(panel).getByRole('region', { name: 'Suoni ambientali' })
+    await user.click(within(ambient).getByRole('button', { name: 'Aggiungi suono' }))
+    await user.click(await within(ambient).findByRole('button', { name: 'Pioggia' }))
+    await user.click(within(ambient).getByRole('button', { name: 'Duplica Pioggia' }))
+    const [first, second] = within(ambient).getAllByRole('listitem', { name: 'Pioggia' })
+    await user.click(within(second!).getByRole('switch', { name: 'A intervalli casuali' }))
+    expect(playing().ambient.map((a) => a.pauses)).toEqual([null, DEFAULT_PAUSES])
+    await user.click(within(first!).getByRole('button', { name: 'Ferma Pioggia' }))
+    expect(playing().ambient).toHaveLength(1)
+
+    await user.click(within(music).getByRole('button', { name: 'Ferma musica' }))
+    expect(playing().music).toBeNull()
+
+    fireEvent.change(within(panel).getByRole('slider', { name: 'Musica' }), {
+      target: { value: '35' },
+    })
+    fireEvent.change(within(panel).getByRole('slider', { name: 'Ambientali' }), {
+      target: { value: '45' },
+    })
+    expect(battleStore.getState().battle.presentation.audio).toMatchObject({
+      musicVolume: 35,
+      ambientVolume: 45,
+    })
 
     await user.click(screen.getByRole('button', { name: 'Silenzia' }))
     expect(battleStore.getState().battle.presentation.audio.muted).toBe(true)

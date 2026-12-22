@@ -33,7 +33,7 @@ function videoScene(id: string, videoAudio: boolean) {
       order: 0,
       updatedAt: 0,
       media: { assetId: `${id}.mp4`, videoAudio, framing: DEFAULT_FRAMING },
-      audio: { ...base.audio, fadeSeconds: 3 },
+      fadeSeconds: 3,
     },
     DEFAULT_SHOW_DEFAULTS,
   )

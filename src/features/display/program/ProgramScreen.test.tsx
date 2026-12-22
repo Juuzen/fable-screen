@@ -36,7 +36,7 @@ const pictured = (id: string) =>
   scene(id, { media: { assetId: `${id}.png`, videoAudio: false, framing: DEFAULT_FRAMING } })
 
 const play = (...commands: ShowCommand[]): ShowState =>
-  commands.reduce(applyShowCommand, createEmptyShow())
+  commands.reduce((show, command) => applyShowCommand(show, command), createEmptyShow())
 
 const files = (id: string): ResolvedAsset | null =>
   id === 'gone.png' ? null : { url: `blob:${id}`, kind: id.endsWith('.mp4') ? 'video' : 'image' }

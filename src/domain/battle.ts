@@ -1,8 +1,9 @@
 import { z } from 'zod'
 
+import { AudioPlanSchema, MAX_VOLUME, SILENT_PLAN } from './audio'
 import { CombatantSchema, type Combatant, type CombatantId, type Side } from './combatant'
 import { OutcomeSchema } from './outcome'
-import { PictureFadeSchema } from './showDefaults'
+import { PictureFadeSchema } from './fades'
 
 export const ENEMY_PANEL_MODES = ['manual', 'auto'] as const
 export const MIN_AUTO_HIDE_SECONDS = 1
@@ -17,21 +18,20 @@ export const EnemyPanelSchema = z.object({
 })
 export type EnemyPanel = z.infer<typeof EnemyPanelSchema>
 
-export const MAX_VOLUME = 100
-
-/** What the Display plays. Music only runs while the battle is active. */
+/** The mixer of the player screen: one volume per channel, and one over all of them. */
 export const AudioSettingsSchema = z.object({
-  /** Current track (the scene's, or changed live); null = silence. */
-  musicAssetId: z.string().min(1).nullable(),
+  masterVolume: z.int().min(0).max(MAX_VOLUME),
   musicVolume: z.int().min(0).max(MAX_VOLUME),
+  ambientVolume: z.int().min(0).max(MAX_VOLUME),
   sfxVolume: z.int().min(0).max(MAX_VOLUME),
   muted: z.boolean(),
 })
 export type AudioSettings = z.infer<typeof AudioSettingsSchema>
 
 export const createDefaultAudio = (): AudioSettings => ({
-  musicAssetId: null,
+  masterVolume: 100,
   musicVolume: 70,
+  ambientVolume: 70,
   sfxVolume: 80,
   muted: false,
 })
@@ -63,6 +63,8 @@ export const BattleStateSchema = z
     /** Display order: array order within each side. */
     combatants: z.array(CombatantSchema),
     presentation: PresentationSchema,
+    /** The encounter's music and ambient sounds, heard once the battle takes the screen. */
+    audio: AudioPlanSchema,
     /** Crossfade when the battle takes the screen, already resolved; null = the default. */
     fadeSeconds: PictureFadeSchema.nullable(),
     /** How the battle ended: set only in the ended phase. */
@@ -96,6 +98,7 @@ export function createEmptyBattle(name = ''): BattleState {
     presentation: createDefaultPresentation(),
     outcome: null,
     fadeSeconds: null,
+    audio: SILENT_PLAN,
   }
 }
 

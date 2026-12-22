@@ -81,9 +81,13 @@ export function Popover({
       }
     }
     update()
+    // The panel may grow while open (a list getting longer): it must stay on the screen.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+    for (const child of panel.current?.children ?? []) observer?.observe(child)
     window.addEventListener('resize', update)
     window.addEventListener('scroll', update, true)
     return () => {
+      observer?.disconnect()
       window.removeEventListener('resize', update)
       window.removeEventListener('scroll', update, true)
     }

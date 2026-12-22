@@ -1,7 +1,9 @@
 import {
   AssetMetaSchema,
+  DEFAULT_TRACK_INFO,
   classifyFile,
   fitsRole,
+  TrackInfoSchema,
   assetsIn,
   mapAreaAssets,
   mapEffectAssets,
@@ -12,6 +14,9 @@ import {
   type AssetId,
   type AssetMeta,
   type AssetRole,
+  type SceneAudio,
+  type TrackInfo,
+  type TrackSource,
 } from '@/domain'
 import type { LibraryDb } from '@/infra/library/libraryDb'
 
@@ -29,6 +34,8 @@ export type NewAsset = {
   width?: number | null
   height?: number | null
   durationMs?: number | null
+  /** On the music shelf: what it is offered as. Music when left out. */
+  track?: Partial<TrackInfo>
 }
 
 /** unsupported: not an image, video, audio or font file. wrongShelf: e.g. a song as a sprite. */
@@ -70,6 +77,7 @@ export function createAssetLibrary(
         height: input.height ?? null,
         durationMs: input.durationMs ?? null,
         createdAt: now(),
+        track: { ...DEFAULT_TRACK_INFO, ...input.track },
       })
       const data = await input.blob.arrayBuffer()
       await db.transaction('rw', db.assets, db.assetBlobs, async () => {
@@ -92,9 +100,25 @@ export function createAssetLibrary(
       return row ? validRows([row], AssetMetaSchema, 'asset')[0] : undefined
     },
 
+    /** What an AudioPlan needs to know about the files of a scene's sound. */
+    async audioSources(audio: SceneAudio): Promise<Map<AssetId, TrackSource>> {
+      const ids = [...audio.music, ...audio.ambient].map((link) => link.assetId)
+      const rows = await db.assets.bulkGet([...new Set(ids)])
+      const found = validRows(rows.filter(Boolean), AssetMetaSchema, 'asset')
+      return new Map(found.map((a) => [a.id, a]))
+    },
+
     async getAssetBlob(id: AssetId): Promise<Blob | undefined> {
       const row = await db.assetBlobs.get(id)
       return row ? new Blob([row.data], { type: row.mime }) : undefined
+    },
+
+    /** What a track is used for and how it plays, wherever nothing else is said. */
+    async updateTrack(id: AssetId, changes: Partial<TrackInfo>): Promise<void> {
+      const asset = await this.getAsset(id)
+      if (!asset) return
+      const track = TrackInfoSchema.parse({ ...asset.track, ...changes })
+      await db.assets.update(id, { track })
     },
 
     async renameAsset(id: AssetId, name: string): Promise<void> {

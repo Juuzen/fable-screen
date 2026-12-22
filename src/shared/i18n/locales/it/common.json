@@ -259,7 +259,7 @@
       "title": "Audio",
       "intro": "Musiche ed effetti sonori. Si sentono dallo schermo giocatori.",
       "music": "Musiche",
-      "musicHint": "Per le scene (partono con la battaglia, in loop) e per il cambio brano dal vivo.",
+      "musicHint": "Per le scene e gli incontri, una alla volta. Volume, loop e dissolvenza di ogni traccia valgono ovunque non ne indichi altri.",
       "sfx": "Effetti sonori",
       "sfxHint": "Per le abilità, gli effetti visivi e i suoni di sistema.",
       "system": "Suoni di sistema",
@@ -295,16 +295,7 @@
       "duration": "{{s}} s"
     },
     "liveAudio": {
-      "title": "Audio",
-      "trigger": "Audio dello schermo giocatori",
-      "track": "Brano",
-      "noTrack": "Silenzio",
-      "noMusic": "Nessuna musica: caricala nella sezione Audio.",
-      "trackHint": "Il cambio avviene in dissolvenza. La musica suona solo a battaglia iniziata.",
-      "music": "Volume musica",
-      "sfx": "Volume effetti",
       "mute": "Silenzia",
-      "unmute": "Riattiva audio",
       "muteHint": "Silenzia o riattiva lo schermo giocatori"
     }
   },
@@ -459,8 +450,7 @@
       "missing": "Scheda eliminata"
     },
     "ambience": {
-      "background": "Sfondo",
-      "music": "Musica"
+      "background": "Sfondo"
     },
     "layout": {
       "title": "Anteprima live",
@@ -707,10 +697,11 @@
       "music": "Musica",
       "noMusic": "Nessuna musica",
       "videoSound": "Suono del video",
-      "volumes": "Volumi",
       "blackoutAudio": "Anche la musica",
       "blackoutAudioHint": "Con lo schermo nero sfuma anche la musica; gli effetti restano.",
-      "nothing": "Niente in onda"
+      "nothing": "Niente in onda",
+      "ambient_one": "{{count}} suono ambientale",
+      "ambient_other": "{{count}} suoni ambientali"
     }
   },
   "sceneEditor": {
@@ -729,14 +720,9 @@
     "transitionHint": "Quanto dura il passaggio quando questa va in onda, qualunque cosa ci fosse prima.",
     "liveHint": "Le modifiche arrivano subito sullo schermo dei giocatori.",
     "default": "Predefinita ({{value}})",
-    "audio": "Musica",
-    "music": "Musica della scena",
-    "musicHint": "Gira in loop finché la scena è in onda. Se la scena dopo ha la stessa traccia, continua senza interruzioni; se non ne ha, sfuma.",
     "videoSound": "Suono del video",
     "videoSoundHint": "Il video suona insieme alla musica, con gli stessi volumi e le stesse dissolvenze.",
-    "noFade": "Nessuna",
-    "musicFade": "Dissolvenza della musica",
-    "musicFadeHint": "Quanto dura il passaggio dalla musica di prima a questa. Se la scena dopo non ha musica, questa sfuma nello stesso tempo."
+    "noFade": "Nessuna"
   },
   "settings": {
     "intro": "Valori predefiniti di immagini e musica delle scene, backup e trasferimento della libreria e, nell'app desktop, il monitor dello schermo giocatori.",
@@ -747,7 +733,7 @@
     "displayHint": "Il monitor su cui si apre lo schermo giocatori, a tutto schermo.",
     "music": "Musica delle scene",
     "musicHint": "Vale per ogni scena che non ne indica una propria.",
-    "musicFade": "Dissolvenza della musica"
+    "musicFade": "Dissolvenza di musica e suoni ambientali"
   },
   "texts": {
     "untitled": "Testo senza parole",
@@ -934,5 +920,53 @@
     "flipY": "Ribalta in verticale",
     "reset": "Ripristina",
     "custom": "Inquadratura modificata."
+  },
+  "audio": {
+    "title": "Audio",
+    "music": "Musica",
+    "musicHint": "Ne suona una alla volta. Quella con la stella parte da sola; le altre le scegli dal vivo, dal mixer.",
+    "ambient": "Suoni ambientali",
+    "ambientHint": "Pioggia, folla, vento: partono tutti insieme e suonano in parallelo. Puoi aggiungere lo stesso suono più volte.",
+    "addMusic": "Aggiungi musica",
+    "addAmbient": "Aggiungi suono",
+    "playOther": "Un'altra musica",
+    "startsWith": "{{name}} parte da sola",
+    "startsWithHint": "Parte da sola con la scena",
+    "volume": "Volume",
+    "settings": "Impostazioni",
+    "settingsOf": "Impostazioni di {{name}}",
+    "remove": "Togli {{name}}",
+    "asInLibrary": "Come nella libreria",
+    "fade": "Dissolvenza",
+    "loop": "In loop",
+    "loopStart": "Inizio (s)",
+    "loopEnd": "Fine (s)",
+    "loopEndOfFile": "fine",
+    "loopWrong": "La fine del loop viene prima dell'inizio: si ripete tutta la traccia.",
+    "pauses": "A intervalli casuali",
+    "pauseMin": "Pausa min (s)",
+    "pauseMax": "Pausa max (s)",
+    "noMusic": "Nessuna musica in corso.",
+    "noAmbient": "Nessun suono ambientale in corso.",
+    "stopMusic": "Ferma musica",
+    "stop": "Ferma {{name}}",
+    "duplicate": "Duplica {{name}}",
+    "save": "Salva nella scena",
+    "saveHint": "Senza salvare, le modifiche si perdono al cambio di scena.",
+    "saved": "Salvato: la scena tornerà a suonare così.",
+    "mixer": "Mixer",
+    "mixerHint": "Volumi, musica e suoni ambientali",
+    "channels": {
+      "master": "Principale",
+      "music": "Musica",
+      "ambient": "Ambientali",
+      "sfx": "Effetti sonori"
+    },
+    "useMusic": "Usala come musica",
+    "useAmbient": "Usala come suono ambientale",
+    "tags": "Etichette",
+    "tagsPlaceholder": "Es. porto, notte, tensione",
+    "ambientShelf": "Suoni ambientali",
+    "ambientShelfHint": "Sottofondi delle scene, anche più d'uno insieme. Una traccia può stare sia qui sia nella musica: lo scegli nelle sue impostazioni."
   }
 }

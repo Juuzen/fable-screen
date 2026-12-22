@@ -259,7 +259,7 @@
       "title": "Audio",
       "intro": "Music and sound effects. They play from the player screen.",
       "music": "Music",
-      "musicHint": "For scenes (they start with the battle and loop) and for live track changes.",
+      "musicHint": "For scenes and encounters, one at a time. Each track's volume, loop and fade apply wherever you set no others.",
       "sfx": "Sound effects",
       "sfxHint": "For abilities, visual effects and system sounds.",
       "system": "System sounds",
@@ -295,16 +295,7 @@
       "duration": "{{s}} s"
     },
     "liveAudio": {
-      "title": "Audio",
-      "trigger": "Player screen audio",
-      "track": "Track",
-      "noTrack": "Silence",
-      "noMusic": "No music yet: upload some in the Audio section.",
-      "trackHint": "Tracks change with a crossfade. Music only plays once the battle has started.",
-      "music": "Music volume",
-      "sfx": "Effects volume",
       "mute": "Mute",
-      "unmute": "Unmute",
       "muteHint": "Mute or unmute the player screen"
     }
   },
@@ -459,8 +450,7 @@
       "missing": "Deleted sheet"
     },
     "ambience": {
-      "background": "Background",
-      "music": "Music"
+      "background": "Background"
     },
     "layout": {
       "title": "Live preview",
@@ -707,10 +697,11 @@
       "music": "Music",
       "noMusic": "No music",
       "videoSound": "Video sound",
-      "volumes": "Volumes",
       "blackoutAudio": "Music too",
       "blackoutAudioHint": "The black screen fades the music out too; effects stay.",
-      "nothing": "Nothing on air"
+      "nothing": "Nothing on air",
+      "ambient_one": "{{count}} ambient sound",
+      "ambient_other": "{{count}} ambient sounds"
     }
   },
   "sceneEditor": {
@@ -729,14 +720,9 @@
     "transitionHint": "How long the change takes when this goes on air, whatever was there before.",
     "liveHint": "Changes reach the player screen at once.",
     "default": "Default ({{value}})",
-    "audio": "Music",
-    "music": "Scene music",
-    "musicHint": "Loops while the scene is on air. If the next scene has the same track it carries on without a break; if it has none, it fades out.",
     "videoSound": "Video sound",
     "videoSoundHint": "The video plays its sound along with the music, at the same volumes and with the same fades.",
-    "noFade": "None",
-    "musicFade": "Music fade",
-    "musicFadeHint": "How long the change from the previous music to this one takes. If the next scene has no music, this one fades out over the same time."
+    "noFade": "None"
   },
   "settings": {
     "intro": "Default picture and music timings of the scenes, backup and transfer of the library and, in the desktop app, the monitor of the player screen.",
@@ -747,7 +733,7 @@
     "displayHint": "The monitor the player screen opens on, full screen.",
     "music": "Scene music",
     "musicHint": "Used by every scene that sets none of its own.",
-    "musicFade": "Music fade"
+    "musicFade": "Fade of music and ambient sounds"
   },
   "texts": {
     "untitled": "Text without words",
@@ -934,5 +920,53 @@
     "flipY": "Flip vertically",
     "reset": "Reset",
     "custom": "Framing changed."
+  },
+  "audio": {
+    "title": "Audio",
+    "music": "Music",
+    "musicHint": "One plays at a time. The starred one starts by itself; pick the others live, from the mixer.",
+    "ambient": "Ambient sounds",
+    "ambientHint": "Rain, a crowd, wind: they all start together and play in parallel. You can add the same sound more than once.",
+    "addMusic": "Add music",
+    "addAmbient": "Add sound",
+    "playOther": "Other music",
+    "startsWith": "{{name}} starts by itself",
+    "startsWithHint": "Starts by itself with the scene",
+    "volume": "Volume",
+    "settings": "Settings",
+    "settingsOf": "Settings of {{name}}",
+    "remove": "Remove {{name}}",
+    "asInLibrary": "As in the library",
+    "fade": "Fade",
+    "loop": "Loop",
+    "loopStart": "Start (s)",
+    "loopEnd": "End (s)",
+    "loopEndOfFile": "end",
+    "loopWrong": "The loop ends before it starts: the whole track repeats.",
+    "pauses": "At random intervals",
+    "pauseMin": "Min pause (s)",
+    "pauseMax": "Max pause (s)",
+    "noMusic": "No music playing.",
+    "noAmbient": "No ambient sound playing.",
+    "stopMusic": "Stop music",
+    "stop": "Stop {{name}}",
+    "duplicate": "Duplicate {{name}}",
+    "save": "Save in the scene",
+    "saveHint": "Unsaved changes are lost when the scene changes.",
+    "saved": "Saved: the scene will sound like this again.",
+    "mixer": "Mixer",
+    "mixerHint": "Volumes, music and ambient sounds",
+    "channels": {
+      "master": "Master",
+      "music": "Music",
+      "ambient": "Ambient",
+      "sfx": "Sound effects"
+    },
+    "useMusic": "Use as music",
+    "useAmbient": "Use as ambient sound",
+    "tags": "Tags",
+    "tagsPlaceholder": "E.g. harbour, night, tension",
+    "ambientShelf": "Ambient sounds",
+    "ambientShelfHint": "Backgrounds of the scenes, several at once. A track can be both here and in the music: choose it in its settings."
   }
 }

@@ -154,10 +154,14 @@ function BattlePreview({ scene }: { scene: Encounter }) {
 /** Name, one fact (timing or line-up) and the way to the editor. */
 function SceneFacts({ scene, children }: { scene: Scene; children: string }) {
   const { t } = useTranslation()
-  const trackId = scene.kind === 'narrative' ? scene.audio.assetId : scene.musicAssetId
-  const track = useAssetMeta(trackId)?.name
+  const { music, defaultMusicId, ambient } = scene.audio
+  const track = useAssetMeta(music.find((m) => m.id === defaultMusicId)?.assetId ?? null)?.name
   const videoSound = scene.kind === 'narrative' && (scene.media?.videoAudio ?? false)
-  const sound = [track, videoSound ? t('stage.onAir.videoSound') : null].filter(Boolean)
+  const sound = [
+    track,
+    ambient.length > 0 ? t('stage.onAir.ambient', { count: ambient.length }) : null,
+    videoSound ? t('stage.onAir.videoSound') : null,
+  ].filter(Boolean)
   return (
     <div className="flex min-w-0 flex-col">
       <div className="flex items-start justify-between gap-3">

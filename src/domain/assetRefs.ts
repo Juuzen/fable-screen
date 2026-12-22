@@ -1,5 +1,6 @@
 import type { Area } from './area'
 import type { AssetId, CustomEffect, SoundSettings } from './asset'
+import type { MusicLink, SceneAudio } from './audio'
 import { isEncounter, type Scene } from './scene'
 import type { ShowDefaults } from './showDefaults'
 import { DEFAULT_FONT_ID, fontAssetId, fontAssetRef, type FontId } from './text'
@@ -22,6 +23,21 @@ function tracked(map: MapAsset) {
       const next = map(id)
       if (next !== id) changed = true
       return next
+    },
+    /** Links to a dropped file go with it. */
+    audio(audio: SceneAudio): SceneAudio {
+      const links = <L extends MusicLink>(all: readonly L[]) =>
+        all.flatMap((link) => {
+          const assetId = this.ref(link.assetId)
+          return assetId ? [{ ...link, assetId }] : []
+        })
+      const music = links(audio.music)
+      const kept = music.some((m) => m.id === audio.defaultMusicId)
+      return {
+        music,
+        defaultMusicId: kept ? audio.defaultMusicId : null,
+        ambient: links(audio.ambient),
+      }
     },
     /** null when the font was an uploaded one and is dropped. */
     font(id: FontId): FontId | null {
@@ -46,14 +62,14 @@ export function mapSceneAssets(scene: Scene, map: MapAsset): Scene {
     return result<Scene>(scene, {
       ...scene,
       backgroundAssetId: ref(scene.backgroundAssetId),
-      musicAssetId: ref(scene.musicAssetId),
+      audio: refs.audio(scene.audio),
     })
   }
   const pictureId = ref(scene.media?.assetId)
   return result<Scene>(scene, {
     ...scene,
     media: scene.media && pictureId ? { ...scene.media, assetId: pictureId } : null,
-    audio: { ...scene.audio, assetId: ref(scene.audio.assetId) },
+    audio: refs.audio(scene.audio),
     heading: {
       ...scene.heading,
       fontId: scene.heading.fontId && refs.font(scene.heading.fontId),

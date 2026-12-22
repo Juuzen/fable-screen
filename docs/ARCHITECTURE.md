@@ -417,6 +417,17 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 - **Tempi**: il ritardo di comparsa lo applica il Display, una volta per messa in onda; quando un titolo temporizzato va via lo decide il Master (`textAutoHide`: ritardo + dissolvenza + permanenza). Al cambio di scena il titolo svanisce insieme al resto.
 - Scene e impostazioni precedenti si leggono senza migrazione: i campi nuovi hanno un valore predefinito nello schema.
 
+## Audio (fase 22)
+
+- **Tre livelli** (`domain/audio.ts`): la traccia nella libreria (`AssetMeta.track`: uso come musica o ambientale, etichette, volume, loop, dissolvenza) → il collegamento della scena o dell'incontro (`SceneAudio`, solo ciò che cambia) → ciò che suona adesso (`LiveAudio`). `resolveAudio` unisce i primi due in un `AudioPlan`, che viaggia con la scena in onda e con la battaglia.
+- **Stato autorevole**: `ShowState.audio` contiene la musica in corso e le istanze ambientali; il Display esegue e basta. Un nuovo `run` significa ripartire, anche con la stessa traccia.
+- **Cambi di contesto** (`enterPlan`, pura): restano la musica se è quella predefinita di entrambe le parti e gli ambientali collegati a entrambe, contando le copie. Tornando da un incontro la musica riparte sempre. `updatePlan` applica alla scena in onda solo ciò che è cambiato nella modifica, senza toccare le regolazioni dal vivo.
+- **Caso e tempo** arrivano da fuori (`AudioEnv`): lo sfasamento delle copie e il seme delle pause si decidono nel Master.
+- **Motore** (`infra/audio`): quattro canali; le tracce si decodificano in memoria (loop esatti al campione), quelle oltre 5 minuti si leggono in streaming, con un possibile minuscolo stacco al loop. Una musica nuova sfuma quella di prima solo quando è pronta.
+- **Mixer** (`master/audio/Mixer`), dalla Regia e dalla Battaglia. "Salva nella scena" scrive sulla scena in onda ciò che suona; gli incontri non cambiano mai dal vivo.
+- La musica di fine battaglia la avvia il Master (`battleLink`), come ogni altra.
+- **Migrazioni**: Dexie v6, battaglia v11, show v3, protocollo v4, `.fable` v3 (legge v1 e v2).
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -442,3 +453,4 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 | 19   | Refactor: riferimenti ai file in un solo punto, libreria divisa per entità, hook dei file nel livello `app`, rimozione del codice morto                                          | ✅    |
 | 20   | Incontri con una sezione propria e area facoltativa, richiamo rapido dalla Regia, scene senza area, duplicazione, dissolvenza unica, via la schermata di attesa                  | ✅    |
 | 21   | Inquadratura dell'immagine con editor a tutta finestra, blocco titolo e sottotitolo con posizione, stile, ritardo e permanenza                                                   | ✅    |
+| 22   | Più musiche per scena, suoni ambientali con copie e pause casuali, punti di loop, mixer a quattro canali, "Salva nella scena"                                                    | ✅    |

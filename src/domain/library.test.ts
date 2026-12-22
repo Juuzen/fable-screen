@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { SILENT_PLAN } from './audio'
 import { applyCommand, type BattleCommand } from './commands'
 import { createEmptyBattle, type BattleState } from './battle'
 import { createCombatant } from './combatant'
@@ -155,7 +156,7 @@ describe('DEPLOY and LOAD_ENCOUNTER', () => {
       fadeSeconds: null,
       name: ' Agguato al porto ',
       backgroundAssetId: 'bg-porto',
-      musicAssetId: 'battle-theme',
+      audio: SILENT_PLAN,
       combatants,
     })
     expect(state).toMatchObject({

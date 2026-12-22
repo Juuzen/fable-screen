@@ -3,6 +3,7 @@ import {
   createEmptyShow,
   DEFAULT_FRAMING,
   EMPTY_HEADING,
+  NO_AUDIO,
   DEFAULT_SHOW_DEFAULTS,
   resolveLiveScene,
   type LiveScene,
@@ -63,7 +64,7 @@ function demoScene(id: string, name: string, picture: string, fadeSeconds: numbe
     media: { assetId: picture, videoAudio: false, framing: DEFAULT_FRAMING },
     heading: EMPTY_HEADING,
     texts: [],
-    audio: { assetId: null, fadeSeconds: null },
+    audio: NO_AUDIO,
     fadeSeconds,
   }
   return resolveLiveScene(scene, DEFAULT_SHOW_DEFAULTS)

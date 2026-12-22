@@ -16,6 +16,7 @@ import { TextField } from '@/shared/ui/fields'
 
 import { SELECT } from '../action/pickers'
 import { AssetPicker } from '../assets/AssetPicker'
+import { AudioSection } from '../audio/AudioSection'
 import { useAutosave } from '../library/useAutosave'
 import { SaveIndicator } from '../library/SaveIndicator'
 import { SceneLayoutEditor } from './layout/SceneLayoutEditor'
@@ -58,18 +59,18 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
     partyUnitIds: scene.partyUnitIds,
     enemies: scene.enemies,
     backgroundAssetId: scene.backgroundAssetId,
-    musicAssetId: scene.musicAssetId,
+    audio: scene.audio,
     layout: scene.layout,
     fadeSeconds: scene.fadeSeconds,
   }))
   const [editingLayout, setEditingLayout] = useState(false)
   const set = (changes: Partial<typeof draft>) => setDraft((d) => ({ ...d, ...changes }))
   // A file deleted from the library is cleared here too.
-  const files = { bg: scene.backgroundAssetId, music: scene.musicAssetId }
-  const [seenFiles, setSeenFiles] = useState(files)
-  if (seenFiles.bg !== files.bg || seenFiles.music !== files.music) {
-    setSeenFiles(files)
-    set({ backgroundAssetId: files.bg, musicAssetId: files.music })
+  const background = scene.backgroundAssetId
+  const [seenBackground, setSeenBackground] = useState(background)
+  if (seenBackground !== background) {
+    setSeenBackground(background)
+    set({ backgroundAssetId: background })
   }
 
   const parsed = EncounterSchema.safeParse({ ...scene, ...draft, updatedAt: 0 })
@@ -168,12 +169,6 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
             value={draft.backgroundAssetId}
             onChange={(backgroundAssetId) => set({ backgroundAssetId })}
           />
-          <AssetPicker
-            role="music"
-            label={t('scenes.ambience.music')}
-            value={draft.musicAssetId}
-            onChange={(musicAssetId) => set({ musicAssetId })}
-          />
           <SecondsSelect
             label={t('sceneEditor.transition')}
             value={draft.fadeSeconds}
@@ -184,6 +179,14 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
             className="max-w-xs"
           />
         </div>
+      </Section>
+
+      <Section title={t('audio.title')}>
+        <AudioSection
+          audio={draft.audio}
+          defaultFade={defaults.musicFadeSeconds}
+          onChange={(audio) => set({ audio })}
+        />
       </Section>
 
       <Section title={t('scenes.sections.layout')}>

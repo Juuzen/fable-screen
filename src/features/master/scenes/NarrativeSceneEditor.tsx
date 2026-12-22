@@ -20,12 +20,13 @@ import { Button } from '@/shared/ui/Button'
 import { TextField, Toggle } from '@/shared/ui/fields'
 
 import { AssetPicker } from '../assets/AssetPicker'
+import { AudioSection } from '../audio/AudioSection'
 import { useAutosave } from '../library/useAutosave'
 import { SaveIndicator } from '../library/SaveIndicator'
 import { FramingEditor } from './framing/FramingEditor'
 import { HeadingSection } from './heading/HeadingSection'
 import { SceneActions } from './SceneActions'
-import { FADE_CHOICES, PICTURE_FADE_CHOICES } from './secondsChoices'
+import { PICTURE_FADE_CHOICES } from './secondsChoices'
 import { SecondsSelect } from './SecondsSelect'
 import { TextsSection } from './texts/TextsSection'
 import { TextStage } from './texts/TextStage'
@@ -38,7 +39,7 @@ type Props = {
 
 /**
  * A narrative scene: its name, its picture (image, animated GIF or looping video), how it
- * crossfades in, its texts and its music with its fade. Saves by itself; the stage beside it
+ * crossfades in, its texts and its sound. Saves by itself; the stage beside it
  * is what the players would see, and where the texts are placed.
  */
 export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props) {
@@ -54,8 +55,6 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
   }))
   const [textId, setTextId] = useState<string | null>(() => scene.texts[0]?.id ?? null)
   const set = (changes: Partial<typeof draft>) => setDraft((d) => ({ ...d, ...changes }))
-  const setAudio = (changes: Partial<typeof draft.audio>) =>
-    setDraft((d) => ({ ...d, audio: { ...d.audio, ...changes } }))
   // A file deleted from the library is cleared here too.
   const file = scene.media?.assetId ?? null
   const [seenFile, setSeenFile] = useState(file)
@@ -63,17 +62,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
     setSeenFile(file)
     set({ media: scene.media })
   }
-  const track = scene.audio.assetId
-  const [seenTrack, setSeenTrack] = useState(track)
-  if (seenTrack !== track) {
-    setSeenTrack(track)
-    setAudio({ assetId: track })
-  }
   const isVideo = useAssetMeta(draft.media?.assetId ?? null)?.kind === 'video'
-  const videoSound = isVideo && (draft.media?.videoAudio ?? false)
-  // The fade only matters when there is something to hear.
-  const audible = draft.audio.assetId !== null || videoSound
-
   const parsed = NarrativeSceneSchema.safeParse({ ...scene, ...draft, updatedAt: 0 })
   const status = useAutosave(parsed.success ? parsed.data : null, library.saveScene)
   const nameMissing = draft.name.trim() === ''
@@ -164,17 +153,13 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
           className="flex flex-col gap-4 border-t border-slate-800 pt-6"
         >
           <h3 id={`music-${scene.id}`} className="font-display text-lg font-semibold tracking-wide">
-            {t('sceneEditor.audio')}
+            {t('audio.title')}
           </h3>
-          <div className="flex flex-col gap-1.5">
-            <AssetPicker
-              role="music"
-              label={t('sceneEditor.music')}
-              value={draft.audio.assetId}
-              onChange={(assetId) => setAudio({ assetId })}
-            />
-            <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.musicHint')}</p>
-          </div>
+          <AudioSection
+            audio={draft.audio}
+            defaultFade={defaults.musicFadeSeconds}
+            onChange={(audio) => set({ audio })}
+          />
           {isVideo && draft.media && (
             <Toggle
               label={t('sceneEditor.videoSound')}
@@ -184,20 +169,6 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
                 draft.media && set({ media: { ...draft.media, videoAudio } })
               }
             />
-          )}
-          {audible && (
-            <div className="flex flex-col gap-2">
-              <SecondsSelect
-                label={t('sceneEditor.musicFade')}
-                value={draft.audio.fadeSeconds}
-                onChange={(fadeSeconds) => setAudio({ fadeSeconds })}
-                choices={FADE_CHOICES}
-                zeroLabel={t('sceneEditor.noFade')}
-                defaultSeconds={defaults.musicFadeSeconds}
-                className="max-w-xs"
-              />
-              <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.musicFadeHint')}</p>
-            </div>
           )}
         </section>
 

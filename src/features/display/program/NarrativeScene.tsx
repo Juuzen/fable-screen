@@ -23,7 +23,7 @@ export function NarrativeScene({ scene, onReady }: Props) {
   const nothingToLoad = asset !== undefined && picture === null
   // A video may bring its own sound, on the player screen only.
   const withSound = picture?.kind === 'video' && (scene.media?.videoAudio ?? false)
-  const videoSound = useVideoSound(withSound ? scene.audio.fadeSeconds : null)
+  const videoSound = useVideoSound(withSound ? scene.fadeSeconds : null)
 
   useEffect(() => {
     if (nothingToLoad) onReady?.()

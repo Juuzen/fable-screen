@@ -2,6 +2,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  singleTrack,
   DEFAULT_FRAMING,
   createEncounter,
   createDefaultSoundSettings,
@@ -105,7 +106,7 @@ async function seedPorto(lib: Library) {
     {
       ...molo,
       media: { assetId: dawn.id, videoAudio: false, framing: DEFAULT_FRAMING },
-      audio: { ...molo.audio, assetId: theme.id },
+      audio: singleTrack(theme.id),
       texts: [
         {
           ...createTextOverlay('title', 'Porto di Nerea'),
@@ -225,7 +226,7 @@ describe('import', () => {
     const scenes = await target.listScenes(area.id)
     const molo = scenes.find((s) => s.name === 'Il molo') as NarrativeScene
     expect((await target.getAsset(molo.media!.assetId))?.name).toBe('Alba')
-    expect((await target.getAsset(molo.audio.assetId!))?.name).toBe('Tema')
+    expect((await target.getAsset(molo.audio.music[0]!.assetId))?.name).toBe('Tema')
     const fontRef = molo.texts[0]!.style.fontId
     expect((await target.getAsset(fontRef.slice('asset:'.length)))?.name).toBe('Pergamena')
 
@@ -315,7 +316,7 @@ describe('reading a .fable file', () => {
       areaId: 'porto',
       order: 0,
       updatedAt: 0,
-      audio: { assetId: null, fadeInSeconds: 1, fadeOutSeconds: null, crossfadeSeconds: 5 },
+      audio: { assetId: 'sea', fadeInSeconds: 1, fadeOutSeconds: null, crossfadeSeconds: 5 },
       transitionSeconds: 3,
       fadeSeconds: undefined,
     }
@@ -333,7 +334,10 @@ describe('reading a .fable file', () => {
       settings: { sounds: createDefaultSoundSettings(), show },
     }
     const { manifest } = unpackFable(zipSync({ 'manifest.json': strToU8(JSON.stringify(old)) }))
-    expect(manifest.scenes[0]).toMatchObject({ fadeSeconds: 3, audio: { fadeSeconds: 5 } })
+    expect(manifest.scenes[0]).toMatchObject({
+      fadeSeconds: 3,
+      audio: singleTrack('sea', { fadeSeconds: 5 }),
+    })
     expect(manifest.settings?.show).toMatchObject({ fadeSeconds: 2, musicFadeSeconds: 7 })
   })
 

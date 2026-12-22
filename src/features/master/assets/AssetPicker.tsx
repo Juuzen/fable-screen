@@ -38,21 +38,28 @@ export function PreviewButton({ asset }: { asset: Pick<AssetMeta, 'id' | 'name'>
 }
 
 /** Library files of one shelf, searchable; picking one closes the panel. */
-function LibraryChooser({
+export function LibraryChooser({
   role,
+  use = 'music',
   value,
   onPick,
 }: {
   role: AssetRole
+  /** On the music shelf: music, or ambient sounds. */
+  use?: 'music' | 'ambient'
   value: string | null
   onPick: (id: string) => void
 }) {
   const { t } = useTranslation()
-  const assets = useAssets(role)
+  const shelf = useAssets(role)
+  const assets = role === 'music' ? shelf?.filter((a) => a.track[use]) : shelf
   const [query, setQuery] = useState('')
   const visual = !ROLE_KINDS[role].includes('audio')
   if (!assets) return null
-  const shown = assets.filter((a) => a.name.toLowerCase().includes(query.trim().toLowerCase()))
+  const wanted = query.trim().toLowerCase()
+  const shown = assets.filter((a) =>
+    [a.name, ...a.track.tags].some((text) => text.toLowerCase().includes(wanted)),
+  )
 
   return (
     <div className="flex flex-col gap-3">

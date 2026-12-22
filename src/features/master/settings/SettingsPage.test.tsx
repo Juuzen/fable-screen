@@ -22,7 +22,10 @@ describe('Settings', () => {
 
   it('saves the default fade of the music', async () => {
     renderMaster('/master/settings')
-    await userEvent.selectOptions(await screen.findByLabelText('Dissolvenza della musica'), '5 s')
+    await userEvent.selectOptions(
+      await screen.findByLabelText('Dissolvenza di musica e suoni ambientali'),
+      '5 s',
+    )
     await waitFor(async () => expect((await library.getShowDefaults()).musicFadeSeconds).toBe(5))
   })
 

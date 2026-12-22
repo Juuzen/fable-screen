@@ -1,21 +1,26 @@
-/** The fade used when nothing says otherwise (battle music). */
-export const DEFAULT_MUSIC_FADE_SECONDS = 1.5
+import type { AmbientInstance, AssetId, PlayingMusic } from '@/domain'
+
+import {
+  bufferDeck,
+  createVoice,
+  seededRandom,
+  streamDeck,
+  type Voice,
+  type VoiceSettings,
+} from './voices'
+
+/** Longer tracks stream: decoded, a minute of stereo sound takes about 20 MB. */
+export const MAX_DECODED_SECONDS = 300
+/** A volume changed on something playing gets there over this time, without a jump. */
+export const VOLUME_RAMP_SECONDS = 0.3
 
 export type AudioLevels = {
   /** 0–100, as in the battle's audio settings. */
+  master: number
   music: number
+  ambient: number
   sfx: number
   muted: boolean
-}
-
-export type MusicOptions = {
-  /** A fanfare plays once; music loops. */
-  loop?: boolean
-  /**
-   * The track's one fade, in seconds: it rises over it, and the track it replaces sinks over it
-   * too. When silence follows, the track leaves with this same fade.
-   */
-  fade?: number
 }
 
 /** A media element playing through the music channel; release() fades it out and lets go. */
@@ -26,29 +31,22 @@ export type AudioEngine = {
   unlock: () => void
   setLevels: (levels: AudioLevels) => void
   /**
-   * Moves the music to a track (null: silence). The same track keeps playing, taking on the
-   * new fade.
+   * The music that should be playing (null: silence). A new run crossfades over its own fade,
+   * once its file is ready; the same run only takes on its new settings.
    */
-  playMusic: (assetId: string | null, options?: MusicOptions) => void
+  setMusic: (music: PlayingMusic | null) => void
+  /** The ambient sounds that should be playing: each comes and goes with its own fade. */
+  setAmbient: (instances: readonly AmbientInstance[]) => void
   /**
    * Routes a playing element (a scene's video, with its sound on) through the music channel:
    * volume, mute and blackout apply to it as to the music. It rises over `fade` seconds.
    */
   attachElement: (element: HTMLMediaElement, fade: number) => AttachedSound
-  /** The blackout with audio: the music channel sinks to silence, or comes back. */
+  /** The blackout with audio: music and ambient sounds sink to silence, or come back. */
   setSilenced: (silenced: boolean, seconds: number) => void
   /** Plays a sound effect once (ignored until unlocked, so nothing piles up). */
   playSfx: (assetId: string) => void
   dispose: () => void
-}
-
-type Track = {
-  assetId: string
-  element: HTMLAudioElement
-  gain: GainNode
-  url: string
-  /** How this track leaves when silence follows. */
-  fade: number
 }
 
 /** Volume sliders feel linear when the gain follows the square of the value. */
@@ -57,19 +55,32 @@ const toGain = (value: number) => (Math.min(Math.max(value, 0), 100) / 100) ** 2
 type Deps = {
   readBlob: (assetId: string) => Promise<Blob | undefined>
   context?: AudioContext
-  /** The element a track streams from (tests pass a fake). */
+  /** The element a long track streams from (tests pass a fake). */
   createElement?: (url: string) => HTMLAudioElement
 }
 
+/** A background sound on its way in, playing, or leaving. */
+type Player = {
+  update: (sound: PlayingMusic | AmbientInstance) => void
+  leave: (seconds: number) => void
+}
+
+const settingsOf = (sound: PlayingMusic | AmbientInstance): VoiceSettings => ({
+  loop: sound.loop,
+  loopStart: sound.loopStart,
+  loopEnd: sound.loopEnd,
+  pauses: 'pauses' in sound ? sound.pauses : null,
+})
+
 /**
- * Plays the Display's music and sound effects through Web Audio:
+ * Plays the Display's sound through Web Audio:
  *
- *   track gains ─┐
- *   video sound ─┴─ music ─ silence (blackout) ─┐
- *                                 effects (sfx) ─┴─ master (mute) ─ speakers
+ *   music tracks ─┐
+ *   video sound ──┴─ music ──┐
+ *   ambient sounds ─ ambient ┴─ silence (blackout) ─┐
+ *                                     effects (sfx) ─┴─ master (volume, mute) ─ speakers
  *
- * Music streams from an <audio> element (long files, looping); effects are decoded once and
- * replayed from memory.
+ * It is told what should be playing and gets there; it decides nothing.
  */
 export function createAudioEngine({
   readBlob,
@@ -77,20 +88,21 @@ export function createAudioEngine({
   createElement = (url) => new Audio(url),
 }: Deps): AudioEngine {
   const master = context.createGain()
-  const music = context.createGain()
   const silence = context.createGain()
+  const musicChannel = context.createGain()
+  const ambientChannel = context.createGain()
   const sfx = context.createGain()
-  music.connect(silence)
+  musicChannel.connect(silence)
+  ambientChannel.connect(silence)
   silence.connect(master)
   sfx.connect(master)
   master.connect(context.destination)
 
-  const buffers = new Map<string, Promise<AudioBuffer | null>>()
+  const effects = new Map<string, Promise<AudioBuffer | null>>()
+  /** Decoded tracks, shared by the copies of a sound and dropped with the last of them. */
+  const tracks = new Map<string, { buffer: Promise<AudioBuffer | null>; users: number }>()
   const attached = new Set<HTMLMediaElement>()
-  let current: Track | null = null
-  let wanted: string | null = null
-  /** Grows with every track change: a file that finishes loading late knows it is stale. */
-  let request = 0
+  const streams = new Set<HTMLAudioElement>()
   let disposed = false
 
   /** Ramps a gain to `to` over `seconds`, from now; 0 s jumps. */
@@ -107,85 +119,172 @@ export function createAudioEngine({
     Promise.resolve(element.play()).catch(() => {})
   }
 
-  const stopTrack = (track: Track, seconds: number) => {
-    ramp(track.gain.gain, 0, seconds)
-    window.setTimeout(
-      () => {
-        track.element.pause()
-        track.element.removeAttribute('src')
-        track.gain.disconnect()
-        URL.revokeObjectURL(track.url)
-      },
-      Math.max(seconds, 0) * 1000 + 100,
-    )
+  const decode = (assetId: string): Promise<AudioBuffer | null> =>
+    readBlob(assetId)
+      .then((blob) => (blob ? blob.arrayBuffer() : null))
+      .then((data) => (data ? context.decodeAudioData(data) : null))
+      .catch((error: unknown) => {
+        console.error('Could not decode sound', assetId, error)
+        return null
+      })
+
+  /** Opens a track, in memory or streamed; null when its file is gone or unreadable. */
+  const open = async (
+    sound: PlayingMusic | AmbientInstance,
+    output: AudioNode,
+    random: () => number,
+  ): Promise<{ voice: Voice; close: () => void } | null> => {
+    const { assetId, durationSeconds } = sound
+    if (durationSeconds !== null && durationSeconds > MAX_DECODED_SECONDS) {
+      const blob = await readBlob(assetId).catch(() => undefined)
+      if (!blob) return null
+      const url = URL.createObjectURL(blob)
+      const element = createElement(url)
+      streams.add(element)
+      context.createMediaElementSource(element).connect(output)
+      const voice = createVoice(streamDeck(element, durationSeconds), settingsOf(sound), random)
+      return {
+        voice,
+        close: () => {
+          streams.delete(element)
+          URL.revokeObjectURL(url)
+        },
+      }
+    }
+    const entry = tracks.get(assetId) ?? { buffer: decode(assetId), users: 0 }
+    tracks.set(assetId, entry)
+    entry.users += 1
+    const close = () => {
+      entry.users -= 1
+      if (entry.users === 0) tracks.delete(assetId)
+    }
+    const buffer = await entry.buffer
+    if (!buffer) {
+      close()
+      return null
+    }
+    return {
+      voice: createVoice(bufferDeck(context, buffer, output), settingsOf(sound), random),
+      close,
+    }
   }
 
-  const startTrack = async (assetId: string, loop: boolean, fade: number, ticket: number) => {
-    const blob = await readBlob(assetId).catch(() => undefined)
-    // Changed again (or closed) while the file was loading: that request is stale.
-    if (disposed || ticket !== request || !blob) return
-    const url = URL.createObjectURL(blob)
-    const element = createElement(url)
-    element.loop = loop
+  /** Loads a sound and fades it in; `onReady` when it starts, or turns out to be unplayable. */
+  const start = (
+    first: PlayingMusic | AmbientInstance,
+    channel: AudioNode,
+    onReady: () => void = () => {},
+  ): Player => {
+    let sound = first
+    let left = false
+    let opened: Awaited<ReturnType<typeof open>> = null
     const gain = context.createGain()
     gain.gain.value = 0
-    context.createMediaElementSource(element).connect(gain)
-    gain.connect(music)
-    const track: Track = { assetId, element, gain, url, fade }
-    current = track
-    ramp(gain.gain, 1, fade)
-    play(element)
+    gain.connect(channel)
+    const [offset, seed] = 'offset' in first ? [first.offset, first.seed] : [0, 0]
+
+    void open(first, gain, seededRandom(seed)).then((result) => {
+      if (left || disposed) {
+        result?.voice.stop()
+        result?.close()
+        return
+      }
+      opened = result
+      if (opened) {
+        opened.voice.update(settingsOf(sound))
+        opened.voice.start(offset)
+        ramp(gain.gain, toGain(sound.volume), sound.fadeSeconds)
+      }
+      onReady()
+    })
+
+    return {
+      update(next) {
+        if (next.volume !== sound.volume && opened) {
+          ramp(gain.gain, toGain(next.volume), VOLUME_RAMP_SECONDS)
+        }
+        sound = next
+        opened?.voice.update(settingsOf(next))
+      },
+      leave(seconds) {
+        left = true
+        ramp(gain.gain, 0, seconds)
+        const leaving = opened
+        setTimeout(
+          () => {
+            leaving?.voice.stop()
+            leaving?.close()
+            gain.disconnect()
+          },
+          Math.max(seconds, 0) * 1000 + 100,
+        )
+      },
+    }
   }
 
-  const decode = (assetId: string) => {
-    let buffer = buffers.get(assetId)
-    if (!buffer) {
-      buffer = readBlob(assetId)
-        .then((blob) => (blob ? blob.arrayBuffer() : null))
-        .then((data) => (data ? context.decodeAudioData(data) : null))
-        .catch((error: unknown) => {
-          console.error('Could not decode sound', assetId, error)
-          return null
-        })
-      buffers.set(assetId, buffer)
-    }
-    return buffer
-  }
+  let music: { run: number; fade: number; player: Player; ready: boolean } | null = null
+  /** Tracks still heard while the one that replaces them loads. */
+  let replaced: Player[] = []
+  const ambient = new Map<string, { fade: number; player: Player }>()
 
   return {
     unlock() {
       void context.resume().then(() => {
-        if (current) play(current.element)
-        for (const element of attached) play(element)
+        for (const element of [...attached, ...streams]) play(element)
       })
     },
+
     setLevels(levels) {
       const now = context.currentTime
       // Short ramps: no clicks when a slider moves.
-      music.gain.setTargetAtTime(toGain(levels.music), now, 0.05)
-      sfx.gain.setTargetAtTime(toGain(levels.sfx), now, 0.05)
-      master.gain.setTargetAtTime(levels.muted ? 0 : 1, now, 0.05)
+      const set = (node: GainNode, to: number) => node.gain.setTargetAtTime(to, now, 0.05)
+      set(musicChannel, toGain(levels.music))
+      set(ambientChannel, toGain(levels.ambient))
+      set(sfx, toGain(levels.sfx))
+      set(master, levels.muted ? 0 : toGain(levels.master))
     },
-    playMusic(assetId, { loop = true, fade = DEFAULT_MUSIC_FADE_SECONDS } = {}) {
-      if (assetId === wanted) {
-        if (current) {
-          current.element.loop = loop
-          current.fade = fade
-        }
+
+    setMusic(next) {
+      if (next && music?.run === next.run) {
+        music.fade = next.fadeSeconds
+        music.player.update(next)
         return
       }
-      wanted = assetId
-      request += 1
-      const leaving = current
-      current = null
-      if (leaving) stopTrack(leaving, assetId === null ? leaving.fade : fade)
-      if (assetId !== null) void startTrack(assetId, loop, fade, request)
+      if (!next) {
+        if (music) for (const player of [...replaced, music.player]) player.leave(music.fade)
+        music = null
+        replaced = []
+        return
+      }
+      if (music?.ready) replaced.push(music.player)
+      else music?.player.leave(0) // changed again while loading: never heard
+      const player = start(next, musicChannel, () => {
+        for (const old of replaced.splice(0)) old.leave(next.fadeSeconds)
+        if (music?.run === next.run) music.ready = true
+      })
+      music = { run: next.run, fade: next.fadeSeconds, player, ready: false }
     },
+
+    setAmbient(instances) {
+      const wanted = new Set(instances.map((i) => i.id))
+      for (const [id, { player, fade }] of ambient) {
+        if (wanted.has(id)) continue
+        player.leave(fade)
+        ambient.delete(id)
+      }
+      for (const instance of instances) {
+        const known = ambient.get(instance.id)
+        known?.player.update(instance)
+        const player = known?.player ?? start(instance, ambientChannel)
+        ambient.set(instance.id, { fade: instance.fadeSeconds, player })
+      }
+    },
+
     attachElement(element, fade) {
       const gain = context.createGain()
       gain.gain.value = 0
       context.createMediaElementSource(element).connect(gain)
-      gain.connect(music)
+      gain.connect(musicChannel)
       attached.add(element)
       ramp(gain.gain, 1, fade)
       play(element)
@@ -195,7 +294,7 @@ export function createAudioEngine({
           if (released) return
           released = true
           ramp(gain.gain, 0, fadeSeconds)
-          window.setTimeout(
+          setTimeout(
             () => {
               attached.delete(element)
               gain.disconnect()
@@ -205,12 +304,16 @@ export function createAudioEngine({
         },
       }
     },
+
     setSilenced(silenced, seconds) {
       ramp(silence.gain, silenced ? 0 : 1, seconds)
     },
-    playSfx(assetId) {
+
+    playSfx(assetId: AssetId) {
       if (context.state !== 'running') return
-      void decode(assetId).then((buffer) => {
+      const effect = effects.get(assetId) ?? decode(assetId)
+      effects.set(assetId, effect)
+      void effect.then((buffer) => {
         if (!buffer || disposed) return
         const source = context.createBufferSource()
         source.buffer = buffer
@@ -218,9 +321,10 @@ export function createAudioEngine({
         source.start()
       })
     },
+
     dispose() {
       disposed = true
-      current?.element.pause()
+      for (const element of streams) element.pause()
       void context.close()
     },
   }

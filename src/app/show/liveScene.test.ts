@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createLibrary, type Library } from '@/app/library/library'
 import { createShowStore, SHOW_STORAGE_KEY, type ShowStore } from '@/app/store/showStore'
 import {
+  createEmptyShow,
+  resolveTrack,
+  singleTrack,
   DEFAULT_FRAMING,
   createEncounter,
   createNarrativeScene,
@@ -14,6 +17,7 @@ import {
 } from '@/domain'
 import { LibraryDb } from '@/infra/library/libraryDb'
 
+import { saveLiveAudio } from './saveLiveAudio'
 import { goLive, refreshLive, useLiveSceneRefresh } from './liveScene'
 
 let lib: Library
@@ -30,6 +34,8 @@ afterEach(async () => {
 })
 
 async function addMolo(): Promise<NarrativeScene> {
+  const blob = new Blob(['x'], { type: 'audio/ogg' })
+  const tema = await lib.addAsset({ name: 'tema', blob, role: 'music' })
   const area = await lib.createArea('Porto')
   const scene = (await lib.addScene(
     createNarrativeScene('molo', 'Il molo'),
@@ -39,7 +45,7 @@ async function addMolo(): Promise<NarrativeScene> {
     ...scene,
     media: { assetId: 'molo.png', videoAudio: false, framing: DEFAULT_FRAMING },
     texts: [{ ...createTextOverlay('title', 'Porto di Nerea'), autoShow: true }],
-    audio: { ...scene.audio, assetId: 'tema', fadeSeconds: 0 },
+    audio: singleTrack(tema.id, { fadeSeconds: 0 }),
   })
 }
 
@@ -49,11 +55,12 @@ describe('goLive', () => {
     await lib.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, fadeSeconds: 3 })
     expect(await goLive('molo', { library: lib, store })).toBe(true)
     const { show } = store.getState()
+    expect(show.audio.music).toMatchObject({ byDefault: true, fadeSeconds: 0 })
     expect(show).toMatchObject({ mode: 'scene', cue: 1, textVisibility: { title: true } })
     expect(show.live).toMatchObject({
       sceneId: 'molo',
       media: { assetId: 'molo.png' },
-      audio: { assetId: 'tema', fadeSeconds: 0 },
+      audio: { music: [{ volume: 100, loop: true, fadeSeconds: 0 }] },
       fadeSeconds: 3,
     })
   })
@@ -105,6 +112,37 @@ describe('keeping the live scene up to date', () => {
   })
 })
 
+describe('saveLiveAudio', () => {
+  it('writes the sound of the moment into the scene, and it keeps playing as it is', async () => {
+    await addMolo()
+    const blob = new Blob(['x'], { type: 'audio/ogg' })
+    const rain = await lib.addAsset({ name: 'Pioggia', blob, role: 'music' })
+    await goLive('molo', { library: lib, store })
+    const { dispatch } = store.getState()
+    dispatch({ type: 'SET_MUSIC', changes: { volume: 40 } })
+    const track = { ...resolveTrack(rain.id, rain, 2), pauses: { min: 5, max: 9 } }
+    dispatch({ type: 'ADD_AMBIENT', id: 'rain-1', track })
+    dispatch({ type: 'SET_AMBIENT', id: 'rain-1', changes: { volume: 60 } })
+
+    await saveLiveAudio({ library: lib, store })
+    const saved = (await lib.getScene('molo')) as NarrativeScene
+    // Only what differs from the library is written.
+    expect(saved.audio).toMatchObject({
+      music: [{ id: 'music', settings: { volume: 40, fadeSeconds: 0 } }],
+      defaultMusicId: 'music',
+      ambient: [
+        { id: 'rain-1', assetId: rain.id, settings: { volume: 60 }, pauses: { min: 5, max: 9 } },
+      ],
+    })
+
+    const before = store.getState().show.audio
+    await refreshLive({ library: lib, store })
+    const after = store.getState().show.audio
+    expect(after.music?.run).toBe(before.music?.run)
+    expect(after.ambient).toMatchObject([{ id: 'rain-1', linkId: 'rain-1', volume: 60 }])
+  })
+})
+
 describe('show store', () => {
   function memoryStorage() {
     const data = new Map<string, string>()
@@ -125,6 +163,25 @@ describe('show store', () => {
 
     const reloaded = createShowStore({ storage })
     expect(reloaded.getState().show).toEqual(first.getState().show)
+  })
+
+  it('reads a show of phase 21: the track of the scene on air goes on', () => {
+    const storage = memoryStorage()
+    const { audio: _audio, ...show } = createEmptyShow()
+    const live = {
+      sceneId: 'molo',
+      name: 'Il molo',
+      media: null,
+      texts: [],
+      audio: { assetId: 'tema', fadeSeconds: 4 },
+      fadeSeconds: 1,
+    }
+    const state = { show: { ...show, live } }
+    storage.setItem(SHOW_STORAGE_KEY, JSON.stringify({ state, version: 2 }))
+    expect(createShowStore({ storage }).getState().show).toMatchObject({
+      live: { audio: { defaultMusicId: 'music' } },
+      audio: { music: { assetId: 'tema', fadeSeconds: 4 } },
+    })
   })
 
   it('starts empty when the stored value is corrupt', () => {

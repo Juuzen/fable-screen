@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { library } from '@/app/library/library'
 import { battleStore, showStore } from '@/app/store'
 import {
+  NO_AUDIO,
   DEFAULT_FRAMING,
   createEncounter,
   createEmptyBattle,
@@ -84,7 +85,7 @@ describe('Battle scene editor', () => {
       partyUnitIds: [],
       enemies: [{ unitId: 'gob', count: 3 }],
       backgroundAssetId: null,
-      musicAssetId: null,
+      audio: NO_AUDIO,
       layout: {},
       updatedAt: 0,
     })
@@ -105,7 +106,7 @@ describe('Battle scene editor', () => {
       partyUnitIds: ['lyra'],
       enemies: [{ unitId: 'gob', count: 2 }],
       backgroundAssetId: null,
-      musicAssetId: null,
+      audio: NO_AUDIO,
       layout: {},
       updatedAt: 0,
     })
@@ -172,7 +173,7 @@ describe('Battle scene editor', () => {
       partyUnitIds: ['lyra'],
       enemies: [{ unitId: 'gob', count: 1 }],
       backgroundAssetId: null,
-      musicAssetId: null,
+      audio: NO_AUDIO,
       layout: {
         'enemy:gob:1': { transform, depth: 2, flip: true },
         'party:lyra': { transform: { ...transform, x: 1500 }, depth: null, flip: false },
@@ -348,7 +349,7 @@ describe('Narrative scene audio', () => {
     await library.addScene(createNarrativeScene('molo', 'Molo'), porto.id)
   })
 
-  it('picks the music and its fade, shown only once there is something to hear', async () => {
+  it('adds the music and sets its fade', async () => {
     const theme = await library.addAsset({
       name: 'Tema del porto',
       blob: new Blob(['x'], { type: 'audio/ogg' }),
@@ -357,24 +358,27 @@ describe('Narrative scene audio', () => {
     const user = userEvent.setup()
     renderMaster('/master/scenes/molo')
     const editor = await screen.findByRole('article', { name: 'Molo' })
-    const music = within(editor).getByRole('region', { name: 'Musica' })
-    expect(within(music).queryByLabelText('Dissolvenza della musica')).not.toBeInTheDocument()
-
-    await user.click(
-      within(music).getByRole('button', { name: 'Musica della scena: scegli dalla libreria' }),
+    const music = await within(editor).findByRole('region', { name: 'Musica' })
+    await user.click(within(music).getByRole('button', { name: 'Aggiungi musica' }))
+    await user.click(await within(music).findByRole('button', { name: 'Tema del porto' }))
+    const row = await within(music).findByRole('listitem', { name: 'Tema del porto' })
+    // The first track starts with the scene.
+    expect(within(row).getByRole('button', { name: /parte da sola/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
     )
-    await user.click(await screen.findByRole('button', { name: 'Tema del porto' }))
-    const fade = await within(music).findByLabelText('Dissolvenza della musica')
+    await user.click(within(row).getByRole('button', { name: 'Impostazioni di Tema del porto' }))
+    const fade = within(row).getByLabelText('Dissolvenza')
     expect(fade).toHaveDisplayValue('Predefinita (2 s)')
     await user.selectOptions(fade, '5 s')
 
-    await waitFor(async () =>
-      expect(await library.getScene('molo')).toMatchObject({
-        audio: { assetId: theme.id, fadeSeconds: 5 },
-      }),
-    )
-    // No video, no video sound to switch on.
-    expect(within(music).queryByRole('switch')).not.toBeInTheDocument()
+    await waitFor(async () => {
+      const scene = await library.getScene('molo')
+      expect(scene?.audio.music).toMatchObject([
+        { assetId: theme.id, settings: { fadeSeconds: 5 } },
+      ])
+      expect(scene?.audio.defaultMusicId).toBe(scene?.audio.music[0]?.id)
+    })
   })
 
   it('a video scene can play its own sound', async () => {
@@ -398,8 +402,6 @@ describe('Narrative scene audio', () => {
         media: { assetId: sea.id, videoAudio: true, framing: DEFAULT_FRAMING },
       }),
     )
-    // The video is heard: its fades can be set.
-    expect(within(editor).getByLabelText('Dissolvenza della musica')).toBeInTheDocument()
   })
 
   it('writes the title block, places it and shows it from the Regia with 0', async () => {

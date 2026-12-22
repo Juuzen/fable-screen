@@ -1,7 +1,7 @@
 import { Dexie } from 'dexie'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { createUnit, type Encounter } from '@/domain'
+import { NO_AUDIO, createUnit, type Encounter } from '@/domain'
 import { LibraryDb } from '@/infra/library/libraryDb'
 
 import { createLibrary, type Library } from './library'
@@ -23,7 +23,7 @@ const scene: Encounter = {
   partyUnitIds: ['lyra', 'bastian'],
   enemies: [{ unitId: 'gob', count: 3 }],
   backgroundAssetId: null,
-  musicAssetId: null,
+  audio: NO_AUDIO,
   layout: {},
   updatedAt: 0,
 }

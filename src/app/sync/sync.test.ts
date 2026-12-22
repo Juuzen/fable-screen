@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  SILENT_PLAN,
   createCombatant,
   createEmptyBattle,
   createEmptyShow,
@@ -164,7 +165,7 @@ describe('Master ↔ Display sync', () => {
       media: null,
       heading: null,
       texts: [],
-      audio: { assetId: null, fadeSeconds: 2 },
+      audio: SILENT_PLAN,
       fadeSeconds: 1,
     }
 

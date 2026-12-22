@@ -1,4 +1,4 @@
-import { createDefaultAudio, createDefaultPresentation } from '@/domain'
+import { createDefaultAudio, createDefaultPresentation, upgradeAudioPlan } from '@/domain'
 
 /**
  * Upgrades a persisted payload to the current shape. Each step only fills what the
@@ -92,6 +92,21 @@ export function migratePersistedBattle(persisted: unknown, fromVersion: number):
   if (fromVersion < 10 && data?.battle) {
     // v10: the encounter's own fade. The waiting background is gone: its key is dropped by Zod.
     data = { ...data, battle: { fadeSeconds: null, ...data.battle } }
+  }
+
+  if (fromVersion < 11 && data?.battle) {
+    // v11: the encounter's whole sound instead of one track; four volumes.
+    const battle = data.battle
+    const presentation = (battle.presentation ?? {}) as Record<string, unknown>
+    const { musicAssetId, ...levels } = (presentation.audio ?? {}) as Record<string, unknown>
+    data = {
+      ...data,
+      battle: {
+        ...battle,
+        audio: upgradeAudioPlan(musicAssetId, undefined),
+        presentation: { ...presentation, audio: { ...createDefaultAudio(), ...levels } },
+      },
+    }
   }
 
   return data
