@@ -7,6 +7,7 @@ import {
   DEFAULT_SHOW_DEFAULTS,
   EncounterSchema,
   resetLayout,
+  setEffect,
   type Encounter,
   type SceneLayout,
   type Unit,
@@ -17,6 +18,7 @@ import { TextField } from '@/shared/ui/fields'
 import { SELECT } from '../action/pickers'
 import { AssetPicker } from '../assets/AssetPicker'
 import { AudioSection } from '../audio/AudioSection'
+import { EffectsPicker } from '../effects/EffectsPicker'
 import { useAutosave } from '../library/useAutosave'
 import { SaveIndicator } from '../library/SaveIndicator'
 import { SceneLayoutEditor } from './layout/SceneLayoutEditor'
@@ -26,6 +28,7 @@ import { LoadSceneButton } from './LoadSceneButton'
 import { SceneActions } from './SceneActions'
 import { PICTURE_FADE_CHOICES } from './secondsChoices'
 import { SecondsSelect } from './SecondsSelect'
+import { TransitionSelect } from './TransitionSelect'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
@@ -60,6 +63,8 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
     enemies: scene.enemies,
     backgroundAssetId: scene.backgroundAssetId,
     audio: scene.audio,
+    effects: scene.effects,
+    transition: scene.transition,
     layout: scene.layout,
     fadeSeconds: scene.fadeSeconds,
   }))
@@ -178,7 +183,17 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
             defaultSeconds={defaults.fadeSeconds}
             className="max-w-xs"
           />
+          <TransitionSelect
+            label={t('ambience.transition')}
+            value={draft.transition}
+            defaultValue={defaults.transition}
+            onChange={(transition) => set({ transition })}
+          />
         </div>
+        <EffectsPicker
+          effects={draft.effects}
+          onSet={(effect, opacity) => set({ effects: setEffect(draft.effects, effect, opacity) })}
+        />
       </Section>
 
       <Section title={t('audio.title')}>

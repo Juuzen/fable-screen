@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { AssetIdSchema } from './asset'
+import { SceneEffectsSchema, TransitionSchema } from './ambience'
 import { NO_AUDIO, SceneAudioSchema } from './audio'
 import type { BattleState } from './battle'
 import type { NewCombatant, Side } from './combatant'
@@ -72,6 +73,13 @@ export const EncounterSchema = z
     /** Asset library reference; null = the default backdrop. */
     backgroundAssetId: z.string().min(1).nullable(),
     audio: SceneAudioSchema,
+    /** Rain, fog… over the field. Older encounters have none. */
+    effects: SceneEffectsSchema.default([]),
+    /** How it takes the screen: `none` = its crossfade; null = the default of the settings. */
+    transition: z
+      .union([TransitionSchema, z.literal('none')])
+      .nullable()
+      .default(null),
     /** Per-sprite layout (position, size, rotation, depth, mirroring). Older scenes have none. */
     layout: SceneLayoutSchema.default({}),
     /** Crossfade when it takes the screen; null = the default. */
@@ -107,6 +115,8 @@ export const NarrativeSceneSchema = z.object({
       message: 'text ids must be unique',
     }),
   audio: SceneAudioSchema,
+  /** Rain, fog… over the picture. Older scenes have none. */
+  effects: SceneEffectsSchema.default([]),
   /** Crossfade when it goes live; null = the default. */
   fadeSeconds: PictureFadeSchema.nullable(),
 })
@@ -131,6 +141,7 @@ export function createNarrativeScene(id: string, name: string): NewScene {
     heading: EMPTY_HEADING,
     texts: [],
     audio: NO_AUDIO,
+    effects: [],
     fadeSeconds: null,
   }
 }
@@ -145,6 +156,8 @@ export function createEncounter(id: string, name: string): NewScene {
     enemies: [],
     backgroundAssetId: null,
     audio: NO_AUDIO,
+    effects: [],
+    transition: null,
     layout: {},
     fadeSeconds: null,
   }

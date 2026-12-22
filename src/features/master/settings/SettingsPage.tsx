@@ -9,6 +9,7 @@ import { LibraryBlock } from '../assets/LibraryPage'
 import { HeadingStyleFields, PlaceGrid } from '../scenes/heading/HeadingFields'
 import { FADE_CHOICES, PICTURE_FADE_CHOICES } from '../scenes/secondsChoices'
 import { SecondsSelect } from '../scenes/SecondsSelect'
+import { TransitionSelect } from '../scenes/TransitionSelect'
 import { MonitorPicker } from '../shell/DesktopControls'
 import { TransferBlock } from '../transfer/TransferBlock'
 
@@ -32,8 +33,18 @@ function SceneDefaults({ part }: { part: 'picture' | 'music' }) {
   )
   if (part === 'picture') {
     return (
-      <div className="max-w-xs">
+      <div className="flex flex-wrap gap-x-8 gap-y-4">
         {field('fadeSeconds', t('settings.transition'), t('sceneEditor.cut'), PICTURE_FADE_CHOICES)}
+        <TransitionSelect
+          label={t('ambience.transition')}
+          value={defaults.transition ?? 'none'}
+          onChange={(choice) =>
+            void library.saveShowDefaults({
+              ...defaults,
+              transition: choice === 'none' ? null : choice,
+            })
+          }
+        />
       </div>
     )
   }

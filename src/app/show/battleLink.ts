@@ -7,7 +7,22 @@ import {
   type BattleStore,
   type ShowStore,
 } from '@/app/store'
-import { defaultTrack, outcomeMusic, resolveTrack, type BattleState } from '@/domain'
+import {
+  defaultTrack,
+  outcomeMusic,
+  resolveTrack,
+  type BattleState,
+  type ShowCommand,
+} from '@/domain'
+
+/** The battle takes the screen, with all the encounter brings. */
+export const enterBattle = (battle: BattleState): ShowCommand => ({
+  type: 'ENTER_BATTLE',
+  fadeSeconds: battle.fadeSeconds ?? undefined,
+  audio: battle.audio,
+  effects: battle.effects,
+  transition: battle.transition,
+})
 
 type Deps = { battleStore?: BattleStore; showStore?: ShowStore; library?: Library }
 
@@ -44,8 +59,7 @@ export function linkBattleToShow({
     const { dispatch } = showStore.getState()
     if (now === 'preparation') dispatch({ type: 'EXIT_BATTLE' })
     else if (before === 'preparation') {
-      const { fadeSeconds, audio } = state.battle
-      dispatch({ type: 'ENTER_BATTLE', fadeSeconds: fadeSeconds ?? undefined, audio })
+      dispatch(enterBattle(state.battle))
     } else if (now === 'ended') {
       void playOutcome(state.battle, showStore, library)
     } else {

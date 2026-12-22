@@ -166,6 +166,7 @@ describe('Master ↔ Display sync', () => {
       heading: null,
       texts: [],
       audio: SILENT_PLAN,
+      effects: [],
       fadeSeconds: 1,
     }
 

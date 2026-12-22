@@ -178,6 +178,7 @@ describe('live sound commands', () => {
     heading: null,
     texts: [],
     fadeSeconds: 1,
+    effects: [],
     audio: withDefault(music('sea')),
   }
 

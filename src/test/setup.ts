@@ -10,6 +10,9 @@ import i18n from '@/shared/i18n'
 // jsdom has no crypto.subtle, which the .fable import uses to recognise files.
 Object.defineProperty(globalThis, 'crypto', { value: webcrypto, configurable: true })
 
+// jsdom draws nothing: canvases get no context, and what draws on them must cope.
+if (typeof HTMLCanvasElement !== 'undefined') HTMLCanvasElement.prototype.getContext = () => null
+
 // Animations complete instantly: tests check end states, not frames.
 MotionGlobalConfig.skipAnimations = true
 

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -273,6 +273,26 @@ describe('Regia', () => {
     ;(await card('Agguato')).focus()
     await user.keyboard('{Enter}')
     await waitFor(() => expect(battleStore.getState().battle.phase).toBe('active'))
+  })
+
+  it('puts effects on and off live, and saves them in the scene', async () => {
+    const user = userEvent.setup()
+    renderMaster('/master/stage')
+    await user.dblClick(await card('Molo'))
+    const onAir = screen.getByRole('region', { name: /^In onda/ })
+    await user.click(within(onAir).getByRole('button', { name: "Effetti d'ambiente" }))
+    const panel = await screen.findByRole('dialog', { name: "Effetti d'ambiente" })
+    await user.click(within(panel).getByRole('button', { name: 'Pioggia' }))
+    await user.click(within(panel).getByRole('button', { name: 'Nebbia' }))
+    fireEvent.change(within(panel).getByRole('slider', { name: 'Nebbia' }), {
+      target: { value: '30' },
+    })
+    await user.click(within(panel).getByRole('button', { name: 'Togli Pioggia' }))
+    expect(live().effects).toEqual([{ effect: 'fx:fog', opacity: 30 }])
+
+    await user.click(within(panel).getByRole('button', { name: 'Salva nella scena' }))
+    expect(await within(panel).findByText(/^Salvato/)).toBeInTheDocument()
+    expect((await library.getScene('molo'))?.effects).toEqual([{ effect: 'fx:fog', opacity: 30 }])
   })
 
   it('says what the players hear, mutes, and lets the blackout take the music', async () => {

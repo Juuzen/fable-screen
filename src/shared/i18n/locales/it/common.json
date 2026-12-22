@@ -595,7 +595,8 @@
       "effect": "video, meglio .webm con trasparenza",
       "music": "file audio",
       "sfx": "file audio brevi",
-      "font": "font (.ttf, .otf, .woff, .woff2)"
+      "font": "font (.ttf, .otf, .woff, .woff2)",
+      "overlay": "video, meglio .webm con trasparenza"
     },
     "errors": {
       "unsupported": "Formato non supportato: servono immagini, video, audio o font.",
@@ -952,8 +953,8 @@
     "stop": "Ferma {{name}}",
     "duplicate": "Duplica {{name}}",
     "save": "Salva nella scena",
-    "saveHint": "Senza salvare, le modifiche si perdono al cambio di scena.",
-    "saved": "Salvato: la scena tornerà a suonare così.",
+    "saveHint": "Senza salvare, audio ed effetti tornano come prima al cambio di scena.",
+    "saved": "Salvato: la scena tornerà così.",
     "mixer": "Mixer",
     "mixerHint": "Volumi, musica e suoni ambientali",
     "channels": {
@@ -968,5 +969,49 @@
     "tagsPlaceholder": "Es. porto, notte, tensione",
     "ambientShelf": "Suoni ambientali",
     "ambientShelfHint": "Sottofondi delle scene, anche più d'uno insieme. Una traccia può stare sia qui sia nella musica: lo scegli nelle sue impostazioni."
+  },
+  "ambience": {
+    "title": "Effetti d'ambiente",
+    "hint": "Sopra l'immagine, anche più d'uno insieme. Se la scena dopo ha lo stesso effetto, continua senza interruzioni.",
+    "live": "Effetti d'ambiente, dal vivo",
+    "liveHint": "Compaiono e svaniscono in 2 secondi.",
+    "on": "Effetti attivi",
+    "remove": "Togli {{name}}",
+    "addVideo": "Video WEBM",
+    "shelf": "Effetti d'ambiente",
+    "shelfHint": "Video WEBM con trasparenza da sovrapporre a scene e incontri, in loop.",
+    "transition": "Ingresso nell'incontro",
+    "names": {
+      "rain": "Pioggia",
+      "storm": "Temporale",
+      "lightning": "Lampi",
+      "snow": "Neve",
+      "blizzard": "Bufera",
+      "fog": "Nebbia",
+      "clouds": "Nuvole",
+      "leaves": "Foglie",
+      "blossoms": "Petali",
+      "fireflies": "Lucciole",
+      "dust": "Polvere",
+      "embers": "Braci",
+      "torch": "Luce di torcia",
+      "rays": "Raggi di luce",
+      "aurora": "Aurora",
+      "stars": "Stelle cadenti",
+      "vignette": "Vignetta"
+    },
+    "transitions": {
+      "none": "Dissolvenza",
+      "iris": "Iride",
+      "star-iris": "Iride a stella",
+      "slash-wipe": "Taglio",
+      "shatter-wipe": "Vetro infranto",
+      "blinds": "Persiane",
+      "diamond-wipe": "Rombi",
+      "pixel-dissolve": "Pixel",
+      "burn-away": "Bruciatura",
+      "glitch-wipe": "Glitch",
+      "crt-off": "Spegnimento CRT"
+    }
   }
 }

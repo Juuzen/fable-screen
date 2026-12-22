@@ -50,6 +50,7 @@ export const ACCEPT: Record<AssetRole, string> = {
   art: 'image/*',
   background: 'image/*,video/*',
   effect: 'video/*',
+  overlay: 'video/*',
   music: 'audio/*',
   sfx: 'audio/*',
   font: '.ttf,.otf,.woff,.woff2,font/*',

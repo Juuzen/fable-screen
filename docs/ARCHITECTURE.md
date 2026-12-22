@@ -428,6 +428,16 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 - La musica di fine battaglia la avvia il Master (`battleLink`), come ogni altra.
 - **Migrazioni**: Dexie v6, battaglia v11, show v3, protocollo v4, `.fable` v3 (legge v1 e v2).
 
+## Effetti d'ambiente e transizioni (fase 23)
+
+- **Modulo `src/effects`**: autonomo, il lint gli vieta ogni altro livello. Contiene PixelFx copiato in `pixelfx/` (commit fissato, licenze, modifiche dichiarate file per file) e i componenti che lo disegnano. Ogni effetto è un chunk a sé, caricato al primo uso e messo in cache dal service worker.
+- **Varianti**: gli effetti meteo originali scuriscono l'immagine e disegnano il terreno; i nostri no. Braci, polvere, luce di torcia e lampi sono nuovi; la vignetta è CSS.
+- **Disegno** (`PixelCanvas`): 320×180 ingrandito sei volte, a 30 fps sullo schermo giocatori e a 10 nelle anteprime del Master (`EffectsFpsContext`), perché le due finestre condividono il thread. Con "riduci movimento" gli effetti stanno fermi e le transizioni non ci sono.
+- **Stato** (`domain/ambience.ts`): un effetto è acceso o spento, con la sua opacità. `ShowState.effects` è ciò che si vede ora; `SET_EFFECT` lo cambia dal vivo in 2 s. Al cambio di contesto gli effetti seguono la dissolvenza dell'immagine.
+- **`AmbienceLayer`** sta sopra la dissolvenza tra i programmi: un effetto comune a due scene non si interrompe. Per lasciare i pannelli della battaglia sopra gli effetti, `BattleScene` è divisa in `BattleField` e `BattleHud`.
+- **Transizioni**: solo entrando in un incontro (dell'incontro, o predefinita nelle Impostazioni). Il contenuto cambia quando lo schermo è coperto, a un tempo misurato per ognuna (`TRANSITION_COVERED_AT`).
+- Lo scaffale `overlay` contiene i WEBM con trasparenza del GM. "Salva nella scena" salva anche gli effetti.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -454,3 +464,4 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 | 20   | Incontri con una sezione propria e area facoltativa, richiamo rapido dalla Regia, scene senza area, duplicazione, dissolvenza unica, via la schermata di attesa                  | ✅    |
 | 21   | Inquadratura dell'immagine con editor a tutta finestra, blocco titolo e sottotitolo con posizione, stile, ritardo e permanenza                                                   | ✅    |
 | 22   | Più musiche per scena, suoni ambientali con copie e pause casuali, punti di loop, mixer a quattro canali, "Salva nella scena"                                                    | ✅    |
+| 23   | Effetti d'ambiente in pixel art su scene e incontri, WEBM propri, transizioni d'ingresso negli incontri                                                                          | ✅    |

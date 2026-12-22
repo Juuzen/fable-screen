@@ -1,5 +1,6 @@
 import type { Area } from './area'
 import type { AssetId, CustomEffect, SoundSettings } from './asset'
+import { ambientAssetId, ambientAssetRef, type SceneEffect } from './ambience'
 import type { MusicLink, SceneAudio } from './audio'
 import { isEncounter, type Scene } from './scene'
 import type { ShowDefaults } from './showDefaults'
@@ -23,6 +24,15 @@ function tracked(map: MapAsset) {
       const next = map(id)
       if (next !== id) changed = true
       return next
+    },
+    /** An effect whose video is dropped goes with it. */
+    effects(effects: readonly SceneEffect[]): SceneEffect[] {
+      return effects.flatMap((e) => {
+        const used = ambientAssetId(e.effect)
+        if (used === null) return [e]
+        const next = this.ref(used)
+        return next ? [{ ...e, effect: ambientAssetRef(next) }] : []
+      })
     },
     /** Links to a dropped file go with it. */
     audio(audio: SceneAudio): SceneAudio {
@@ -63,6 +73,7 @@ export function mapSceneAssets(scene: Scene, map: MapAsset): Scene {
       ...scene,
       backgroundAssetId: ref(scene.backgroundAssetId),
       audio: refs.audio(scene.audio),
+      effects: refs.effects(scene.effects),
     })
   }
   const pictureId = ref(scene.media?.assetId)
@@ -70,6 +81,7 @@ export function mapSceneAssets(scene: Scene, map: MapAsset): Scene {
     ...scene,
     media: scene.media && pictureId ? { ...scene.media, assetId: pictureId } : null,
     audio: refs.audio(scene.audio),
+    effects: refs.effects(scene.effects),
     heading: {
       ...scene.heading,
       fontId: scene.heading.fontId && refs.font(scene.heading.fontId),

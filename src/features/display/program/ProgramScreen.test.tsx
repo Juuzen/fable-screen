@@ -1,10 +1,12 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   applyShowCommand,
   createEmptyBattle,
   createEmptyShow,
+  AMBIENT_EFFECTS,
+  TRANSITIONS,
   DEFAULT_FRAMING,
   EMPTY_HEADING,
   createNarrativeScene,
@@ -20,8 +22,10 @@ import {
 import { AssetResolverProvider } from '@/app/assets/AssetResolverProvider'
 import type { ResolvedAsset } from '@/app/assets/assetResolver'
 
+import { ambienceLoader, TRANSITION_COVERED_AT, transitionLoader } from '@/effects'
+
 import { demoBattle } from '../demo/demoBattle'
-import { fadeSecondsOf, programOf } from './program'
+import { changeDelayOf, fadeSecondsOf, programOf, REDUCED_MOTION_MAX_SECONDS } from './program'
 import { ProgramScreen, READY_TIMEOUT_MS } from './ProgramScreen'
 
 function scene(id: string, patch: Partial<NarrativeScene> = {}): LiveScene {
@@ -260,5 +264,36 @@ describe('a scene with a title and a framing', () => {
       overflow: 'visible',
       transform: 'translate(40px, 0px) rotate(90deg) scale(-0.5, 0.5)',
     })
+  })
+})
+
+describe('ambient effects and transitions', () => {
+  const rain = { effect: 'fx:rain', opacity: 100 } as const
+  const fog = { effect: 'asset:fog.mp4', opacity: 40 } as const
+
+  it('an effect of both scenes is never taken down', () => {
+    const first = { type: 'GO_LIVE', scene: scene('molo', { effects: [rain, fog] }) } as const
+    const { update } = renderProgram(play(first))
+    const drops = screen.getByTestId('effect-fx:rain')
+    expect(
+      within(screen.getByTestId('effect-asset:fog.mp4')).getByTestId('background-video'),
+    ).toBeTruthy()
+    update(play(first, { type: 'GO_LIVE', scene: scene('faro', { effects: [rain] }) }))
+    expect(screen.getByTestId('effect-fx:rain')).toBe(drops)
+  })
+
+  it('a transition hides the change instead of a crossfade, unless motion is reduced', () => {
+    const show = play({ type: 'ENTER_BATTLE', fadeSeconds: 4, transition: 'iris' })
+    expect(fadeSecondsOf(show, false)).toBe(0)
+    expect(changeDelayOf(show, false)).toBe(TRANSITION_COVERED_AT.iris)
+    expect(changeDelayOf(show, true)).toBe(0)
+    expect(fadeSecondsOf(show, true)).toBe(REDUCED_MOTION_MAX_SECONDS)
+  })
+
+  it('every effect and transition offered to the GM exists', () => {
+    const drawn = AMBIENT_EFFECTS.filter((name) => name !== 'vignette')
+    expect(drawn.filter((name) => !ambienceLoader(name))).toEqual([])
+    expect(TRANSITIONS.filter((name) => !transitionLoader(name))).toEqual([])
+    expect(TRANSITIONS.filter((name) => !TRANSITION_COVERED_AT[name])).toEqual([])
   })
 })

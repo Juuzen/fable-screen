@@ -5,10 +5,10 @@ import { audioFromLive, isNarrativeScene, type SceneAudio } from '@/domain'
 type Deps = { library?: Library; store?: ShowStore }
 
 /**
- * "Save in the scene": the scene on air keeps the sound as the GM set it live, and will come
- * back like this. Encounters never change from the live screen.
+ * "Save in the scene": the scene on air keeps the sound and the effects as the GM set them live,
+ * and will come back like this. Encounters never change from the live screen.
  */
-export async function saveLiveAudio({
+export async function saveLiveScene({
   library = defaultLibrary,
   store = defaultShowStore,
 }: Deps = {}): Promise<void> {
@@ -29,6 +29,7 @@ export async function saveLiveAudio({
   const newId = () => crypto.randomUUID()
   await library.saveScene({
     ...scene,
+    effects: show.effects,
     audio: audioFromLive(scene.audio, show.audio, sources, defaults.musicFadeSeconds, newId),
   })
 }

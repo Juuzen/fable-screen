@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { SceneEffectsSchema, TransitionSchema } from './ambience'
 import { AudioPlanSchema, MAX_VOLUME, SILENT_PLAN } from './audio'
 import { CombatantSchema, type Combatant, type CombatantId, type Side } from './combatant'
 import { OutcomeSchema } from './outcome'
@@ -65,6 +66,9 @@ export const BattleStateSchema = z
     presentation: PresentationSchema,
     /** The encounter's music and ambient sounds, heard once the battle takes the screen. */
     audio: AudioPlanSchema,
+    /** The encounter's effects over the field, and how it takes the screen (null: a crossfade). */
+    effects: SceneEffectsSchema.default([]),
+    transition: TransitionSchema.nullable().default(null),
     /** Crossfade when the battle takes the screen, already resolved; null = the default. */
     fadeSeconds: PictureFadeSchema.nullable(),
     /** How the battle ended: set only in the ended phase. */
@@ -99,6 +103,8 @@ export function createEmptyBattle(name = ''): BattleState {
     outcome: null,
     fadeSeconds: null,
     audio: SILENT_PLAN,
+    effects: [],
+    transition: null,
   }
 }
 

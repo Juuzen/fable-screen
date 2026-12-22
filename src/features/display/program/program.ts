@@ -1,4 +1,5 @@
 import type { LiveScene, ShowState } from '@/domain'
+import { TRANSITION_COVERED_AT } from '@/effects'
 
 /**
  * What fills the player screen: the scene on air, the battle, or black when there is neither.
@@ -18,8 +19,18 @@ export function programOf(show: ShowState | null): Program {
 /** With reduced motion, crossfades stay short (a fade is not movement, but it is time). */
 export const REDUCED_MOTION_MAX_SECONDS = 0.2
 
+/**
+ * How long the picture waits before changing: behind a transition, until it covers the screen.
+ * With reduced motion there are no transitions.
+ */
+export function changeDelayOf(show: ShowState | null, reducedMotion: boolean): number {
+  if (!show?.transition || reducedMotion) return 0
+  return TRANSITION_COVERED_AT[show.transition] ?? 0
+}
+
 /** How long the crossfade to the current program lasts: the fade of what came in. */
 export function fadeSecondsOf(show: ShowState | null, reducedMotion: boolean): number {
+  if (changeDelayOf(show, reducedMotion) > 0) return 0 // the transition hides the change
   const seconds = show?.fadeSeconds ?? 0
   return reducedMotion ? Math.min(seconds, REDUCED_MOTION_MAX_SECONDS) : seconds
 }

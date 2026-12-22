@@ -19,6 +19,7 @@ import {
 import {
   BattleScene as BattleStage,
   NarrativeScene,
+  AmbienceLayer,
   HeadingText,
   OverlayText,
   SceneEditingContext,
@@ -30,6 +31,8 @@ import { previewBattle } from '../scenes/layout/previewBattle'
 import { LoadSceneButton } from '../scenes/LoadSceneButton'
 import { scenePath } from '../shell/sections'
 import { useRegia } from './regiaStore'
+
+const PREVIEW_TIMING = { seconds: 0.3, delay: 0 }
 
 const KBD =
   'rounded bg-indigo-950/60 px-1.5 py-0.5 font-sans text-xs font-semibold text-indigo-100 shadow-[inset_0_-1px_0_rgba(255,255,255,0.15)]'
@@ -46,6 +49,7 @@ function NarrativePreview({ scene }: { scene: NarrativeSceneData }) {
       <div aria-hidden="true" className="pointer-events-none rounded-lg ring-2 ring-indigo-500/70">
         <ScaledStage>
           <NarrativeScene scene={snapshot} />
+          <AmbienceLayer key={scene.id} effects={scene.effects} timing={PREVIEW_TIMING} />
           {snapshot.heading && snapshot.heading.stay !== 'manual' && (
             <HeadingText heading={snapshot.heading} />
           )}
@@ -123,6 +127,7 @@ function BattlePreview({ scene }: { scene: Encounter }) {
           <SceneEditingContext.Provider value={true}>
             <BattleStage battle={battle} />
           </SceneEditingContext.Provider>
+          <AmbienceLayer key={scene.id} effects={scene.effects} timing={PREVIEW_TIMING} />
         </ScaledStage>
       </div>
       <SceneFacts scene={scene}>

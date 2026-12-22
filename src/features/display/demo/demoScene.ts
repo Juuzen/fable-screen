@@ -65,6 +65,7 @@ function demoScene(id: string, name: string, picture: string, fadeSeconds: numbe
     heading: EMPTY_HEADING,
     texts: [],
     audio: NO_AUDIO,
+    effects: [],
     fadeSeconds,
   }
   return resolveLiveScene(scene, DEFAULT_SHOW_DEFAULTS)

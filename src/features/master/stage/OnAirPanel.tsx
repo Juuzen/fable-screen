@@ -3,13 +3,15 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAssetMeta } from '@/app/library/assetHooks'
-import { useBattleStore, useShowStore } from '@/app/store'
+import { enterBattle } from '@/app/show/battleLink'
+import { battleStore, useBattleStore, useShowStore } from '@/app/store'
 import { projectForPlayers } from '@/domain'
 import { ProgramScreen, ScaledStage } from '@/features/display'
 import { Popover } from '@/shared/ui/Popover'
 
 import { Mixer } from '../audio/Mixer'
 import { useSetAudio } from '../screen/useSetAudio'
+import { LiveEffectsButton } from '../effects/LiveEffects'
 import { LiveTexts, QuickTextButton } from './LiveTextControls'
 import { KBD, WINDOW_BUTTON } from './windowButton'
 
@@ -33,7 +35,6 @@ function useOnAirStatus(): string {
 function ProgramSwitch() {
   const { t } = useTranslation()
   const phase = useBattleStore((s) => s.battle.phase)
-  const fade = useBattleStore((s) => s.battle.fadeSeconds)
   const live = useShowStore((s) => s.show.live)
   const mode = useShowStore((s) => s.show.mode)
   const dispatch = useShowStore((s) => s.dispatch)
@@ -55,7 +56,7 @@ function ProgramSwitch() {
     <div role="group" aria-label={t('stage.onAir.show')} className="flex gap-1.5">
       {option(mode === 'scene', live.name, () => dispatch({ type: 'EXIT_BATTLE' }))}
       {option(mode === 'battle', t('stage.onAir.battleShort'), () =>
-        dispatch({ type: 'ENTER_BATTLE', fadeSeconds: fade ?? undefined }),
+        dispatch(enterBattle(battleStore.getState().battle)),
       )}
     </div>
   )
@@ -169,6 +170,7 @@ export function OnAirPanel() {
       <ProgramSwitch />
       <div className="flex gap-1.5">
         <QuickTextButton />
+        <LiveEffectsButton />
         <button
           type="button"
           aria-pressed={dark}

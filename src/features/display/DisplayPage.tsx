@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router'
 import { isDesktop } from '@/app/platform/desktop'
 import { AssetSourceContext } from '@/app/assets/assetResolver'
 import { createEmptyShow } from '@/domain'
+import { EffectsFpsContext, FULL_FPS } from '@/effects'
 
 import { displayAudio, useProgramAudio } from './audio/displayAudio'
 import { VideoSoundContext } from './audio/videoSound'
@@ -80,7 +81,9 @@ export function DisplayPage() {
         {battle ? (
           <FxContext value={{ items: fxItems, remove: removeFx }}>
             <VideoSoundContext value={displayAudio()}>
-              <ProgramScreen battle={battle} show={show} />
+              <EffectsFpsContext value={FULL_FPS}>
+                <ProgramScreen battle={battle} show={show} />
+              </EffectsFpsContext>
             </VideoSoundContext>
           </FxContext>
         ) : (

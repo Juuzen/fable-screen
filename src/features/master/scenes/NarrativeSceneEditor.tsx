@@ -14,6 +14,7 @@ import {
   MAX_SCENE_NAME,
   NarrativeSceneSchema,
   resolveLiveScene,
+  setEffect,
   type NarrativeScene as NarrativeSceneData,
 } from '@/domain'
 import { Button } from '@/shared/ui/Button'
@@ -21,6 +22,7 @@ import { TextField, Toggle } from '@/shared/ui/fields'
 
 import { AssetPicker } from '../assets/AssetPicker'
 import { AudioSection } from '../audio/AudioSection'
+import { EffectsPicker } from '../effects/EffectsPicker'
 import { useAutosave } from '../library/useAutosave'
 import { SaveIndicator } from '../library/SaveIndicator'
 import { FramingEditor } from './framing/FramingEditor'
@@ -51,6 +53,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
     heading: scene.heading,
     fadeSeconds: scene.fadeSeconds,
     audio: scene.audio,
+    effects: scene.effects,
     texts: scene.texts,
   }))
   const [textId, setTextId] = useState<string | null>(() => scene.texts[0]?.id ?? null)
@@ -131,6 +134,23 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
             className="max-w-xs"
           />
           <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.transitionHint')}</p>
+        </section>
+
+        <section
+          aria-labelledby={`effects-${scene.id}`}
+          className="flex flex-col gap-4 border-t border-slate-800 pt-6"
+        >
+          <h3
+            id={`effects-${scene.id}`}
+            className="font-display text-lg font-semibold tracking-wide"
+          >
+            {t('ambience.title')}
+          </h3>
+          <p className="max-w-prose text-sm text-slate-400">{t('ambience.hint')}</p>
+          <EffectsPicker
+            effects={draft.effects}
+            onSet={(effect, opacity) => set({ effects: setEffect(draft.effects, effect, opacity) })}
+          />
         </section>
 
         <HeadingSection

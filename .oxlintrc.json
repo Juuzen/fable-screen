@@ -27,8 +27,33 @@
       }
     ]
   },
-  "ignorePatterns": ["dist", "dev-dist", "coverage", "dist-electron", "release", ".claude"],
+  "ignorePatterns": [
+    "dist",
+    "dev-dist",
+    "coverage",
+    "dist-electron",
+    "release",
+    ".claude",
+    "src/effects/pixelfx"
+  ],
   "overrides": [
+    {
+      "files": ["src/effects/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-utils.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/**"],
+                "message": "The effects module stands on its own: it knows nothing of the game."
+              }
+            ]
+          }
+        ]
+      }
+    },
     {
       "files": ["src/domain/**/*.{ts,tsx}"],
       "excludeFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-utils.tsx"],
@@ -72,7 +97,7 @@
           {
             "patterns": [
               {
-                "group": ["@/features/**"],
+                "group": ["@/features/**", "@/effects", "@/effects/**"],
                 "message": "Infrastructure does not know the features."
               }
             ]

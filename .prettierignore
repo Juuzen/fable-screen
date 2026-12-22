@@ -7,3 +7,4 @@ public
 dist-electron
 release
 .claude/skills
+src/effects/pixelfx

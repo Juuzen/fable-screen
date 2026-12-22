@@ -17,7 +17,7 @@ import {
 } from '@/domain'
 import { LibraryDb } from '@/infra/library/libraryDb'
 
-import { saveLiveAudio } from './saveLiveAudio'
+import { saveLiveScene } from './saveLiveScene'
 import { goLive, refreshLive, useLiveSceneRefresh } from './liveScene'
 
 let lib: Library
@@ -112,7 +112,7 @@ describe('keeping the live scene up to date', () => {
   })
 })
 
-describe('saveLiveAudio', () => {
+describe('saveLiveScene', () => {
   it('writes the sound of the moment into the scene, and it keeps playing as it is', async () => {
     await addMolo()
     const blob = new Blob(['x'], { type: 'audio/ogg' })
@@ -124,7 +124,7 @@ describe('saveLiveAudio', () => {
     dispatch({ type: 'ADD_AMBIENT', id: 'rain-1', track })
     dispatch({ type: 'SET_AMBIENT', id: 'rain-1', changes: { volume: 60 } })
 
-    await saveLiveAudio({ library: lib, store })
+    await saveLiveScene({ library: lib, store })
     const saved = (await lib.getScene('molo')) as NarrativeScene
     // Only what differs from the library is written.
     expect(saved.audio).toMatchObject({

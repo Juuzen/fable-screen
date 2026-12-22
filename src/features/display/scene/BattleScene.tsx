@@ -53,10 +53,41 @@ function sideLayout(battle: BattleState, side: Side) {
 }
 
 /**
- * The whole player-facing scene, in 1920×1080 stage coordinates. Purely presentational.
- * `hud: false` hides the party panel and the enemy window (the layout editor's toggle).
+ * What tells the players about the battle, over the field: the party, the enemies' window, the
+ * name of the action, the ending. `panels: false` leaves the first two out.
  */
-export function BattleScene({ battle, hud = true }: { battle: BattleState; hud?: boolean }) {
+export function BattleHud({ battle, panels = true }: { battle: BattleState; panels?: boolean }) {
+  const enemies = combatantsOnSide(battle, 'enemy')
+  const allies = combatantsOnSide(battle, 'ally')
+  const enemyPanelWanted = useEnemyPanelVisibility(battle)
+  // During an action the top of the screen belongs to its name banner: the enemy band steps
+  // aside and comes back afterwards (in auto mode the action's outcome pops it up anyway).
+  const actionPlaying = useChoreoStore((s) => s.stage !== null)
+  return (
+    <>
+      <ActionBanner />
+
+      {panels && enemies.length > 0 && (
+        <EnemyInfoWindow
+          enemies={enemies}
+          presentation={battle.presentation}
+          visible={enemyPanelWanted && !actionPlaying}
+        />
+      )}
+
+      {panels && allies.length > 0 && (
+        <div className="absolute inset-x-0 bottom-5 h-[262px]" style={{ zIndex: 1400 }}>
+          <PartyPanel allies={allies} />
+        </div>
+      )}
+
+      <OutcomeBanner outcome={battle.outcome} />
+    </>
+  )
+}
+
+/** The field and who fights on it, in 1920×1080 stage coordinates. Purely presentational. */
+export function BattleField({ battle }: { battle: BattleState }) {
   const enemySide = useMemo(() => sideLayout(battle, 'enemy'), [battle])
   const allySide = useMemo(() => sideLayout(battle, 'ally'), [battle])
   const anchors = useMemo(
@@ -79,11 +110,6 @@ export function BattleScene({ battle, hud = true }: { battle: BattleState; hud?:
       ),
     [enemySide, allySide],
   )
-  const enemyPanelWanted = useEnemyPanelVisibility(battle)
-  // During an action the top of the screen belongs to its name banner: the enemy band steps
-  // aside and comes back afterwards (in auto mode the action's outcome pops it up anyway).
-  const actionPlaying = useChoreoStore((s) => s.stage !== null)
-  const enemyPanelVisible = enemyPanelWanted && !actionPlaying
   const enemies = enemySide.combatants
   const allies = allySide.combatants
 
@@ -100,23 +126,16 @@ export function BattleScene({ battle, hud = true }: { battle: BattleState; hud?:
       <NameplateLayer enemies={enemies} slots={enemySide.slots} />
       <EffectLayer centres={centres} />
       <FloatingTextLayer anchors={anchors} />
-      <ActionBanner />
+    </div>
+  )
+}
 
-      {hud && enemies.length > 0 && (
-        <EnemyInfoWindow
-          enemies={enemies}
-          presentation={battle.presentation}
-          visible={enemyPanelVisible}
-        />
-      )}
-
-      {hud && allies.length > 0 && (
-        <div className="absolute inset-x-0 bottom-5 h-[262px]" style={{ zIndex: 1400 }}>
-          <PartyPanel allies={allies} />
-        </div>
-      )}
-
-      <OutcomeBanner outcome={battle.outcome} />
+/** The whole battle, as in the previews of the Master. `hud: false` hides the two panels. */
+export function BattleScene({ battle, hud }: { battle: BattleState; hud?: boolean }) {
+  return (
+    <div className="absolute inset-0">
+      <BattleField battle={battle} />
+      <BattleHud battle={battle} panels={hud} />
     </div>
   )
 }

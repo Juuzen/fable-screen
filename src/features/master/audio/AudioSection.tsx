@@ -17,7 +17,7 @@ import { Button } from '@/shared/ui/Button'
 import { PreviewButton } from '../assets/AssetPicker'
 import { FADE_CHOICES } from '../scenes/secondsChoices'
 import { SecondsSelect } from '../scenes/SecondsSelect'
-import { AddTrack } from './AddTrack'
+import { AddAsset } from '../assets/AddAsset'
 import { LoopFields, PausesFields, VolumeSlider } from './TrackFields'
 
 type RowProps<L extends MusicLink> = {
@@ -189,7 +189,8 @@ export function AudioSection({ audio, defaultFade, onChange }: Props) {
           </ul>
         )}
         <div>
-          <AddTrack
+          <AddAsset
+            role="music"
             use="music"
             label={t('audio.addMusic')}
             onAdd={(assetId) => {
@@ -222,7 +223,8 @@ export function AudioSection({ audio, defaultFade, onChange }: Props) {
           </ul>
         )}
         <div>
-          <AddTrack
+          <AddAsset
+            role="music"
             use="ambient"
             label={t('audio.addAmbient')}
             disabled={audio.ambient.length >= MAX_AMBIENT}

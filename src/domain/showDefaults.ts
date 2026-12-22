@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { TransitionSchema } from './ambience'
 import { FadeSecondsSchema, PictureFadeSchema } from './fades'
 import { DEFAULT_HEADING_LOOK, HeadingLookSchema } from './heading'
 
@@ -13,6 +14,8 @@ export const ShowDefaultsSchema = z.object({
   fadeSeconds: PictureFadeSchema,
   /** Music and ambient sounds. */
   musicFadeSeconds: FadeSecondsSchema,
+  /** How encounters take the screen; null = with their crossfade. */
+  transition: TransitionSchema.nullable().default(null),
   /** Titles and subtitles of the scenes. Older settings have none. */
   heading: HeadingLookSchema.default(DEFAULT_HEADING_LOOK),
 })
@@ -21,5 +24,6 @@ export type ShowDefaults = z.infer<typeof ShowDefaultsSchema>
 export const DEFAULT_SHOW_DEFAULTS: ShowDefaults = {
   fadeSeconds: 1,
   musicFadeSeconds: 2,
+  transition: null,
   heading: DEFAULT_HEADING_LOOK,
 }

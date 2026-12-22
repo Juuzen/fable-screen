@@ -1,5 +1,15 @@
 import { z } from 'zod'
 
+import {
+  MANUAL_EFFECT_FADE_SECONDS,
+  SceneEffectsSchema,
+  setEffect,
+  TransitionSchema,
+  updateEffects,
+  type AmbientRef,
+  type SceneEffect,
+  type Transition,
+} from './ambience'
 import type { AssetId } from './asset'
 import {
   addAmbient,
@@ -38,6 +48,7 @@ export const LiveSceneSchema = z.object({
   heading: LiveHeadingSchema.nullable().default(null),
   texts: z.array(TextOverlaySchema),
   audio: AudioPlanSchema,
+  effects: SceneEffectsSchema.default([]),
   fadeSeconds: PictureFadeSchema,
 })
 export type LiveScene = z.infer<typeof LiveSceneSchema>
@@ -72,6 +83,11 @@ export const ShowStateSchema = z.object({
   textVisibility: z.record(z.string(), z.boolean()),
   quickText: QuickTextSchema.nullable(),
   blackout: BlackoutSchema,
+  /** What the battle came in with instead of a crossfade; null otherwise. */
+  transition: TransitionSchema.nullable().default(null),
+  /** The effects over the picture now, and how long the last change to them takes. */
+  effects: SceneEffectsSchema.default([]),
+  effectsFadeSeconds: PictureFadeSchema.default(MANUAL_EFFECT_FADE_SECONDS),
   /** The music and the ambient sounds playing now. */
   audio: LiveAudioSchema,
 })
@@ -86,6 +102,9 @@ export function createEmptyShow(): ShowState {
     textVisibility: {},
     quickText: null,
     blackout: { on: false, withAudio: false },
+    transition: null,
+    effects: [],
+    effectsFadeSeconds: MANUAL_EFFECT_FADE_SECONDS,
     audio: SILENCE,
   }
 }
@@ -104,6 +123,7 @@ export function resolveLiveScene(
     heading: resolveHeading(scene.heading, defaults.heading),
     texts: scene.texts,
     audio: resolveAudio(scene.audio, tracks, defaults.musicFadeSeconds),
+    effects: scene.effects,
     fadeSeconds: scene.fadeSeconds ?? defaults.fadeSeconds,
   }
 }
@@ -117,9 +137,17 @@ export type ShowCommand =
   | { type: 'SET_QUICK_TEXT'; quickText: QuickText | null }
   | { type: 'SET_BLACKOUT'; on: boolean; withAudio?: boolean }
   /** The battle takes the screen; the narrative scene waits behind it. */
-  | { type: 'ENTER_BATTLE'; fadeSeconds?: number; audio?: AudioPlan }
+  | {
+      type: 'ENTER_BATTLE'
+      fadeSeconds?: number
+      audio?: AudioPlan
+      effects?: SceneEffect[]
+      transition?: Transition | null
+    }
   /** Back to the narrative scene that was on before the battle. */
   | { type: 'EXIT_BATTLE' }
+  /** Puts an effect on, changes its opacity (1–100), or takes it off (null). */
+  | { type: 'SET_EFFECT'; effect: AmbientRef; opacity: number | null }
   // Live sound: heard until the next change of scene, never written to the library.
   /** Replaces the music in progress; null stops it. */
   | { type: 'PLAY_MUSIC'; track: Track | null }
@@ -160,6 +188,9 @@ export function applyShowCommand(
         // An improvised line belongs to the moment: it does not follow into the next scene.
         quickText: state.quickText && { ...state.quickText, visible: false },
         audio: enterPlan(state.audio, command.scene.audio, `${state.cue + 1}`, env),
+        transition: null,
+        effects: command.scene.effects,
+        effectsFadeSeconds: command.scene.fadeSeconds,
       }
 
     case 'REFRESH_LIVE': {
@@ -177,7 +208,18 @@ export function applyShowCommand(
         state.mode === 'scene'
           ? updatePlan(state.audio, state.live.audio, command.scene.audio, `${state.cue}`, env)
           : state.audio
-      return { ...state, live: command.scene, textVisibility, audio }
+      const effects =
+        state.mode === 'scene'
+          ? updateEffects(state.effects, state.live.effects, command.scene.effects)
+          : state.effects
+      return {
+        ...state,
+        live: command.scene,
+        textVisibility,
+        audio,
+        effects,
+        effectsFadeSeconds: MANUAL_EFFECT_FADE_SECONDS,
+      }
     }
 
     case 'SET_TEXT_VISIBLE': {
@@ -203,15 +245,20 @@ export function applyShowCommand(
       return { ...state, blackout: { on: command.on, withAudio } }
     }
 
-    case 'ENTER_BATTLE':
+    case 'ENTER_BATTLE': {
       if (state.mode === 'battle') return state
+      const fadeSeconds = command.fadeSeconds ?? DEFAULT_SHOW_DEFAULTS.fadeSeconds
       return {
         ...state,
         mode: 'battle',
         cue: state.cue + 1,
-        fadeSeconds: command.fadeSeconds ?? DEFAULT_SHOW_DEFAULTS.fadeSeconds,
+        fadeSeconds,
+        transition: command.transition ?? null,
+        effects: command.effects ?? [],
+        effectsFadeSeconds: fadeSeconds,
         audio: enterPlan(state.audio, command.audio ?? SILENT_PLAN, `${state.cue + 1}`, env),
       }
+    }
 
     case 'EXIT_BATTLE':
       if (state.mode === 'scene') return state
@@ -221,12 +268,20 @@ export function applyShowCommand(
         cue: state.cue + 1,
         // Leaving with no scene behind: to black, with the fade the battle came in with.
         fadeSeconds: state.live?.fadeSeconds ?? state.fadeSeconds,
+        transition: null,
+        effects: state.live?.effects ?? [],
+        effectsFadeSeconds: state.live?.fadeSeconds ?? state.fadeSeconds,
         // Coming back is entering the scene again.
         textVisibility: state.live ? initialVisibility(state.live) : {},
         audio: enterPlan(state.audio, state.live?.audio ?? SILENT_PLAN, `${state.cue + 1}`, env, {
           restartMusic: true,
         }),
       }
+
+    case 'SET_EFFECT': {
+      const effects = setEffect(state.effects, command.effect, command.opacity)
+      return { ...state, effects, effectsFadeSeconds: MANUAL_EFFECT_FADE_SECONDS }
+    }
 
     case 'PLAY_MUSIC':
       return sounding(startMusic(state.audio, command.track, false, env))

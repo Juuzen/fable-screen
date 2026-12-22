@@ -1,10 +1,8 @@
-import { Copy, Save, Square } from 'lucide-react'
-import { useState } from 'react'
+import { Copy, Square } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useAssets } from '@/app/library/assetHooks'
 import { useShowDefaults } from '@/app/library/hooks'
-import { saveLiveAudio } from '@/app/show/saveLiveAudio'
 import { useBattleStore, useShowStore } from '@/app/store'
 import {
   DEFAULT_SHOW_DEFAULTS,
@@ -16,8 +14,9 @@ import {
 } from '@/domain'
 import { Button } from '@/shared/ui/Button'
 
+import { SaveInScene } from '../stage/SaveInScene'
 import { useSetAudio } from '../screen/useSetAudio'
-import { AddTrack } from './AddTrack'
+import { AddAsset } from '../assets/AddAsset'
 import { LoopFields, PausesFields, VolumeSlider } from './TrackFields'
 
 const TITLE = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
@@ -115,7 +114,8 @@ function MusicNow({ byId, defaultFade }: Library) {
         <p className="text-sm text-slate-400">{t('audio.noMusic')}</p>
       )}
       <div>
-        <AddTrack
+        <AddAsset
+          role="music"
           use="music"
           label={t('audio.playOther')}
           onAdd={(id) => {
@@ -182,29 +182,6 @@ function AmbientRow({ instance, name }: { instance: AmbientInstance; name: strin
   )
 }
 
-/** Writes the sound of the moment into the scene on air; gone at the next scene otherwise. */
-function SaveInScene() {
-  const { t } = useTranslation()
-  const show = useShowStore((s) => s.show)
-  const [saved, setSaved] = useState<unknown>(null)
-  if (show.mode !== 'scene' || !show.live) return null
-  return (
-    <div className="flex flex-col gap-1.5 border-t border-slate-800 pt-3">
-      <Button
-        size="sm"
-        className="self-start"
-        onClick={() => void saveLiveAudio().then(() => setSaved(show.audio))}
-      >
-        <Save className="h-4 w-4" aria-hidden="true" />
-        {t('audio.save')}
-      </Button>
-      <p role="status" className="text-xs text-slate-400">
-        {saved === show.audio ? t('audio.saved') : t('audio.saveHint')}
-      </p>
-    </div>
-  )
-}
-
 /** Everything the players hear, changed live: channels, the music, each ambient sound. */
 export function Mixer() {
   const { t } = useTranslation()
@@ -234,7 +211,8 @@ export function Mixer() {
           <p className="text-sm text-slate-400">{t('audio.noAmbient')}</p>
         )}
         <div>
-          <AddTrack
+          <AddAsset
+            role="music"
             use="ambient"
             label={t('audio.addAmbient')}
             disabled={ambient.length >= MAX_AMBIENT}

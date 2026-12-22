@@ -1,4 +1,5 @@
 // Public API of the domain layer. Pure TypeScript: no React, no browser APIs.
+export * from './ambience'
 export * from './audio'
 export * from './fades'
 export * from './framing'

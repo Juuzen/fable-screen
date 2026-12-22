@@ -1,4 +1,5 @@
 import { ActionSchema, type Action } from './action'
+import type { SceneEffect, Transition } from './ambience'
 import { MAX_VOLUME, SILENT_PLAN, type AudioPlan } from './audio'
 import {
   BattleStateSchema,
@@ -53,6 +54,8 @@ export type BattleCommand =
       backgroundAssetId: string | null
       /** The encounter's music, played from the start of the battle; null = silence. */
       audio: AudioPlan
+      effects?: SceneEffect[]
+      transition?: Transition | null
       fadeSeconds: number | null
       combatants: NewCombatant[]
     }
@@ -325,6 +328,8 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
         backgroundAssetId: command.backgroundAssetId,
         fadeSeconds: command.fadeSeconds,
         audio: command.audio,
+        effects: command.effects ?? [],
+        transition: command.transition ?? null,
         combatants: [],
         presentation: mergePresentation(state.presentation, {
           revealAllEnemyStats: false,
@@ -490,6 +495,8 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
           backgroundAssetId: null,
           fadeSeconds: null,
           audio: SILENT_PLAN,
+          effects: [],
+          transition: null,
           combatants: [],
           presentation: mergePresentation(state.presentation, {
             revealAllEnemyStats: false,

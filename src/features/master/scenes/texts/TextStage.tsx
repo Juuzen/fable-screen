@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 
 import { HEADING_ID, headingPosition, type LiveScene, type TextOverlay } from '@/domain'
 import {
+  AmbienceLayer,
   HeadingText,
   NarrativeScene,
   OverlayText,
@@ -34,6 +35,8 @@ type Props = {
 type Placed = Pick<TextOverlay, 'id' | 'position'>
 
 type Drag = { id: string; pointer: Point; from: Point; others: Placed[]; moved: boolean }
+
+const PREVIEW_TIMING = { seconds: 0.3, delay: 0 }
 
 /** Screen px the pointer travels before a press becomes a drag. */
 const DRAG_START_PX = 3
@@ -152,6 +155,7 @@ export function TextStage({ scene, texts, selectedId, onSelect, onMove }: Props)
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <NarrativeScene scene={scene} />
+          <AmbienceLayer effects={scene.effects} timing={PREVIEW_TIMING} />
         </div>
         {/* The title-safe area: texts inside it are never cut by a screen's edges. */}
         <div

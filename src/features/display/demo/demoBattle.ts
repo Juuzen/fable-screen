@@ -10,6 +10,8 @@ export const demoBattle: BattleState = {
   outcome: null,
   fadeSeconds: null,
   audio: SILENT_PLAN,
+  effects: [],
+  transition: null,
   backgroundAssetId: null,
   presentation: {
     ...createDefaultPresentation(),

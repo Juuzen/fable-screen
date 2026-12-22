@@ -21,6 +21,7 @@ export function VideoLibraryPage() {
         <CustomEffects />
       </LibraryBlock>
       <AssetShelf role="effect" title={t('master.videoLibrary.effectVideos')} />
+      <AssetShelf role="overlay" title={t('ambience.shelf')} hint={t('ambience.shelfHint')} />
       <AssetShelf
         role="art"
         title={t('master.videoLibrary.art')}

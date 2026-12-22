@@ -2,22 +2,25 @@ import { Plus, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { AssetId } from '@/domain'
+import type { AssetId, AssetRole } from '@/domain'
 import { Button } from '@/shared/ui/Button'
 import { Popover } from '@/shared/ui/Popover'
 
-import { LibraryChooser } from '../assets/AssetPicker'
-import { ACCEPT, uploadAsset, type UploadProblem } from '../assets/uploadAsset'
-import { useUploadMessage } from '../assets/uploadMessage'
+import { LibraryChooser } from './AssetPicker'
+import { ACCEPT, uploadAsset, type UploadProblem } from './uploadAsset'
+import { useUploadMessage } from './uploadMessage'
 
-/** A button that adds a track: one of the library's, or a new file. */
-export function AddTrack({
-  use,
+/** A button that adds a file to something: one of the library's, or a new one. */
+export function AddAsset({
+  role,
+  use = 'music',
   label,
   disabled,
   onAdd,
 }: {
-  use: 'music' | 'ambient'
+  role: AssetRole
+  /** On the music shelf: as music, or as an ambient sound. */
+  use?: 'music' | 'ambient'
   label: string
   disabled?: boolean
   onAdd: (assetId: AssetId) => void
@@ -56,11 +59,11 @@ export function AddTrack({
         }
         return (
           <div className="flex flex-col gap-3">
-            <LibraryChooser role="music" use={use} value={null} onPick={add} />
+            <LibraryChooser role={role} use={use} value={null} onPick={add} />
             <input
               ref={input}
               type="file"
-              accept={ACCEPT.music}
+              accept={ACCEPT[role]}
               className="sr-only"
               tabIndex={-1}
               aria-label={`${label}: ${t('assets.upload')}`}
@@ -69,8 +72,11 @@ export function AddTrack({
                 e.target.value = ''
                 if (!file) return
                 setBusy(true)
-                const track = { music: use === 'music', ambient: use === 'ambient' }
-                const result = await uploadAsset(file, 'music', track)
+                const track =
+                  role === 'music'
+                    ? { music: use === 'music', ambient: use === 'ambient' }
+                    : undefined
+                const result = await uploadAsset(file, role, track)
                 setBusy(false)
                 setProblem(result.problem)
                 if (result.asset) add(result.asset.id)
@@ -82,7 +88,7 @@ export function AddTrack({
             </Button>
             {problem && (
               <p role="alert" className="text-sm text-rose-300">
-                {message(problem, 'music')}
+                {message(problem, role)}
               </p>
             )}
           </div>

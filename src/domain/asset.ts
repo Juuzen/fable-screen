@@ -10,9 +10,18 @@ export type AssetKind = z.infer<typeof AssetKindSchema>
 
 /**
  * Which shelf of the library a file sits on. It decides where the file is offered:
- * sheet art (sprites and portraits), backgrounds, effect videos, music, sound effects, fonts.
+ * sheet art (sprites and portraits), backgrounds, effect videos, videos to lay over a scene,
+ * music, sound effects, fonts.
  */
-export const ASSET_ROLES = ['art', 'background', 'effect', 'music', 'sfx', 'font'] as const
+export const ASSET_ROLES = [
+  'art',
+  'background',
+  'effect',
+  'overlay',
+  'music',
+  'sfx',
+  'font',
+] as const
 export const AssetRoleSchema = z.enum(ASSET_ROLES)
 export type AssetRole = z.infer<typeof AssetRoleSchema>
 
@@ -21,6 +30,7 @@ export const ROLE_KINDS: Record<AssetRole, readonly AssetKind[]> = {
   art: ['image'],
   background: ['image', 'video'],
   effect: ['video'],
+  overlay: ['video'],
   music: ['audio'],
   sfx: ['audio'],
   font: ['font'],

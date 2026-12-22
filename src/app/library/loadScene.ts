@@ -21,12 +21,15 @@ export async function loadEncounter(
   const { combatants, missing } = sceneCombatants(scene, units, () => crypto.randomUUID())
   const defaults = await library.getShowDefaults()
   const tracks = await library.audioSources(scene.audio)
+  const transition = scene.transition ?? defaults.transition
   const result = store.getState().dispatch({
     type: 'LOAD_ENCOUNTER',
     name: scene.name,
     backgroundAssetId: scene.backgroundAssetId,
     audio: resolveAudio(scene.audio, tracks, defaults.musicFadeSeconds),
     fadeSeconds: scene.fadeSeconds ?? defaults.fadeSeconds,
+    effects: scene.effects,
+    transition: transition === 'none' ? null : transition,
     combatants,
   })
   return { ok: result.ok, missing: missing.length }
