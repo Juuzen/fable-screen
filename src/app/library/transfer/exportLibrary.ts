@@ -1,12 +1,12 @@
 import {
   assetsIn,
   mapAreaAssets,
-  mapEffectAssets,
   mapSceneAssets,
   mapShowDefaultsAssets,
   mapSoundAssets,
   mapUnitAssets,
 } from '@/domain'
+import { mapEffectAssets } from '@/effects'
 import { library as defaultLibrary, type Library } from '@/app/library/library'
 
 import {

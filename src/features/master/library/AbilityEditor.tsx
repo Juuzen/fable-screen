@@ -1,11 +1,13 @@
 import { Trash2 } from 'lucide-react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { toggleStatusIn } from '@/domain'
+import { ELEMENTS, MAX_ITERATIONS, MIN_ITERATIONS, toggleStatusIn, type Element } from '@/domain'
 import { Button } from '@/shared/ui/Button'
-import { NumberField, TextField } from '@/shared/ui/fields'
+import { NumberField, Slider, TextField, Toggle } from '@/shared/ui/fields'
 
-import { EffectSelect, KindPicker, StatusPicker } from '../action/pickers'
+import { effectTypeOf } from '../action/effectName'
+import { EffectSelect, KindPicker, SELECT, StatusPicker } from '../action/pickers'
 import { AssetPicker } from '../assets/AssetPicker'
 import type { AbilityDraft } from './unitDraft'
 
@@ -20,6 +22,7 @@ type Props = {
 /** One saved ability. MP cost and amount are reminders, shown later as field hints. */
 export function AbilityEditor({ ability, index, invalid, onChange, onRemove }: Props) {
   const { t } = useTranslation()
+  const elementId = useId()
   const set = (changes: Partial<AbilityDraft>) => onChange({ ...ability, ...changes })
   const label = ability.name.trim() || t('library.ability.label', { n: index + 1 })
 
@@ -50,7 +53,12 @@ export function AbilityEditor({ ability, index, invalid, onChange, onRemove }: P
       </div>
 
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem]">
-        <EffectSelect value={ability.effect} onChange={(effect) => set({ effect })} />
+        <EffectSelect
+          value={ability.effect}
+          onChange={(effect) => set({ effect })}
+          suggested={effectTypeOf(ability)}
+          multiple={ability.iterations !== null}
+        />
         <NumberField
           label={t('library.ability.mpCostHint')}
           value={ability.mpCostHint}
@@ -61,6 +69,48 @@ export function AbilityEditor({ ability, index, invalid, onChange, onRemove }: P
           value={ability.amountHint}
           onValueChange={(amountHint) => set({ amountHint })}
         />
+      </div>
+
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+        <div className="flex w-52 flex-col gap-1">
+          <label
+            htmlFor={elementId}
+            className="text-xs font-medium tracking-wide text-slate-400 uppercase"
+          >
+            {t('library.ability.element')}
+          </label>
+          <select
+            id={elementId}
+            className={SELECT}
+            value={ability.element ?? ''}
+            onChange={(e) => set({ element: (e.target.value || null) as Element | null })}
+          >
+            <option value="">{t('elements.none')}</option>
+            {ELEMENTS.map((element) => (
+              <option key={element} value={element}>
+                {t(`elements.${element}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex min-h-10 items-center gap-4">
+          <Toggle
+            label={t('library.ability.multiple')}
+            description={t('library.ability.multipleHint')}
+            checked={ability.iterations !== null}
+            onChange={(on) => set({ iterations: on ? 3 : null })}
+          />
+          {ability.iterations !== null && (
+            <Slider
+              label={t('library.ability.iterations')}
+              min={MIN_ITERATIONS}
+              max={MAX_ITERATIONS}
+              value={ability.iterations}
+              onChange={(iterations) => set({ iterations })}
+              className="w-36"
+            />
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-4">

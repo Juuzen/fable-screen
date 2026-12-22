@@ -1,17 +1,17 @@
 import { motion } from 'motion/react'
-import { EFFECT_BOX, type EffectProps } from './effectBox'
+import { DRAWING_BOX, type DrawingProps } from './drawingBox'
 
-const C = EFFECT_BOX / 2
+const C = DRAWING_BOX / 2
 
 const svgProps = {
-  width: EFFECT_BOX,
-  height: EFFECT_BOX,
-  viewBox: `0 0 ${EFFECT_BOX} ${EFFECT_BOX}`,
+  width: DRAWING_BOX,
+  height: DRAWING_BOX,
+  viewBox: `0 0 ${DRAWING_BOX} ${DRAWING_BOX}`,
   className: 'overflow-visible',
 } as const
 
 /** Three quick white streaks across the target. */
-export function Slash({ duration }: EffectProps) {
+export function Slash({ duration }: DrawingProps) {
   const streaks = [
     { x1: 80, y1: 70, x2: 320, y2: 300 },
     { x1: 120, y1: 50, x2: 340, y2: 250 },
@@ -49,7 +49,7 @@ export function Slash({ duration }: EffectProps) {
 }
 
 /** Shockwave ring and starburst: a generic physical hit. */
-export function Impact({ duration }: EffectProps) {
+export function Impact({ duration }: DrawingProps) {
   const star = Array.from({ length: 16 }, (_, i) => {
     const r = i % 2 === 0 ? 150 : 60
     const a = (i / 16) * Math.PI * 2
@@ -82,7 +82,7 @@ export function Impact({ duration }: EffectProps) {
 }
 
 /** Swelling fireballs that rise and fade. */
-export function Fire({ duration }: EffectProps) {
+export function Fire({ duration }: DrawingProps) {
   const blobs = [
     { x: 0, y: 10, r: 120, d: 0 },
     { x: -75, y: 35, r: 80, d: 0.08 },
@@ -119,7 +119,7 @@ export function Fire({ duration }: EffectProps) {
 }
 
 /** Ice crystals growing out of the target, then shattering. */
-export function Ice({ duration }: EffectProps) {
+export function Ice({ duration }: DrawingProps) {
   const shards = Array.from({ length: 7 }, (_, i) => (i / 7) * 360 + 10)
   return (
     <svg {...svgProps}>
@@ -153,7 +153,7 @@ export function Ice({ duration }: EffectProps) {
 }
 
 /** A zig-zag bolt from the sky with a bright flash on the target. */
-export function Thunder({ duration, fromSky }: EffectProps) {
+export function Thunder({ duration, fromSky }: DrawingProps) {
   const top = C - fromSky
   const segments = 7
   const points = Array.from({ length: segments + 1 }, (_, i) => {
@@ -191,7 +191,7 @@ export function Thunder({ duration, fromSky }: EffectProps) {
 }
 
 /** A column of light with rising sparkles (healing, holy). */
-export function Light({ duration }: EffectProps) {
+export function Light({ duration }: DrawingProps) {
   const sparkles = Array.from({ length: 12 }, (_, i) => ({
     x: C - 90 + ((i * 53) % 180),
     delay: (i % 6) * 0.08,
@@ -209,7 +209,7 @@ export function Light({ duration }: EffectProps) {
         x={C - 70}
         y={-40}
         width={140}
-        height={EFFECT_BOX + 40}
+        height={DRAWING_BOX + 40}
         rx={70}
         fill="url(#fx-light)"
         style={{ originX: '50%', originY: '100%', mixBlendMode: 'screen' }}
@@ -235,7 +235,7 @@ export function Light({ duration }: EffectProps) {
 }
 
 /** A dark vortex collapsing onto the target, then bursting. */
-export function Shadow({ duration }: EffectProps) {
+export function Shadow({ duration }: DrawingProps) {
   return (
     <svg {...svgProps}>
       <defs>

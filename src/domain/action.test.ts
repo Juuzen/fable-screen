@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Action, ActionTarget } from './action'
+import { ActionSchema, type Action, type ActionTarget } from './action'
 import { createEmptyBattle, type BattleState } from './battle'
 import { createCombatant } from './combatant'
 import { applyCommand } from './commands'
@@ -69,6 +69,7 @@ describe('PERFORM_ACTION', () => {
       effect: 'fire',
       soundAssetId: null,
       targetIds: ['gob', 'wolf'],
+      split: { cost: 1, hits: [2, 1] },
     })
   })
 
@@ -129,6 +130,7 @@ describe('PERFORM_ACTION', () => {
       effect: null,
       soundAssetId: null,
       targetIds: ['gob', 'wolf'],
+      split: { cost: 0, hits: [2, 1] },
     })
   })
 
@@ -179,5 +181,56 @@ describe('PERFORM_ACTION', () => {
   it('lets the actor target itself (e.g. a self-heal)', () => {
     const { state } = perform(battle(), action({ mpCost: 5, targets: [hit('mage', 3, 'heal')] }))
     expect(of(state, 'mage')).toMatchObject({ mp: 35, hp: 30 })
+  })
+})
+
+describe('a sequence of blows', () => {
+  const blows = (...targets: ActionTarget[]) => action({ sequence: true, targets })
+
+  it('may strike the same target again, and pays the cost once', () => {
+    const { state, events } = perform(
+      battle(),
+      blows(hit('wolf', 5), hit('gob', 3), hit('wolf', 7)),
+    )
+    expect(of(state, 'mage').mp).toBe(30)
+    expect(of(state, 'wolf').hp).toBe(38)
+    expect(events[0]).toMatchObject({
+      targetIds: ['wolf', 'gob', 'wolf'],
+      split: { cost: 1, hits: [1, 1, 1] },
+    })
+  })
+
+  it('leaves KO and statuses for the end, and Crisis on the blow that brings it', () => {
+    const slow = { addStatuses: ['slow' as const] }
+    const { events } = perform(
+      battle(),
+      blows(hit('gob', 12), hit('gob', 12), hit('gob', 12), hit('wolf', 1, 'damage', slow)),
+    )
+    expect(events.map((e) => e.type)).toEqual([
+      'ACTION_PERFORMED',
+      'MP_SPENT',
+      'DAMAGED',
+      'CRISIS_ENTERED',
+      'DAMAGED',
+      'CRISIS_EXITED',
+      'DAMAGED',
+      'DAMAGED',
+      'KNOCKED_OUT',
+      'STATUS_CHANGED',
+    ])
+  })
+
+  it('knocks nobody out who is up again at the end', () => {
+    const { state, events } = perform(battle(), blows(hit('gob', 50), hit('gob', 4, 'heal')))
+    expect(of(state, 'gob').hp).toBe(4)
+    expect(events.map((e) => e.type)).not.toContain('KNOCKED_OUT')
+    expect(events.map((e) => e.type)).not.toContain('REVIVED')
+  })
+
+  it('refuses the same target twice in an ordinary action', () => {
+    expect(
+      ActionSchema.safeParse(action({ targets: [hit('gob', 1), hit('gob', 1)] })).success,
+    ).toBe(false)
+    expect(ActionSchema.safeParse(blows(hit('gob', 1), hit('gob', 1))).success).toBe(true)
   })
 })

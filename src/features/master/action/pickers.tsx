@@ -12,6 +12,7 @@ import {
   type EffectRef,
   type StatusId,
 } from '@/domain'
+import type { EffectType, StudioEffect } from '@/effects'
 import { StatusIcon } from '@/features/display'
 
 import { useEffectName } from './effectName'
@@ -24,20 +25,49 @@ const LABEL = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
 /** `<select>` can't hold null: the "no effect" option uses this value. */
 const NONE = ''
 
+function MadeEffects({ label, effects }: { label: string; effects: StudioEffect[] }) {
+  return (
+    <optgroup label={label}>
+      {effects.map((effect) => (
+        <option key={effect.id} value={customEffectRef(effect.id)}>
+          {effect.name}
+        </option>
+      ))}
+    </optgroup>
+  )
+}
+
 type EffectSelectProps = {
   value: EffectRef | null
   onChange: (effect: EffectRef | null) => void
   disabled?: boolean
   id?: string
+  /** The kind of effect that suits the ability: those of the GM of that kind come first. */
+  suggested?: EffectType | null
+  /** For an ability that strikes several times, or for one that does not. */
+  multiple?: boolean
 }
 
 /**
  * Visual effect played on impact, or none (the hit lands without a drawing). Custom effects
  * made in the Video section are listed after the built-in ones.
  */
-export function EffectSelect({ value, onChange, disabled, id }: EffectSelectProps) {
+export function EffectSelect({
+  value,
+  onChange,
+  disabled,
+  id,
+  suggested = null,
+  multiple = false,
+}: EffectSelectProps) {
   const { t } = useTranslation()
-  const customEffects = useCustomEffects() ?? []
+  const allMade = useCustomEffects() ?? []
+  // The one already chosen stays in the list, whatever it is.
+  const customEffects = allMade.filter(
+    (e) => e.multiple === multiple || customEffectRef(e.id) === value,
+  )
+  const suits = customEffects.filter((e) => suggested !== null && e.type === suggested)
+  const others = customEffects.filter((e) => !suits.includes(e))
   const effectName = useEffectName()
   // An effect deleted meanwhile still shows as chosen, so the select never lies.
   const missing =
@@ -59,6 +89,7 @@ export function EffectSelect({ value, onChange, disabled, id }: EffectSelectProp
         onChange={(e) => onChange(e.target.value === NONE ? null : (e.target.value as EffectRef))}
       >
         <option value={NONE}>{t('effects.none')}</option>
+        {suits.length > 0 && <MadeEffects label={t('effects.suggested')} effects={suits} />}
         <optgroup label={t('effects.builtin')}>
           {BUILTIN_EFFECTS.map((effect) => (
             <option key={effect} value={effect}>
@@ -66,15 +97,7 @@ export function EffectSelect({ value, onChange, disabled, id }: EffectSelectProp
             </option>
           ))}
         </optgroup>
-        {customEffects.length > 0 && (
-          <optgroup label={t('effects.custom')}>
-            {customEffects.map((effect) => (
-              <option key={effect.id} value={customEffectRef(effect.id)}>
-                {effect.name}
-              </option>
-            ))}
-          </optgroup>
-        )}
+        {others.length > 0 && <MadeEffects label={t('effects.custom')} effects={others} />}
         {missing && <option value={value}>{effectName(value)}</option>}
       </select>
     </div>

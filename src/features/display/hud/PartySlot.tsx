@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 
-import { isInCrisis, isKnockedOut, type Combatant } from '@/domain'
+import type { Combatant } from '@/domain'
 import { useAssetUrl } from '@/app/assets/assetResolver'
 
+import { useCondition } from '../choreography/choreoStore'
 import { PlaceholderPortrait } from './PlaceholderPortrait'
 import { ResourceGauge } from './ResourceGauge'
 import { StateTag } from './StateTag'
@@ -17,8 +18,9 @@ export function PartySlot({ combatant, width }: { combatant: Combatant; width: n
   const portraitUrl = useAssetUrl(combatant.portraitAssetId)
   const spriteUrl = useAssetUrl(combatant.spriteAssetId)
   const imageUrl = portraitUrl ?? spriteUrl
-  const ko = isKnockedOut(combatant)
-  const crisis = isInCrisis(combatant)
+  const condition = useCondition(combatant)
+  const ko = condition === 'ko'
+  const crisis = condition === 'crisis'
 
   const nameColour = ko ? 'text-red-400' : crisis ? 'text-amber-300' : 'text-white'
   const frame = ko ? 'ring-red-500/70' : crisis ? 'ring-amber-400 slot-crisis' : 'ring-white/35'
@@ -26,7 +28,7 @@ export function PartySlot({ combatant, width }: { combatant: Combatant; width: n
   return (
     <article
       data-testid={`party-slot-${combatant.id}`}
-      data-state={ko ? 'ko' : crisis ? 'crisis' : 'ok'}
+      data-state={condition}
       aria-label={combatant.name}
       className={`relative h-full shrink-0 overflow-hidden rounded-lg bg-slate-900 ring-2 ${frame}`}
       style={{ width }}

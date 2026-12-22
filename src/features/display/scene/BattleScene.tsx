@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'motion/react'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 
 import { combatantsOnSide, type BattleState, type Combatant, type Side } from '@/domain'
 
@@ -34,13 +34,13 @@ function SideFormation({ combatants, slots }: { combatants: Combatant[]; slots: 
 }
 
 /** Where floating combat text appears: a bit above the middle of each sprite. */
-function anchorsOf(groups: [Combatant[], Slot[]][], heightRatio = 0.55): Map<string, Anchor> {
+function anchorsOf(groups: [Combatant[], Slot[]][]): Map<string, Anchor> {
   const anchors = new Map<string, Anchor>()
   for (const [combatants, slots] of groups) {
     combatants.forEach((c, i) => {
       const slot = slots[i]
       if (slot) {
-        anchors.set(c.id, { x: slot.x, y: slot.y - SPRITE_BOX.height * slot.scale * heightRatio })
+        anchors.set(c.id, { x: slot.x, y: slot.y - SPRITE_BOX.height * slot.scale * 0.55 })
       }
     })
   }
@@ -98,23 +98,12 @@ export function BattleField({ battle }: { battle: BattleState }) {
       ]),
     [enemySide, allySide],
   )
-  // Effects are centred on the body, a bit lower than the floating texts.
-  const centres = useMemo(
-    () =>
-      anchorsOf(
-        [
-          [enemySide.combatants, enemySide.slots],
-          [allySide.combatants, allySide.slots],
-        ],
-        0.45,
-      ),
-    [enemySide, allySide],
-  )
+  const field = useRef<HTMLDivElement>(null)
   const enemies = enemySide.combatants
   const allies = allySide.combatants
 
   return (
-    <div className="absolute inset-0">
+    <div ref={field} className="absolute inset-0">
       <Backdrop assetId={battle.backgroundAssetId} />
 
       {/* Own stacking context: depth layers may use any z-index without passing the HUD. */}
@@ -124,7 +113,7 @@ export function BattleField({ battle }: { battle: BattleState }) {
       </div>
 
       <NameplateLayer enemies={enemies} slots={enemySide.slots} />
-      <EffectLayer centres={centres} />
+      <EffectLayer field={field} />
       <FloatingTextLayer anchors={anchors} />
     </div>
   )

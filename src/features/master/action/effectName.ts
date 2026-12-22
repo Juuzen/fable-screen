@@ -2,7 +2,14 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useCustomEffects } from '@/app/library/assetHooks'
-import { customEffectId, isBuiltinEffect, type EffectRef } from '@/domain'
+import {
+  customEffectId,
+  isBuiltinEffect,
+  type ActionKind,
+  type EffectRef,
+  type Element,
+} from '@/domain'
+import type { EffectType } from '@/effects'
 
 /** Display name of any effect: built-in ones are translated, custom ones have the GM's name. */
 export function useEffectName(): (effect: EffectRef | null) => string {
@@ -17,4 +24,15 @@ export function useEffectName(): (effect: EffectRef | null) => string {
     },
     [t, customEffects],
   )
+}
+
+/** The kind of effect for an ability: healing if it heals, else its element. */
+export function effectTypeOf({
+  kind,
+  element,
+}: {
+  kind: ActionKind | null
+  element: Element | null
+}): EffectType | null {
+  return kind === 'heal' || kind === 'mpRestore' ? 'heal' : element
 }

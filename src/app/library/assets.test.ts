@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { NO_AUDIO, singleTrack, createUnit, customEffectRef, type CustomEffect } from '@/domain'
+import { NO_AUDIO, singleTrack, createUnit, customEffectRef } from '@/domain'
+import { simpleEffect, type StudioEffect } from '@/effects'
 import { LibraryDb } from '@/infra/library/libraryDb'
 
 import { AssetRejectedError, createLibrary, type Library } from './library'
@@ -10,16 +11,14 @@ let dbCount = 0
 
 const file = (type: string, size = 4) => new Blob([new Uint8Array(size)], { type })
 
-const effect = (videoAssetId: string, soundAssetId: string | null = null): CustomEffect => ({
-  id: 'black-flame',
-  name: 'Fiamma nera',
-  videoAssetId,
-  durationMs: 1200,
-  impactAt: 0.4,
-  scale: 1,
-  soundAssetId,
-  updatedAt: 0,
-})
+const effect = (videoAssetId: string, soundAssetId: string): StudioEffect => {
+  const made = simpleEffect('black-flame', 'Fiamma nera', `video:${videoAssetId}`, {
+    durationMs: 1200,
+    impactAt: 0.4,
+  })
+  const sound = { id: 'sound', kind: 'sound', spot: 'actor', startMs: 900, volume: 100 } as const
+  return { ...made, clips: [...made.clips, { ...sound, assetId: soundAssetId }] }
+}
 
 describe('library files', () => {
   beforeEach(() => {
@@ -70,7 +69,7 @@ describe('library files', () => {
     ).rejects.toMatchObject({ reason: 'wrongShelf' })
   })
 
-  it('deleting a file clears it everywhere and deletes the effects made from it', async () => {
+  it('deleting a file clears it everywhere, effects included', async () => {
     const art = await lib.addAsset({ name: 'gob', blob: file('image/png'), role: 'art' })
     const music = await lib.addAsset({ name: 'theme', blob: file('audio/ogg'), role: 'music' })
     const boom = await lib.addAsset({ name: 'boom', blob: file('audio/ogg'), role: 'sfx' })
@@ -86,6 +85,8 @@ describe('library files', () => {
           name: 'Morso',
           effect: customEffectRef('black-flame'),
           soundAssetId: boom.id,
+          element: 'fire',
+          iterations: null,
           kind: 'damage',
           statuses: [],
           mpCostHint: null,
@@ -122,12 +123,14 @@ describe('library files', () => {
     expect(await lib.assetUsage(art.id)).toBe(1)
 
     await lib.deleteAsset(boom.id)
-    expect((await lib.listEffects())[0]?.soundAssetId).toBeNull()
+    const clips = async () => (await lib.listEffects())[0]?.clips.map((c) => c.id)
+    expect(await clips()).toEqual(['advance', 'cast', 'retreat', 'visual'])
     expect((await lib.getSoundSettings()).system.hit).toBeNull()
     expect((await lib.getUnits(['gob'])).get('gob')?.abilities[0]?.soundAssetId).toBeNull()
 
     await lib.deleteAsset(video.id)
-    expect(await lib.listEffects()).toEqual([])
+    expect(await clips()).toEqual(['advance', 'cast', 'retreat'])
+    await lib.deleteEffect('black-flame')
     // The ability that used the deleted effect goes back to no effect.
     expect((await lib.getUnits(['gob'])).get('gob')?.abilities[0]?.effect).toBeNull()
 
@@ -151,7 +154,7 @@ describe('library files', () => {
     expect(sounds.outcomes.defeat).toEqual({ assetId: null, loop: false })
   })
 
-  it('old sheets without ability sounds still parse', async () => {
+  it('old sheets, without ability sounds or elements, still parse', async () => {
     const goblin = createUnit({ id: 'gob', kind: 'enemy', name: 'Goblin', maxHp: 20 })
     const ability = {
       id: 'a',
@@ -164,6 +167,10 @@ describe('library files', () => {
     }
     await lib.db.units.put({ ...goblin, abilities: [ability] } as never)
     const [read] = await lib.listUnits('enemy')
-    expect(read?.abilities[0]?.soundAssetId).toBeNull()
+    expect(read?.abilities[0]).toMatchObject({
+      soundAssetId: null,
+      element: null,
+      iterations: null,
+    })
   })
 })

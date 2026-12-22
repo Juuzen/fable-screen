@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { create } from 'zustand'
 
 import { useCustomEffects, useSoundSettings } from '@/app/library/assetHooks'
-import { createDefaultSoundSettings, type CustomEffect, type SoundSettings } from '@/domain'
+import { createDefaultSoundSettings, type SoundSettings } from '@/domain'
+import type { StudioEffect } from '@/effects'
 
 /**
  * What the Display reads from the library besides files: the GM's custom effects (timing,
@@ -10,7 +11,7 @@ import { createDefaultSoundSettings, type CustomEffect, type SoundSettings } fro
  * React, always sees the latest values.
  */
 type LibraryFeed = {
-  customEffects: ReadonlyMap<string, CustomEffect>
+  customEffects: ReadonlyMap<string, StudioEffect>
   sounds: SoundSettings
 }
 

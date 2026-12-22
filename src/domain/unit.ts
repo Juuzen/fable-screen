@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { ActionKindSchema } from './action'
 import { EffectRefSchema } from './effect'
+import { ElementSchema } from './element'
 import type { NewCombatant } from './combatant'
 import { StatusIdSchema } from './status'
 
@@ -12,6 +13,9 @@ export type UnitKind = z.infer<typeof UnitKindSchema>
 
 export const UnitIdSchema = z.string().min(1)
 export type UnitId = z.infer<typeof UnitIdSchema>
+
+export const MIN_ITERATIONS = 2
+export const MAX_ITERATIONS = 10
 
 const uniqueStatuses = z
   .array(StatusIdSchema)
@@ -33,6 +37,10 @@ export const AbilitySchema = z.object({
   statuses: uniqueStatuses,
   mpCostHint: z.int().min(0).nullable(),
   amountHint: z.int().min(0).nullable(),
+  /** Damage type; null = none, which is not the same as non-elemental. Older sheets have none. */
+  element: ElementSchema.nullable().default(null),
+  /** How many times it strikes, choosing a target each time; null = once, on every target. */
+  iterations: z.int().min(MIN_ITERATIONS).max(MAX_ITERATIONS).nullable().default(null),
 })
 export type Ability = z.infer<typeof AbilitySchema>
 

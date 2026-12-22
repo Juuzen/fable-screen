@@ -301,6 +301,18 @@
     "liveAudio": {
       "mute": "Silenzia",
       "muteHint": "Silenzia o riattiva lo schermo giocatori"
+    },
+    "hits": {
+      "title_one": "Un colpo",
+      "title_other": "{{count}} colpi, uno dopo l'altro",
+      "hit": "Colpo {{n}}",
+      "target": "Bersaglio del colpo {{n}}",
+      "choose": "Scegli il bersaglio",
+      "amount": "Quantità del colpo {{n}}",
+      "amountAll": "Quantità di ogni colpo",
+      "sameAmount": "Stessa quantità per tutti",
+      "hint": "Lo stesso bersaglio può prendere più colpi. Status e KO arrivano dopo l'ultimo.",
+      "pick": "Scegli il bersaglio di ogni colpo."
     }
   },
   "display": {
@@ -340,7 +352,8 @@
     "shadow": "Ombra",
     "builtin": "Predefiniti",
     "custom": "Personalizzati",
-    "missing": "Effetto eliminato"
+    "missing": "Effetto eliminato",
+    "suggested": "Adatti all'abilità"
   },
   "library": {
     "create": {
@@ -394,7 +407,11 @@
       "amountHint": "Valore",
       "hintNote": "Costo PM e valore sono promemoria: compaiono come suggerimento, il numero vero lo scrivi tu in battaglia.",
       "label": "Abilità {{n}}",
-      "sound": "Suono"
+      "sound": "Suono",
+      "element": "Elemento",
+      "multiple": "Colpisce più volte",
+      "multipleHint": "Un bersaglio per ogni colpo, anche lo stesso.",
+      "iterations": "Colpi"
     },
     "save": {
       "saving": "Salvataggio…",
@@ -614,7 +631,7 @@
     "deleteCancel": "Annulla",
     "deleteUsed_one": "Usato in {{count}} punto: lì tornerà a nessuno.",
     "deleteUsed_other": "Usato in {{count}} punti: lì torneranno a nessuno.",
-    "deleteEffectVideo": "Gli effetti personalizzati fatti con questo video verranno eliminati.",
+    "deleteEffectVideo": "Gli effetti che lo usano perdono questa parte.",
     "play": "Ascolta {{name}}",
     "stop": "Ferma",
     "size": "{{size}}",
@@ -1023,5 +1040,19 @@
       "glitch-wipe": "Glitch",
       "crt-off": "Spegnimento CRT"
     }
+  },
+  "elements": {
+    "none": "Nessuno",
+    "fire": "Fuoco",
+    "ice": "Ghiaccio",
+    "earth": "Terra",
+    "air": "Aria",
+    "poison": "Veleno",
+    "bolt": "Fulmine",
+    "light": "Luce",
+    "dark": "Ombra",
+    "physical": "Fisico",
+    "nonElemental": "Non elementale",
+    "heal": "Cura"
   }
 }

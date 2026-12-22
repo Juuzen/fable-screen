@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { createDefaultSoundSettings, type CustomEffect, type SoundSettings } from './asset'
-import { customEffectRef, EffectRefSchema } from './effect'
+import { createDefaultSoundSettings, type SoundSettings } from './asset'
+import { customEffectRef, EffectRefSchema, type EffectRef } from './effect'
 import type { BattleEvent } from './events'
 import { soundCues } from './sounds'
 
@@ -12,18 +12,6 @@ const settings = (): SoundSettings => {
   return s
 }
 
-const blackFlame: CustomEffect = {
-  id: 'black-flame',
-  name: 'Fiamma nera',
-  videoAssetId: 'vid',
-  durationMs: 1200,
-  impactAt: 0.4,
-  scale: 1,
-  soundAssetId: 'snd-black',
-  updatedAt: 0,
-}
-const customs = new Map([[blackFlame.id, blackFlame]])
-
 const action = (
   extra: Partial<Extract<BattleEvent, { type: 'ACTION_PERFORMED' }>> = {},
 ): BattleEvent => ({
@@ -33,6 +21,7 @@ const action = (
   effect: 'fire',
   soundAssetId: null,
   targetIds: ['gob'],
+  split: { cost: 0, hits: [1] },
   ...extra,
 })
 const damaged: BattleEvent = { type: 'DAMAGED', id: 'gob', amount: 10, hp: 5 }
@@ -47,14 +36,14 @@ describe('soundCues', () => {
     expect(soundCues([action({ effect: 'ice' }), damaged], settings())).toEqual(['snd-hit'])
   })
 
-  it('uses the sound of a custom effect, and the defaults when it has none or is gone', () => {
-    const ref = customEffectRef('black-flame')
-    expect(soundCues([action({ effect: ref }), damaged], settings(), customs)).toEqual([
-      'snd-black',
-    ])
-    expect(soundCues([action({ effect: customEffectRef('gone') }), damaged], settings())).toEqual([
-      'snd-hit',
-    ])
+  it('adds nothing to an effect heard on its own timeline, unless the action has a sound', () => {
+    const flame = customEffectRef('black-flame')
+    const heard = (ref: EffectRef) => ref === flame
+    expect(soundCues([action({ effect: flame }), damaged], settings(), heard)).toEqual([])
+    const own = action({ effect: flame, soundAssetId: 'snd-own' })
+    expect(soundCues([own, damaged], settings(), heard)).toEqual(['snd-own'])
+    // One without sounds, or that is gone, sounds like any hit.
+    expect(soundCues([action({ effect: flame }), damaged], settings())).toEqual(['snd-hit'])
   })
 
   it('plays the heal sound for heals and MP restored', () => {

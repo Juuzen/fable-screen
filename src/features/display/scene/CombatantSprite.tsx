@@ -1,16 +1,16 @@
 import { motion, useAnimate, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 
-import { isInCrisis, isKnockedOut, type Combatant } from '@/domain'
+import type { Combatant } from '@/domain'
 import { useAssetUrl } from '@/app/assets/assetResolver'
 
-import { useChoreoStore, type StageStep } from '../choreography/choreoStore'
+import { useChoreoStore, useCondition, type Acting } from '../choreography/choreoStore'
 import { useLatestHit } from '../fx/fxContext'
 import { StatusIcons } from '../hud/StatusIcons'
 import type { Slot } from './formation'
 import { PlaceholderSprite } from './PlaceholderSprite'
 import { useSceneEditing } from './sceneEditing'
-import { SPRITE_BOX } from './spriteBox'
+import { SPRITE_BOX, STEP_FORWARD } from './spriteBox'
 
 type Props = {
   combatant: Combatant
@@ -64,25 +64,22 @@ function useHitReaction(combatantId: string) {
   return scope
 }
 
-/** How far the actor steps towards the centre of the field when acting, in stage px. */
-export const STEP_FORWARD = 90
-
-/** This combatant's step in the action being played (null when it is not the actor). */
-function useActingStep(combatantId: string): StageStep | null {
-  return useChoreoStore((s) => (s.stage?.actorId === combatantId ? s.stage.step : null))
+/** What this combatant does in the action being played (null when it is not the actor). */
+function useActing(combatantId: string): Acting | null {
+  return useChoreoStore((s) => (s.stage?.actorId === combatantId ? s.stage.acting : null))
 }
 
 /** One combatant on the battlefield, anchored by its feet at `slot`. */
 export function CombatantSprite({ combatant, slot, entranceDelay = 0 }: Props) {
   const url = useAssetUrl(combatant.spriteAssetId)
-  const ko = isKnockedOut(combatant)
-  const crisis = isInCrisis(combatant)
+  const condition = useCondition(combatant)
+  const ko = condition === 'ko'
+  const crisis = condition === 'crisis'
   const scope = useHitReaction(combatant.id)
-  const acting = useActingStep(combatant.id)
+  const acting = useActing(combatant.id)
   const editing = useSceneEditing()
-  const forward = acting !== null && acting !== 'retreat'
   // Towards the centre: enemies (left) move right, the party (right) moves left.
-  const stepX = forward ? (combatant.side === 'enemy' ? STEP_FORWARD : -STEP_FORWARD) : 0
+  const stepX = acting?.forward ? (combatant.side === 'enemy' ? STEP_FORWARD : -STEP_FORWARD) : 0
 
   const stateClass = ko ? 'sprite-ko' : crisis ? 'sprite-crisis' : ''
   const left = slot.x - SPRITE_BOX.width / 2
@@ -95,8 +92,8 @@ export function CombatantSprite({ combatant, slot, entranceDelay = 0 }: Props) {
     <motion.div
       ref={scope}
       data-testid={`sprite-${combatant.id}`}
-      data-state={ko ? 'ko' : crisis ? 'crisis' : 'ok'}
-      data-acting={acting ?? undefined}
+      data-state={condition}
+      data-acting={acting?.casting ? 'cast' : acting?.forward ? 'forward' : undefined}
       className="absolute"
       style={{
         width: SPRITE_BOX.width,
@@ -119,17 +116,17 @@ export function CombatantSprite({ combatant, slot, entranceDelay = 0 }: Props) {
       {/* Ground shadow */}
       <div className="absolute -bottom-3 left-1/2 h-6 w-36 -translate-x-1/2 rounded-[50%] bg-black/45 blur-sm" />
 
-      {/* Step forward / back when this combatant acts (see the Display's sequencer). The body
+      {/* Step forward / back when this combatant acts (see the sequencer). The body
           turns around its feet; the ground shadow stays flat. */}
       <motion.div
         data-testid="sprite-body"
         className="relative h-full w-full"
         style={{ rotate: slot.rotation, transformOrigin: 'bottom center' }}
         animate={{ x: stepX }}
-        transition={{ duration: 0.28, ease: 'easeInOut' }}
+        transition={{ duration: (acting?.stepMs ?? 280) / 1000, ease: 'easeInOut' }}
       >
         {/* Wind-up glow while casting. */}
-        {acting === 'cast' && (
+        {acting?.casting && (
           <motion.div
             data-testid="cast-glow"
             aria-hidden="true"

@@ -301,6 +301,18 @@
     "liveAudio": {
       "mute": "Mute",
       "muteHint": "Mute or unmute the player screen"
+    },
+    "hits": {
+      "title_one": "One blow",
+      "title_other": "{{count}} blows, one after the other",
+      "hit": "Blow {{n}}",
+      "target": "Target of blow {{n}}",
+      "choose": "Choose the target",
+      "amount": "Amount of blow {{n}}",
+      "amountAll": "Amount of every blow",
+      "sameAmount": "Same amount for all",
+      "hint": "The same target can take more than one blow. Statuses and KO come after the last.",
+      "pick": "Choose the target of each blow."
     }
   },
   "display": {
@@ -340,7 +352,8 @@
     "shadow": "Shadow",
     "builtin": "Built-in",
     "custom": "Custom",
-    "missing": "Deleted effect"
+    "missing": "Deleted effect",
+    "suggested": "Suited to the ability"
   },
   "library": {
     "create": {
@@ -394,7 +407,11 @@
       "amountHint": "Amount",
       "hintNote": "MP cost and amount are reminders: they show as hints, you type the real number in battle.",
       "label": "Ability {{n}}",
-      "sound": "Sound"
+      "sound": "Sound",
+      "element": "Element",
+      "multiple": "Strikes several times",
+      "multipleHint": "One target for each blow, even the same.",
+      "iterations": "Blows"
     },
     "save": {
       "saving": "Saving…",
@@ -614,7 +631,7 @@
     "deleteCancel": "Cancel",
     "deleteUsed_one": "Used in {{count}} place: it will be set to none.",
     "deleteUsed_other": "Used in {{count}} places: they will be set to none.",
-    "deleteEffectVideo": "Custom effects made from this video will be deleted.",
+    "deleteEffectVideo": "The effects that use it lose this part.",
     "play": "Play {{name}}",
     "stop": "Stop",
     "size": "{{size}}",
@@ -1023,5 +1040,19 @@
       "glitch-wipe": "Glitch",
       "crt-off": "CRT off"
     }
+  },
+  "elements": {
+    "none": "None",
+    "fire": "Fire",
+    "ice": "Ice",
+    "earth": "Earth",
+    "air": "Air",
+    "poison": "Poison",
+    "bolt": "Bolt",
+    "light": "Light",
+    "dark": "Dark",
+    "physical": "Physical",
+    "nonElemental": "Non-elemental",
+    "heal": "Healing"
   }
 }

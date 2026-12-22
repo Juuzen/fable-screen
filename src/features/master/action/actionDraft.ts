@@ -11,6 +11,9 @@ export type TargetDraft = {
   remove: StatusId[]
 }
 
+/** One blow of an ability that strikes several times. */
+export type HitDraft = { targetId: CombatantId | ''; amount: string }
+
 export type DetailView = 'abilities' | 'compose'
 
 /**
@@ -38,6 +41,13 @@ type ActionDraftState = {
   /** What a newly checked target starts with (the ability's kind and statuses). */
   defaults: { kind: ActionKind; add: StatusId[] }
   targets: Record<CombatantId, TargetDraft>
+  /**
+   * The blows of an ability that strikes several times, in order; empty for any other action.
+   * What they do (kind and statuses) is in `defaults`, the same for all.
+   */
+  hits: HitDraft[]
+  /** One amount, the first, for every blow. */
+  sameAmount: boolean
 
   /** Selects a combatant (again on the same one = back to the GM). */
   select: (id: CombatantId | '') => void
@@ -53,6 +63,10 @@ type ActionDraftState = {
   setTargetAmount: (id: CombatantId, amount: string) => void
   /** Toggles a status to add or to remove on a target (never both). */
   toggleTargetStatus: (id: CombatantId, status: StatusId, mode: 'add' | 'remove') => void
+  setHit: (index: number, changes: Partial<HitDraft>) => void
+  setSameAmount: (sameAmount: boolean) => void
+  setHitKind: (kind: ActionKind) => void
+  toggleHitStatus: (status: StatusId) => void
   /** After acting: the same actor's ability list, or a fresh GM action. */
   done: () => void
 }
@@ -69,6 +83,8 @@ const EMPTY_COMPOSER = {
   amountHint: null,
   defaults: DEFAULTS,
   targets: {},
+  hits: [],
+  sameAmount: true,
 }
 
 const toggle = <T>(list: readonly T[], item: T): T[] =>
@@ -108,6 +124,11 @@ export const useActionDraft = create<ActionDraftState>()((set) => ({
         amountHint: ability?.amountHint ?? null,
         defaults,
         targets,
+        hits: Array.from({ length: ability?.iterations ?? 0 }, () => ({
+          targetId: '',
+          amount: '',
+        })),
+        sameAmount: true,
       }
     }),
 
@@ -146,6 +167,13 @@ export const useActionDraft = create<ActionDraftState>()((set) => ({
       }
       return { targets: { ...s.targets, [id]: next } }
     }),
+
+  setHit: (index, changes) =>
+    set((s) => ({ hits: s.hits.map((h, i) => (i === index ? { ...h, ...changes } : h)) })),
+  setSameAmount: (sameAmount) => set({ sameAmount }),
+  setHitKind: (kind) => set((s) => ({ defaults: { ...s.defaults, kind } })),
+  toggleHitStatus: (status) =>
+    set((s) => ({ defaults: { ...s.defaults, add: toggle(s.defaults.add, status) } })),
 
   done: () => set((s) => ({ ...EMPTY_COMPOSER, view: s.selectedId ? 'abilities' : 'compose' })),
 }))

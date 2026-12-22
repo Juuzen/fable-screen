@@ -6,11 +6,13 @@ import {
   soundCues,
   type BattleEvent,
   type BattleState,
+  type EffectRef,
   type ShowState,
 } from '@/domain'
 import { createAudioEngine, type AudioEngine } from '@/infra/audio/audioEngine'
 
 import { BLACKOUT_FADE_SECONDS } from '../program/ProgramScreen'
+import { effectOf, hasOwnSounds } from '../effects/effectOf'
 import { useLibraryFeed } from '../state/libraryFeed'
 import { isSilenced } from './silence'
 
@@ -32,7 +34,8 @@ export function playUpdateSounds(events: BattleEvent[]) {
   const audio = displayAudio()
   if (!audio) return
   const { sounds, customEffects } = useLibraryFeed.getState()
-  for (const id of soundCues(events, sounds, customEffects)) audio.playSfx(id)
+  const own = (ref: EffectRef) => hasOwnSounds(effectOf(ref, customEffects))
+  for (const id of soundCues(events, sounds, own)) audio.playSfx(id)
 }
 
 /**

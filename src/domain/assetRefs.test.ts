@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  assetsIn,
-  mapEffectAssets,
-  mapSceneAssets,
-  mapSoundAssets,
-  mapUnitAssets,
-} from './assetRefs'
+import { assetsIn, mapSceneAssets, mapSoundAssets, mapUnitAssets } from './assetRefs'
 import { singleTrack } from './audio'
-import { createDefaultSoundSettings, type CustomEffect } from './asset'
+import { createDefaultSoundSettings } from './asset'
 import { createNarrativeScene, SceneSchema } from './scene'
 import { createTextOverlay, DEFAULT_FONT_ID, fontAssetRef } from './text'
 import { createUnit } from './unit'
@@ -44,20 +38,5 @@ describe('asset references', () => {
       media: { assetId: 'picture' },
       texts: [{ text: 'Porto', style: { fontId: DEFAULT_FONT_ID } }],
     })
-  })
-
-  it('gives up a custom effect without its video, but not without its sound', () => {
-    const effect: CustomEffect = {
-      id: 'e',
-      name: 'Fiamma',
-      videoAssetId: 'video',
-      durationMs: 1000,
-      impactAt: 0.5,
-      scale: 1,
-      soundAssetId: 'sound',
-      updatedAt: 0,
-    }
-    expect(mapEffectAssets(effect, drop('video'))).toBeNull()
-    expect(mapEffectAssets(effect, drop('sound'))).toEqual({ ...effect, soundAssetId: null })
   })
 })

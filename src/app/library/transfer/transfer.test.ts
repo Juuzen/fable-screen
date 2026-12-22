@@ -9,6 +9,7 @@ import {
   createNarrativeScene,
   createTextOverlay,
   createUnit,
+  assetsIn,
   customEffectRef,
   DEFAULT_SHOW_DEFAULTS,
   enemyLayoutKey,
@@ -17,6 +18,7 @@ import {
   type Encounter,
   type NarrativeScene,
 } from '@/domain'
+import { mapEffectAssets, simpleEffect } from '@/effects'
 import { LibraryDb } from '@/infra/library/libraryDb'
 
 import { createLibrary, type Library } from '../library'
@@ -66,16 +68,9 @@ async function seedPorto(lib: Library) {
     role: 'art',
   })
 
-  await lib.saveEffect({
-    id: 'fiamma',
-    name: 'Fiamma nera',
-    videoAssetId: flame.id,
-    durationMs: 1000,
-    impactAt: 0.5,
-    scale: 1,
-    soundAssetId: null,
-    updatedAt: 0,
-  })
+  await lib.saveEffect(
+    simpleEffect('fiamma', 'Fiamma nera', `video:${flame.id}`, { durationMs: 1000, impactAt: 0.5 }),
+  )
   const goblin = createUnit({
     id: 'gob',
     kind: 'enemy',
@@ -88,6 +83,8 @@ async function seedPorto(lib: Library) {
         name: 'Fuoco',
         effect: customEffectRef('fiamma'),
         soundAssetId: null,
+        element: null,
+        iterations: null,
         kind: 'damage',
         statuses: [],
         mpCostHint: null,
@@ -243,7 +240,8 @@ describe('import', () => {
     expect((await target.getAsset(goblin.spriteAssetId!))?.name).toBe('Goblin')
     const [effect] = await target.listEffects()
     expect(goblin.abilities[0]?.effect).toBe(customEffectRef(effect!.id))
-    expect((await target.getAsset(effect!.videoAssetId))?.name).toBe('Fiamma')
+    const [videoId] = assetsIn(mapEffectAssets, effect!)
+    expect((await target.getAsset(videoId!))?.name).toBe('Fiamma')
   })
 
   it('importing the same area again stores no file, sheet or effect twice', async () => {
@@ -310,7 +308,7 @@ describe('import', () => {
 })
 
 describe('reading a .fable file', () => {
-  it('reads files of the first version, with their old fades', () => {
+  it('reads files of the first version, with their old fades and effects', () => {
     const scene = {
       ...createNarrativeScene('molo', 'Molo'),
       areaId: 'porto',
@@ -329,7 +327,18 @@ describe('reading a .fable file', () => {
       areas: [{ id: 'porto', name: 'Porto', coverAssetId: null, order: 0, updatedAt: 0 }],
       scenes: [scene],
       units: [],
-      effects: [],
+      effects: [
+        {
+          id: 'e',
+          name: 'Fiamma',
+          videoAssetId: 'v',
+          durationMs: 1000,
+          impactAt: 0.5,
+          scale: 1,
+          soundAssetId: null,
+          updatedAt: 0,
+        },
+      ],
       assets: [],
       settings: { sounds: createDefaultSoundSettings(), show },
     }
@@ -339,6 +348,7 @@ describe('reading a .fable file', () => {
       audio: singleTrack('sea', { fadeSeconds: 5 }),
     })
     expect(manifest.settings?.show).toMatchObject({ fadeSeconds: 2, musicFadeSeconds: 7 })
+    expect(manifest.effects[0]?.clips.at(-1)).toMatchObject({ source: 'video:v' })
   })
 
   it('refuses what is not one', () => {

@@ -338,4 +338,41 @@ describe('library database upgrade to v5', () => {
     expect(await upgraded.getShowDefaults()).toMatchObject({ fadeSeconds: 2, musicFadeSeconds: 6 })
     await upgraded.db.delete()
   })
+
+  it('turns the video effects into compositions', async () => {
+    const name = `test-effects-upgrade-${++dbCount}`
+    const v6 = new Dexie(name)
+    v6.version(6).stores({
+      units: 'id, kind, name',
+      areas: 'id, order',
+      scenes: 'id, areaId, [areaId+order], name, kind',
+      assets: 'id, role, kind, name',
+      assetBlobs: 'id',
+      effects: 'id, name',
+      settings: 'key',
+    })
+    await v6.table('effects').put({
+      id: 'black',
+      name: 'Fiamma nera',
+      videoAssetId: 'vid',
+      durationMs: 1200,
+      impactAt: 0.4,
+      scale: 1.5,
+      soundAssetId: 'boom',
+      updatedAt: 7,
+    })
+    v6.close()
+
+    const upgraded = createLibrary(new LibraryDb(name))
+    const [effect] = await upgraded.listEffects()
+    expect(effect).toMatchObject({ id: 'black', name: 'Fiamma nera', impactMs: 1000 })
+    expect(effect?.clips.map((c) => c.id)).toEqual([
+      'advance',
+      'cast',
+      'retreat',
+      'visual',
+      'sound',
+    ])
+    await upgraded.db.delete()
+  })
 })

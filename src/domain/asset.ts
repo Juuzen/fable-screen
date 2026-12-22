@@ -129,28 +129,6 @@ export function fitsRole(kind: AssetKind, role: AssetRole): boolean {
   return ROLE_KINDS[role].includes(kind)
 }
 
-// ── Custom effects ───────────────────────────────────────────────────────────
-
-export const MIN_EFFECT_SCALE = 0.25
-export const MAX_EFFECT_SCALE = 3
-
-/** A video effect made by the GM, e.g. "Fiamma nera": a .webm, when it hits, how big it is. */
-export const CustomEffectSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().trim().min(1).max(40),
-  videoAssetId: AssetIdSchema,
-  /** Length of the video, copied from the asset when it is chosen. */
-  durationMs: z.int().min(100).max(20_000),
-  /** When the hit lands, as a fraction of the video (bars and numbers update then). */
-  impactAt: z.number().min(0.05).max(0.95),
-  /** Size relative to the built-in effects' 400 px box. */
-  scale: z.number().min(MIN_EFFECT_SCALE).max(MAX_EFFECT_SCALE),
-  /** Sound played on impact; null = the defaults (see SoundSettings). */
-  soundAssetId: AssetIdSchema.nullable(),
-  updatedAt: z.number(),
-})
-export type CustomEffect = z.infer<typeof CustomEffectSchema>
-
 // ── Sounds ───────────────────────────────────────────────────────────────────
 
 export const SYSTEM_SOUNDS = ['hit', 'heal', 'ko', 'battleStart'] as const

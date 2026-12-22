@@ -4,7 +4,6 @@ import { z } from 'zod'
 import {
   AreaSchema,
   AssetMetaSchema,
-  CustomEffectSchema,
   SceneSchema,
   ShowDefaultsSchema,
   SoundSettingsSchema,
@@ -13,12 +12,13 @@ import {
   upgradeSceneAudio,
   upgradeShowDefaults,
 } from '@/domain'
+import { StudioEffectSchema, upgradeVideoEffect } from '@/effects'
 
 /** Extension of the files the app exports: a zip with a manifest and the files. */
 export const FABLE_EXTENSION = '.fable'
 export const FABLE_FORMAT = 'fable-screen'
 /** Bumped when the manifest changes in a way older apps cannot read. */
-export const FABLE_VERSION = 3
+export const FABLE_VERSION = 4
 
 const MANIFEST = 'manifest.json'
 const ASSET_DIR = 'assets/'
@@ -35,7 +35,7 @@ export const FableManifestSchema = z.object({
   areas: z.array(AreaSchema),
   scenes: z.array(SceneSchema),
   units: z.array(UnitSchema),
-  effects: z.array(CustomEffectSchema),
+  effects: z.array(StudioEffectSchema),
   assets: z.array(AssetMetaSchema),
   settings: z.object({ sounds: SoundSettingsSchema, show: ShowDefaultsSchema }).nullable(),
 })
@@ -69,15 +69,17 @@ export function packFable(
   return zipSync(entries)
 }
 
-/** v1 (phase 16): three music fades and a transition, now one. v2 (phase 20): one track. */
+/** v1 (phase 16): three music fades and a transition, now one. v2 (phase 20): one track.
+ * v3 (phase 22): effects made of one video. */
 function upgradeManifest(json: unknown, version: unknown): unknown {
-  if (version !== 1 && version !== 2) return json
-  const old = json as { scenes?: unknown; settings?: { show?: unknown } | null }
+  if (typeof version !== 'number' || version >= FABLE_VERSION) return json
+  const old = json as { scenes?: unknown; effects?: unknown; settings?: { show?: unknown } | null }
   const upgrade = (scene: unknown) => upgradeSceneAudio(upgradeScene(scene))
   return {
     ...old,
     version: FABLE_VERSION,
     scenes: Array.isArray(old.scenes) ? old.scenes.map(upgrade) : old.scenes,
+    effects: Array.isArray(old.effects) ? old.effects.map(upgradeVideoEffect) : old.effects,
     settings: old.settings && { ...old.settings, show: upgradeShowDefaults(old.settings.show) },
   }
 }

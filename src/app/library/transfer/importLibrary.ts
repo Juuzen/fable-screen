@@ -1,17 +1,16 @@
 import { library as defaultLibrary, type Library } from '@/app/library/library'
 import {
   mapAreaAssets,
-  mapEffectAssets,
   mapShowDefaultsAssets,
   mapSoundAssets,
   ShowDefaultsSchema,
   SoundSettingsSchema,
   type Area,
   type AssetMeta,
-  type CustomEffect,
   type Scene,
   type Unit,
 } from '@/domain'
+import { mapEffectAssets, type StudioEffect } from '@/effects'
 
 import type { FableContents } from './fableFile'
 import { assetIn, remapScene, remapUnit, type IdMaps } from './references'
@@ -118,11 +117,9 @@ export async function importFable(
   const knownEffects = new Map(
     (await library.listEffects()).map((e) => [sameContent(e), e.id] as const),
   )
-  const newEffects: CustomEffect[] = []
+  const newEffects: StudioEffect[] = []
   for (const effect of manifest.effects) {
-    const mapped = mapEffectAssets(effect, assetIn(ids))
-    if (!mapped) continue
-    const next = { ...mapped, id: newId() }
+    const next = { ...mapEffectAssets(effect, assetIn(ids)), id: newId() }
     const known = knownEffects.get(sameContent(next))
     if (known) effectIds.set(effect.id, known)
     else {

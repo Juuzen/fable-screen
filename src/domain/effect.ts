@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 /**
  * Visual effects that ship with the app, drawn in code by the Display. The GM can add
- * custom video effects too (see CustomEffect): both are named by an EffectRef.
+ * effects too, composed in the Effect Studio: both are named by an EffectRef.
  */
 export const BUILTIN_EFFECTS = [
   'slash',
@@ -18,7 +18,7 @@ export type EffectId = z.infer<typeof EffectIdSchema>
 
 export const CUSTOM_EFFECT_PREFIX = 'custom:'
 
-/** The effect of an action: one of the built-in drawings or a custom video effect. */
+/** The effect of an action: one of the built-in drawings, or one the GM made. */
 export type EffectRef = EffectId | `${typeof CUSTOM_EFFECT_PREFIX}${string}`
 
 export const EffectRefSchema = z.union([

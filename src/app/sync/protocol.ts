@@ -3,8 +3,8 @@ import { z } from 'zod'
 import { BattleStateSchema, ShowStateSchema, type BattleEvent } from '@/domain'
 
 export { SYNC_CHANNEL_NAME } from '@/shared/lib/storageKeys'
-/** v4 (phase 22): the music and the ambient sounds playing are part of the show. */
-export const PROTOCOL_VERSION = 4
+/** v5 (phase 25): an action says which of its events land on whom, one blow at a time. */
+export const PROTOCOL_VERSION = 5
 
 const version = z.literal(PROTOCOL_VERSION)
 const displayId = z.string().min(1)

@@ -3,9 +3,9 @@ import {
   type AssetId,
   type AssetMeta,
   type AssetRole,
-  type CustomEffect,
   type SoundSettings,
 } from '@/domain'
+import type { StudioEffect } from '@/effects'
 
 import { library } from './library'
 import { useLiveQuery } from './liveQuery'
@@ -23,7 +23,7 @@ export function useAssetMeta(id: AssetId | null): AssetMeta | undefined {
   return useLiveQuery(async () => (id ? library.getAsset(id) : undefined), `asset:${id ?? ''}`)
 }
 
-export function useCustomEffects(): CustomEffect[] | undefined {
+export function useCustomEffects(): StudioEffect[] | undefined {
   return useLiveQuery(() => library.listEffects(), 'effects')
 }
 

@@ -1,5 +1,5 @@
 import type { Area } from './area'
-import type { AssetId, CustomEffect, SoundSettings } from './asset'
+import type { AssetId, SoundSettings } from './asset'
 import { ambientAssetId, ambientAssetRef, type SceneEffect } from './ambience'
 import type { IntroLink, MusicLink, SceneAudio } from './audio'
 import { isEncounter, type Scene } from './scene'
@@ -107,14 +107,6 @@ export function mapUnitAssets(unit: Unit, map: MapAsset): Unit {
     portraitAssetId: ref(unit.portraitAssetId),
     abilities: unit.abilities.map((a) => ({ ...a, soundAssetId: ref(a.soundAssetId) })),
   })
-}
-
-/** null when the video itself is dropped: a custom effect is nothing without it. */
-export function mapEffectAssets(effect: CustomEffect, map: MapAsset): CustomEffect | null {
-  const { ref, result } = tracked(map)
-  const videoAssetId = ref(effect.videoAssetId)
-  if (videoAssetId === null) return null
-  return result(effect, { ...effect, videoAssetId, soundAssetId: ref(effect.soundAssetId) })
 }
 
 export function mapSoundAssets(sounds: SoundSettings, map: MapAsset): SoundSettings {

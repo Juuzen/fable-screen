@@ -11,6 +11,7 @@ import { NumberField, TextField } from '@/shared/ui/fields'
 import { useActionDraft } from '../action/actionDraft'
 import { buildAction, type ActionProblem } from '../action/buildAction'
 import { EffectSelect } from '../action/pickers'
+import { HitList } from './HitList'
 import { TargetChecklist } from './TargetChecklist'
 
 function footerText(
@@ -20,6 +21,7 @@ function footerText(
   actor: Combatant | undefined,
 ) {
   if (problem === 'notEnoughMp') return t('master.action.notEnoughMp', { mp: actor?.mp ?? 0 })
+  if (problem === 'chooseHits') return t('master.hits.pick')
   if (problem === 'chooseTargets') return t('master.action.pickTargets')
   if (problem === 'emptyTarget') return t('master.action.emptyTarget')
   if (problem === 'badNumber') return t('master.action.badNumber')
@@ -38,7 +40,9 @@ export function ActionComposer({ actor }: { actor: Combatant | undefined }) {
   const preparing = useBattleStore((s) => s.battle.phase === 'preparation')
   const draft = useActionDraft()
   const built = buildAction(draft, all)
-  const targetCount = Object.keys(draft.targets).filter((id) => all.some((c) => c.id === id)).length
+  const targetCount =
+    draft.hits.length ||
+    Object.keys(draft.targets).filter((id) => all.some((c) => c.id === id)).length
   const ok = built.problem === null
 
   const submit = (e: FormEvent) => {
@@ -112,7 +116,11 @@ export function ActionComposer({ actor }: { actor: Combatant | undefined }) {
           )}
         </div>
 
-        <TargetChecklist combatants={all} amountHint={draft.amountHint} />
+        {draft.hits.length > 0 ? (
+          <HitList combatants={all} amountHint={draft.amountHint} />
+        ) : (
+          <TargetChecklist combatants={all} amountHint={draft.amountHint} />
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-900 px-4 py-3">

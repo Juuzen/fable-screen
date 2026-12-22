@@ -8,11 +8,11 @@ import {
   upgradeShowDefaults,
   type Area,
   type AssetMeta,
-  type CustomEffect,
   type Scene,
   type SceneSprite,
   type Unit,
 } from '@/domain'
+import { upgradeVideoEffect, type StudioEffect } from '@/effects'
 import { LIBRARY_DB_NAME } from '@/shared/lib/storageKeys'
 
 export { LIBRARY_DB_NAME }
@@ -45,7 +45,7 @@ export class LibraryDb extends Dexie {
   scenes!: Table<Scene, string>
   assets!: Table<AssetMeta, string>
   assetBlobs!: Table<AssetBlobRow, string>
-  effects!: Table<CustomEffect, string>
+  effects!: Table<StudioEffect, string>
   settings!: Table<SettingRow, string>
 
   constructor(name = LIBRARY_DB_NAME) {
@@ -119,6 +119,11 @@ export class LibraryDb extends Dexie {
     this.version(6).upgrade(async (tx) => {
       const scenes: unknown[] = await tx.table('scenes').toArray()
       await tx.table('scenes').bulkPut(scenes.map(upgradeSceneAudio))
+    })
+    // v7: video effects become compositions of the Effect Studio.
+    this.version(7).upgrade(async (tx) => {
+      const effects: unknown[] = await tx.table('effects').toArray()
+      await tx.table('effects').bulkPut(effects.map(upgradeVideoEffect))
     })
   }
 }

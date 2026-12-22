@@ -8,7 +8,7 @@ import { useChoreoStore } from '../choreography/choreoStore'
  */
 export function ActionBanner() {
   const stage = useChoreoStore((s) => s.stage)
-  const name = stage && stage.step !== 'retreat' ? stage.name : ''
+  const name = stage?.name ?? ''
 
   return (
     <div

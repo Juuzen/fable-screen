@@ -6,7 +6,6 @@ import {
   TrackInfoSchema,
   assetsIn,
   mapAreaAssets,
-  mapEffectAssets,
   mapSceneAssets,
   mapShowDefaultsAssets,
   mapSoundAssets,
@@ -18,9 +17,9 @@ import {
   type TrackInfo,
   type TrackSource,
 } from '@/domain'
+import { mapEffectAssets, StudioEffectSchema } from '@/effects'
 import type { LibraryDb } from '@/infra/library/libraryDb'
 
-import type { EffectLibrary } from './effects'
 import type { SettingsLibrary } from './settings'
 import { validRows, validScenes } from './rows'
 
@@ -53,7 +52,6 @@ export class AssetRejectedError extends Error {
 export function createAssetLibrary(
   db: LibraryDb,
   now: () => number,
-  effects: Pick<EffectLibrary, 'deleteEffect'>,
   settings: Pick<
     SettingsLibrary,
     'getSoundSettings' | 'saveSoundSettings' | 'getShowDefaults' | 'saveShowDefaults'
@@ -143,7 +141,9 @@ export function createAssetLibrary(
         ...units.flatMap((u) => assetsIn(mapUnitAssets, u)),
         ...areas.flatMap((a) => assetsIn(mapAreaAssets, a)),
         ...validScenes(scenes).flatMap((s) => assetsIn(mapSceneAssets, s)),
-        ...customEffects.flatMap((e) => assetsIn(mapEffectAssets, e)),
+        ...validRows(customEffects, StudioEffectSchema, 'effect').flatMap((e) =>
+          assetsIn(mapEffectAssets, e),
+        ),
         ...assetsIn(mapSoundAssets, sounds),
         ...assetsIn(mapShowDefaultsAssets, show),
       ].filter((used) => used === id).length
@@ -151,8 +151,8 @@ export function createAssetLibrary(
 
     /**
      * Deletes a file and every reference to it: sheets, areas and scenes lose that picture,
-     * track or font, sound slots go back to none, custom effects made of that video are
-     * deleted too.
+     * track or font, sound slots go back to none, effects lose the
+     * clips that needed it.
      */
     async deleteAsset(id: AssetId): Promise<void> {
       const drop = (used: AssetId) => (used === id ? null : used)
@@ -162,10 +162,13 @@ export function createAssetLibrary(
         async () => {
           await db.assets.delete(id)
           await db.assetBlobs.delete(id)
-          for (const effect of await db.effects.toArray()) {
+          for (const effect of validRows(
+            await db.effects.toArray(),
+            StudioEffectSchema,
+            'effect',
+          )) {
             const next = mapEffectAssets(effect, drop)
-            if (next === null) await effects.deleteEffect(effect.id)
-            else if (next !== effect) await db.effects.put({ ...next, updatedAt: now() })
+            if (next !== effect) await db.effects.put({ ...next, updatedAt: now() })
           }
           for (const unit of await db.units.toArray()) {
             const next = mapUnitAssets(unit, drop)

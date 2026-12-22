@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { library } from '@/app/library/library'
 import { battleStore, showStore } from '@/app/store'
 import { DEFAULT_PAUSES, NO_AUDIO, singleTrack, createEmptyBattle, createUnit } from '@/domain'
+import { ACTION_START_MS } from '@/effects'
 
 import { renderMaster } from '../renderMaster.test-utils'
 
@@ -74,7 +75,7 @@ describe('asset library', () => {
     await waitFor(() => expect(within(ko).getByTestId('asset-name')).toHaveTextContent('Boom'))
   })
 
-  it('creates a custom effect from a video, with the video length and an impact point', async () => {
+  it('creates a custom effect from a video, with the video length and an impact halfway', async () => {
     const user = userEvent.setup()
     renderMaster('/master/video')
     await user.click(await screen.findByRole('button', { name: 'Nuovo effetto' }))
@@ -83,7 +84,7 @@ describe('asset library', () => {
     const card = await screen.findByRole('listitem', { name: 'Effetto Fiamma nera' })
     await waitFor(async () =>
       expect(await library.listEffects()).toMatchObject([
-        { name: 'Fiamma nera', durationMs: 1600, impactAt: 0.5, scale: 1 },
+        { name: 'Fiamma nera', impactMs: ACTION_START_MS + 800 },
       ]),
     )
     // The video is also on its shelf.

@@ -49,11 +49,19 @@ export const ActionSchema = z
     /** MP spent by the actor (e.g. a spell's cost). Always 0 without an actor. */
     mpCost: z.int().min(0),
     targets: z.array(ActionTargetSchema).min(1),
+    /**
+     * The targets are blows struck one after the other, in order, and the same one may come up
+     * again. Whoever falls stays up until the last blow has landed.
+     */
+    sequence: z.boolean().optional(),
   })
-  .refine((a) => new Set(a.targets.map((t) => t.id)).size === a.targets.length, {
-    message: 'targets must be unique',
-    path: ['targets'],
-  })
+  .refine(
+    (a) => a.sequence === true || new Set(a.targets.map((t) => t.id)).size === a.targets.length,
+    {
+      message: 'targets must be unique',
+      path: ['targets'],
+    },
+  )
   .refine((a) => a.actorId !== null || a.mpCost === 0, {
     message: 'only an actor can spend MP',
     path: ['mpCost'],

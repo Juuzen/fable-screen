@@ -120,6 +120,8 @@ export function newAbilityDraft(id: string, name: string): AbilityDraft {
     soundAssetId: null,
     kind: 'damage',
     statuses: [],
+    element: null,
+    iterations: null,
     mpCostHint: '',
     amountHint: '',
   }

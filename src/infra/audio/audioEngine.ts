@@ -57,7 +57,7 @@ export type AudioEngine = {
   /** The blackout with audio: music and ambient sounds sink to silence, or come back. */
   setSilenced: (silenced: boolean, seconds: number) => void
   /** Plays a sound effect once (ignored until unlocked, so nothing piles up). */
-  playSfx: (assetId: string) => void
+  playSfx: (assetId: string, volume?: number) => void
   dispose: () => void
 }
 
@@ -406,7 +406,7 @@ export function createAudioEngine({
       ramp(silence.gain, silenced ? 0 : 1, seconds)
     },
 
-    playSfx(assetId: AssetId) {
+    playSfx(assetId: AssetId, volume = 100) {
       if (context.state !== 'running') return
       const effect = effects.get(assetId) ?? decode(assetId)
       effects.set(assetId, effect)
@@ -414,7 +414,10 @@ export function createAudioEngine({
         if (!buffer || disposed) return
         const source = context.createBufferSource()
         source.buffer = buffer
-        source.connect(sfx)
+        const gain = context.createGain()
+        gain.gain.value = toGain(volume)
+        source.connect(gain)
+        gain.connect(sfx)
         source.start()
       })
     },

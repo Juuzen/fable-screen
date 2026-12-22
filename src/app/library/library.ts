@@ -21,7 +21,7 @@ export function createLibrary(db: LibraryDb = new LibraryDb(), now: () => number
     ...createUnitLibrary(db, now),
     ...areas,
     ...createSceneLibrary(db, now, areas),
-    ...createAssetLibrary(db, now, effects, settings),
+    ...createAssetLibrary(db, now, settings),
     ...effects,
     ...settings,
   }

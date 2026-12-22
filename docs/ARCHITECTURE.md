@@ -446,6 +446,18 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 - Durante la preparazione il Display decodifica in anticipo intro e musica (`preload`), così partono subito.
 - L'intro comincia insieme alla transizione d'ingresso. Il suono di "Inizio battaglia" si sente quando entrano i combattenti.
 
+## Effects engine (phase 25)
+
+`src/effects` plays compositions and knows nothing of the game.
+
+- **`StudioEffect`** (`core/model.ts`): clips on a timeline prepared with one actor and one target. A picture (`px:` pixel art, `svg:` drawing, `video:` a file, `field:` flash, darkening, shake) goes on who acts, in transit, on the target or over the field; movements and sounds are clips too. `impactMs` is when the outcome lands, `staggerMs` the time between targets.
+- **`planEffect`** (`core/plan.ts`) lays it over those who are really there: mirrored when the action goes left, repeated for each target. The Display and (from phase 26) the Studio play the same plan with `EffectPlayer`, which follows a clock it is given and can go back.
+- **The Display's sequencer** walks the plan: movements, sounds, impacts. The built-in drawings and "no effect" are compositions as well (`display/effects/effectOf.ts`).
+- **Sequences of blows** (`Action.sequence`): an ability with `iterations` asks for a target each time, the same one included. The cost is paid once. `ACTION_PERFORMED.split` says how many of the following events belong to the cost and to each blow; what is left (KO, statuses) comes at the end, and who is at 0 HP is shown standing until then. The Display only copies the values in the events (`patchBattle`): no rules there.
+- **Sounds**: the action's own replaces those of the effect's timeline; an effect with neither falls back to the settings.
+- **Old data**: a video effect becomes a composition that plays the same (`core/legacy.ts`), in Dexie v7 and in `.fable` v4 files. Deleting a file removes the clips that used it, never the effect.
+- **Excluded pixel effects**: 21 redraw PixelFx's own mannequin and would not fit the sprites (see `pixelfx/README.md`).
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -474,3 +486,4 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 | 22   | Più musiche per scena, suoni ambientali con copie e pause casuali, punti di loop, mixer a quattro canali, "Salva nella scena"                                                    | ✅    |
 | 23   | Effetti d'ambiente in pixel art su scene e incontri, WEBM propri, transizioni d'ingresso negli incontri                                                                          | ✅    |
 | 24   | Traccia di intro degli incontri: campo vuoto e azioni bloccate finché suona, passaggio alla musica senza stacchi                                                                 | ✅    |
+| 25   | Effects engine: compositions, sequences of blows, elements                                                                                                                       | ✅    |

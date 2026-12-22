@@ -1,17 +1,18 @@
-import { customEffectRef, CustomEffectSchema, type CustomEffect } from '@/domain'
+import { customEffectRef } from '@/domain'
+import { StudioEffectSchema, type StudioEffect } from '@/effects'
 import type { LibraryDb } from '@/infra/library/libraryDb'
 
 import { validRows, byName } from './rows'
 
-/** Custom video effects. */
+/** The GM's effects, composed in the Studio. */
 export function createEffectLibrary(db: LibraryDb, now: () => number) {
   return {
-    async listEffects(): Promise<CustomEffect[]> {
-      return validRows(await db.effects.toArray(), CustomEffectSchema, 'custom effect').sort(byName)
+    async listEffects(): Promise<StudioEffect[]> {
+      return validRows(await db.effects.toArray(), StudioEffectSchema, 'effect').sort(byName)
     },
 
-    async saveEffect(effect: CustomEffect): Promise<CustomEffect> {
-      const parsed = CustomEffectSchema.parse({ ...effect, updatedAt: now() })
+    async saveEffect(effect: StudioEffect): Promise<StudioEffect> {
+      const parsed = StudioEffectSchema.parse({ ...effect, updatedAt: now() })
       await db.effects.put(parsed)
       return parsed
     },

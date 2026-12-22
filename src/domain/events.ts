@@ -45,7 +45,13 @@ export type BattleEvent =
       /** null = no visual effect, only the impact. */
       effect: EffectRef | null
       soundAssetId: string | null
+      /** In order; in a sequence of blows the same one may come up again. */
       targetIds: CombatantId[]
+      /**
+       * How the events that follow are shared out: first the cost, then what lands on each
+       * target, in order; whatever is left comes when it is all over.
+       */
+      split: { cost: number; hits: number[] }
     }
   | { type: 'BATTLE_ENDED'; outcome: Outcome }
   | { type: 'BATTLE_RESUMED' }

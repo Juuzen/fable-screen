@@ -2,12 +2,14 @@ import { useEffect } from 'react'
 
 import { startDisplaySync } from '@/app/sync/displaySync'
 import { SYNC_CHANNEL_NAME } from '@/app/sync/protocol'
+import { createEmptyBattle } from '@/domain'
 import { createBroadcastChannelTransport } from '@/infra/sync/broadcastChannelTransport'
 
-import { playUpdateSounds } from '../audio/displayAudio'
+import { displayAudio, playUpdateSounds } from '../audio/displayAudio'
 import { useChoreoStore } from '../choreography/choreoStore'
 import { createSequencer } from '../choreography/sequencer'
-import { timingOf } from '../choreography/timeline'
+import { effectOf } from '../effects/effectOf'
+import { planAction } from '../effects/planAction'
 import { useFxStore } from '../fx/fxStore'
 import { useDisplayStore } from './displayStore'
 import { useLibraryFeed } from './libraryFeed'
@@ -32,9 +34,16 @@ export function useDisplaySync(enabled: boolean) {
         pushFx(events)
       },
       setStage,
-      // Custom effects bring their own timing; their latest version is in the feed.
-      timing: (effect) => timingOf(effect, useLibraryFeed.getState().customEffects),
+      shown: () => useDisplayStore.getState().battle,
+      // The effects as they are now in the library, on those who are on the field now.
+      plan: (action) =>
+        planAction(
+          action,
+          effectOf(action.effect, useLibraryFeed.getState().customEffects),
+          useDisplayStore.getState().battle ?? createEmptyBattle(),
+        ),
       onLand: playUpdateSounds,
+      onSound: (assetId, volume) => displayAudio()?.playSfx(assetId, volume),
       reducedMotion: () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     })
     const transport = createBroadcastChannelTransport(SYNC_CHANNEL_NAME)
