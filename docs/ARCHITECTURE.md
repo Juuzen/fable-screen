@@ -409,6 +409,14 @@ Un file `.fable` è uno zip (`fflate`): `manifest.json` e un file `assets/<id>` 
 
 Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e tre dissolvenze descrivono le fasi in cui sono nate.
 
+## Inquadratura e titolo (fase 21)
+
+- **Inquadratura** (`domain/framing.ts`, dentro `SceneMedia`): spostamento, zoom, rotazione e ribaltamenti attorno al centro, partendo dall'immagine che copre lo schermo. Si regola in un editor a tutta finestra (`master/scenes/framing`). `BackgroundMedia` la applica con un `transform` e `overflow: visible`, così rimpicciolendo si rivede ciò che la copertura tagliava (richiede Chromium). Cambiare immagine la azzera.
+- **Blocco titolo** (`domain/heading.ts`): titolo e sottotitolo insieme, accanto ai testi liberi che restano. Nel suo aspetto `null` significa "come nelle Impostazioni" (`ShowDefaults.heading`). `resolveLiveScene` risolve tutto prima della messa in onda.
+- **Visibilità**: sta in `textVisibility` sotto `HEADING_ID`, quindi `SET_TEXT_VISIBLE`, il tasto T e il timer dei testi valgono anche per lui; il tasto 0 agisce solo su di lui.
+- **Tempi**: il ritardo di comparsa lo applica il Display, una volta per messa in onda; quando un titolo temporizzato va via lo decide il Master (`textAutoHide`: ritardo + dissolvenza + permanenza). Al cambio di scena il titolo svanisce insieme al resto.
+- Scene e impostazioni precedenti si leggono senza migrazione: i campi nuovi hanno un valore predefinito nello schema.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -433,3 +441,4 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 | 18   | Basi per i nuovi sviluppi: regole del progetto (`CLAUDE.md`), skill, confini tra i livelli nel lint, CI sui branch `feat/**`, test veloci (`vmThreads`)                          | ✅    |
 | 19   | Refactor: riferimenti ai file in un solo punto, libreria divisa per entità, hook dei file nel livello `app`, rimozione del codice morto                                          | ✅    |
 | 20   | Incontri con una sezione propria e area facoltativa, richiamo rapido dalla Regia, scene senza area, duplicazione, dissolvenza unica, via la schermata di attesa                  | ✅    |
+| 21   | Inquadratura dell'immagine con editor a tutta finestra, blocco titolo e sottotitolo con posizione, stile, ritardo e permanenza                                                   | ✅    |

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { library } from '@/app/library/library'
 import { battleStore, showStore } from '@/app/store'
 import {
+  DEFAULT_FRAMING,
   createEncounter,
   createEmptyBattle,
   createEmptyShow,
@@ -383,7 +384,10 @@ describe('Narrative scene audio', () => {
       role: 'background',
     })
     const scene = await library.getScene('molo')
-    await library.saveScene({ ...scene!, media: { assetId: sea.id, videoAudio: false } })
+    await library.saveScene({
+      ...scene!,
+      media: { assetId: sea.id, videoAudio: false, framing: DEFAULT_FRAMING },
+    })
     const user = userEvent.setup()
     renderMaster('/master/scenes/molo')
     const editor = await screen.findByRole('article', { name: 'Molo' })
@@ -391,10 +395,35 @@ describe('Narrative scene audio', () => {
     await user.click(toggle)
     await waitFor(async () =>
       expect(await library.getScene('molo')).toMatchObject({
-        media: { assetId: sea.id, videoAudio: true },
+        media: { assetId: sea.id, videoAudio: true, framing: DEFAULT_FRAMING },
       }),
     )
     // The video is heard: its fades can be set.
     expect(within(editor).getByLabelText('Dissolvenza della musica')).toBeInTheDocument()
+  })
+
+  it('writes the title block, places it and shows it from the Regia with 0', async () => {
+    const user = userEvent.setup()
+    renderMaster('/master/scenes/molo')
+    const editor = await screen.findByRole('article', { name: 'Molo' })
+    const section = within(editor).getByRole('region', { name: 'Titolo e sottotitolo' })
+    expect(within(section).queryByText('Permanenza')).not.toBeInTheDocument()
+
+    await user.type(within(section).getByLabelText('Titolo'), 'Porto')
+    await user.click(within(section).getByRole('button', { name: 'In alto a destra' }))
+    await user.selectOptions(within(section).getByLabelText('Permanenza'), 'manual')
+    const block = within(editor).getByTestId('stage-text-heading')
+    block.focus()
+    await user.keyboard('{ArrowLeft}')
+    await waitFor(async () =>
+      expect(await library.getScene('molo')).toMatchObject({
+        heading: {
+          title: 'Porto',
+          stay: 'manual',
+          place: { anchor: 'top-right', position: { x: 1823, y: 96 } },
+          color: null,
+        },
+      }),
+    )
   })
 })

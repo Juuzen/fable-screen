@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { DEFAULT_HEADING_LOOK, HeadingLookSchema } from './heading'
+
 /** Longest crossfade between two pictures on the player screen. */
 export const MAX_PICTURE_FADE_SECONDS = 10
 /** Longest fade of the music. */
@@ -18,7 +20,13 @@ export const ShowDefaultsSchema = z.object({
   fadeSeconds: PictureFadeSchema,
   /** Music. */
   musicFadeSeconds: FadeSecondsSchema,
+  /** Titles and subtitles of the scenes. Older settings have none. */
+  heading: HeadingLookSchema.default(DEFAULT_HEADING_LOOK),
 })
 export type ShowDefaults = z.infer<typeof ShowDefaultsSchema>
 
-export const DEFAULT_SHOW_DEFAULTS: ShowDefaults = { fadeSeconds: 1, musicFadeSeconds: 2 }
+export const DEFAULT_SHOW_DEFAULTS: ShowDefaults = {
+  fadeSeconds: 1,
+  musicFadeSeconds: 2,
+  heading: DEFAULT_HEADING_LOOK,
+}

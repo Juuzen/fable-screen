@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, Ref } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 
 import type { TextAnchor, TextStyle } from '@/domain'
 
@@ -6,7 +6,7 @@ import { anchorFractions, maxTextWidth } from './textBox'
 import { useFontFamily } from './useFontFamily'
 
 type Props = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
-  text: string
+  text: ReactNode
   textStyle: TextStyle
   /** The anchor point, in stage px. */
   position: { x: number; y: number }

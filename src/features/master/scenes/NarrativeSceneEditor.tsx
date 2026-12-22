@@ -8,7 +8,9 @@ import { library } from '@/app/library/library'
 import { goLive } from '@/app/show/liveScene'
 import { useShowStore } from '@/app/store'
 import {
+  DEFAULT_FRAMING,
   DEFAULT_SHOW_DEFAULTS,
+  HEADING_ID,
   MAX_SCENE_NAME,
   NarrativeSceneSchema,
   resolveLiveScene,
@@ -20,6 +22,8 @@ import { TextField, Toggle } from '@/shared/ui/fields'
 import { AssetPicker } from '../assets/AssetPicker'
 import { useAutosave } from '../library/useAutosave'
 import { SaveIndicator } from '../library/SaveIndicator'
+import { FramingEditor } from './framing/FramingEditor'
+import { HeadingSection } from './heading/HeadingSection'
 import { SceneActions } from './SceneActions'
 import { FADE_CHOICES, PICTURE_FADE_CHOICES } from './secondsChoices'
 import { SecondsSelect } from './SecondsSelect'
@@ -43,6 +47,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
   const [draft, setDraft] = useState(() => ({
     name: scene.name,
     media: scene.media,
+    heading: scene.heading,
     fadeSeconds: scene.fadeSeconds,
     audio: scene.audio,
     texts: scene.texts,
@@ -106,10 +111,23 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
             value={draft.media?.assetId ?? null}
             onChange={(assetId) =>
               set({
-                media: assetId ? { assetId, videoAudio: draft.media?.videoAudio ?? false } : null,
+                media: assetId
+                  ? {
+                      assetId,
+                      videoAudio: draft.media?.videoAudio ?? false,
+                      framing: DEFAULT_FRAMING, // a framing suits one picture only
+                    }
+                  : null,
               })
             }
           />
+          {draft.media && (
+            <FramingEditor
+              sceneName={draft.name}
+              media={draft.media}
+              onChange={(framing) => draft.media && set({ media: { ...draft.media, framing } })}
+            />
+          )}
           <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.pictureHint')}</p>
         </section>
 
@@ -125,6 +143,13 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
           />
           <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.transitionHint')}</p>
         </section>
+
+        <HeadingSection
+          sceneId={scene.id}
+          heading={draft.heading}
+          defaults={defaults.heading}
+          onChange={(heading) => set({ heading })}
+        />
 
         <TextsSection
           sceneId={scene.id}
@@ -189,7 +214,19 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
           selectedId={textId}
           onSelect={setTextId}
           onMove={(id, position) =>
-            set({ texts: draft.texts.map((x) => (x.id === id ? { ...x, position } : x)) })
+            set(
+              id === HEADING_ID
+                ? {
+                    heading: {
+                      ...draft.heading,
+                      place: {
+                        ...(draft.heading.place ?? defaults.heading.place),
+                        position,
+                      },
+                    },
+                  }
+                : { texts: draft.texts.map((x) => (x.id === id ? { ...x, position } : x)) },
+            )
           }
         />
         <Button

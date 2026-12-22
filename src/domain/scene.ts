@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { AssetIdSchema } from './asset'
 import type { BattleState } from './battle'
 import type { NewCombatant, Side } from './combatant'
+import { DEFAULT_FRAMING, FramingSchema } from './framing'
+import { EMPTY_HEADING, HeadingSchema } from './heading'
 import { DepthSchema, SpriteTransformSchema } from './placement'
 import { FadeSecondsSchema, PictureFadeSchema } from './showDefaults'
 import { MAX_SCENE_TEXTS, TextOverlaySchema } from './text'
@@ -85,6 +87,8 @@ export const SceneMediaSchema = z.object({
   assetId: AssetIdSchema,
   /** Play the video's own sound (through the music channel). Off by default. */
   videoAudio: z.boolean(),
+  /** Older scenes have none. */
+  framing: FramingSchema.default(DEFAULT_FRAMING),
 })
 export type SceneMedia = z.infer<typeof SceneMediaSchema>
 
@@ -100,6 +104,8 @@ export const NarrativeSceneSchema = z.object({
   ...sceneBase,
   kind: z.literal('narrative'),
   media: SceneMediaSchema.nullable(),
+  /** Title and subtitle. Older scenes have none. */
+  heading: HeadingSchema.default(EMPTY_HEADING),
   texts: z
     .array(TextOverlaySchema)
     .max(MAX_SCENE_TEXTS)
@@ -128,6 +134,7 @@ export function createNarrativeScene(id: string, name: string): NewScene {
     kind: 'narrative',
     name,
     media: null,
+    heading: EMPTY_HEADING,
     texts: [],
     audio: { assetId: null, fadeSeconds: null },
     fadeSeconds: null,

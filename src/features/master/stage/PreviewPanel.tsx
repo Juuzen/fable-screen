@@ -19,6 +19,7 @@ import {
 import {
   BattleScene as BattleStage,
   NarrativeScene,
+  HeadingText,
   OverlayText,
   SceneEditingContext,
   ScaledStage,
@@ -45,6 +46,9 @@ function NarrativePreview({ scene }: { scene: NarrativeSceneData }) {
       <div aria-hidden="true" className="pointer-events-none rounded-lg ring-2 ring-indigo-500/70">
         <ScaledStage>
           <NarrativeScene scene={snapshot} />
+          {snapshot.heading && snapshot.heading.stay !== 'manual' && (
+            <HeadingText heading={snapshot.heading} />
+          )}
           {/* The texts that appear with the scene, as the players will first see them. */}
           {snapshot.texts
             .filter((text) => text.autoShow)

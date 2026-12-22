@@ -3,7 +3,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useShowStore } from '@/app/store'
-import { DEFAULT_TEXT_STYLE, MAX_TEXT_LENGTH, type QuickText } from '@/domain'
+import { DEFAULT_TEXT_STYLE, HEADING_ID, MAX_TEXT_LENGTH, type QuickText } from '@/domain'
 import { Popover } from '@/shared/ui/Popover'
 
 import { FontSelect } from '../fonts/FontSelect'
@@ -11,7 +11,9 @@ import {
   anyTextVisible,
   liveTexts,
   QUICK_TEXT_SIZES,
+  liveHeading,
   toggleAllTexts,
+  toggleHeading,
   toggleTextAt,
 } from './liveTexts'
 import { KBD, WINDOW_BUTTON } from './windowButton'
@@ -28,7 +30,9 @@ export function LiveTexts() {
   const show = useShowStore((s) => s.show)
   const dispatch = useShowStore((s) => s.dispatch)
   const texts = liveTexts(show)
-  if (texts.length === 0) return null
+  const heading = liveHeading(show)
+  if (texts.length === 0 && !heading) return null
+  const headingOn = show.textVisibility[HEADING_ID] === true
   const any = anyTextVisible(show)
 
   return (
@@ -47,6 +51,24 @@ export function LiveTexts() {
           T
         </kbd>
       </button>
+      {heading && (
+        <button
+          type="button"
+          aria-pressed={headingOn}
+          aria-keyshortcuts="0"
+          title={t('heading.live')}
+          onClick={() => {
+            const command = toggleHeading(show)
+            if (command) dispatch(command)
+          }}
+          className={`${WINDOW_BUTTON} h-8 max-w-full min-w-0 px-2 font-medium ${headingOn ? ON : OFF}`}
+        >
+          <kbd className={KBD} aria-hidden="true">
+            0
+          </kbd>
+          <span className="max-w-40 truncate">{heading.title.trim() || heading.subtitle}</span>
+        </button>
+      )}
       {texts.map((text, i) => {
         const on = show.textVisibility[text.id] === true
         const label = text.text.trim() || t('texts.untitled')

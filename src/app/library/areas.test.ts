@@ -2,6 +2,7 @@ import { Dexie } from 'dexie'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  DEFAULT_FRAMING,
   createEncounter,
   createNarrativeScene,
   createTextOverlay,
@@ -189,7 +190,7 @@ describe('files used by areas and scenes', () => {
     )) as NarrativeScene
     await lib.saveScene({
       ...scene,
-      media: { assetId: picture.id, videoAudio: false },
+      media: { assetId: picture.id, videoAudio: false, framing: DEFAULT_FRAMING },
       audio: { ...scene.audio, assetId: theme.id },
       texts: [text],
     })
@@ -332,7 +333,7 @@ describe('library database upgrade to v5', () => {
     expect(molo).toMatchObject({ fadeSeconds: 3, audio: { assetId: 'sea', fadeSeconds: 4 } })
     expect(faro).toMatchObject({ fadeSeconds: null, audio: { fadeSeconds: 0 } })
     expect(agguato).toMatchObject({ areaId: 'porto', musicAssetId: 'war', fadeSeconds: null })
-    expect(await upgraded.getShowDefaults()).toEqual({ fadeSeconds: 2, musicFadeSeconds: 6 })
+    expect(await upgraded.getShowDefaults()).toMatchObject({ fadeSeconds: 2, musicFadeSeconds: 6 })
     await upgraded.db.delete()
   })
 })

@@ -3,6 +3,7 @@ import {
   mapAreaAssets,
   mapEffectAssets,
   mapSceneAssets,
+  mapShowDefaultsAssets,
   mapSoundAssets,
   mapUnitAssets,
 } from '@/domain'
@@ -78,6 +79,7 @@ export async function exportLibrary(
     ...units.flatMap((u) => assetsIn(mapUnitAssets, u)),
     ...effects.flatMap((e) => assetsIn(mapEffectAssets, e)),
     ...(settings ? assetsIn(mapSoundAssets, settings.sounds) : []),
+    ...(settings ? assetsIn(mapShowDefaultsAssets, settings.show) : []),
   ])
   const assets = backup ? allAssets : allAssets.filter((a) => used.has(a.id))
 

@@ -31,7 +31,7 @@ export function NarrativeScene({ scene, onReady }: Props) {
 
   return (
     <div
-      className="absolute inset-0 bg-black"
+      className="absolute inset-0 overflow-hidden bg-black"
       data-testid="narrative-scene"
       data-scene-id={scene.sceneId}
     >
@@ -39,6 +39,7 @@ export function NarrativeScene({ scene, onReady }: Props) {
         <BackgroundMedia
           key={picture.url}
           asset={picture}
+          framing={scene.media?.framing}
           onReady={onReady}
           sound={videoSound.on}
           videoRef={videoSound.ref}

@@ -5,6 +5,8 @@ import {
   applyShowCommand,
   createEmptyBattle,
   createEmptyShow,
+  DEFAULT_FRAMING,
+  EMPTY_HEADING,
   createNarrativeScene,
   createTextOverlay,
   DEFAULT_SHOW_DEFAULTS,
@@ -30,7 +32,8 @@ function scene(id: string, patch: Partial<NarrativeScene> = {}): LiveScene {
   )
 }
 
-const pictured = (id: string) => scene(id, { media: { assetId: `${id}.png`, videoAudio: false } })
+const pictured = (id: string) =>
+  scene(id, { media: { assetId: `${id}.png`, videoAudio: false, framing: DEFAULT_FRAMING } })
 
 const play = (...commands: ShowCommand[]): ShowState =>
   commands.reduce(applyShowCommand, createEmptyShow())
@@ -103,7 +106,9 @@ describe('ProgramScreen', () => {
     renderProgram(
       play({
         type: 'GO_LIVE',
-        scene: scene('mare', { media: { assetId: 'mare.mp4', videoAudio: false } }),
+        scene: scene('mare', {
+          media: { assetId: 'mare.mp4', videoAudio: false, framing: DEFAULT_FRAMING },
+        }),
       }),
     )
     const video = screen.getByTestId('background-video') as HTMLVideoElement
@@ -233,5 +238,27 @@ describe('texts over the picture', () => {
     expect(layer.compareDocumentPosition(screen.getByTestId('blackout'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     )
+  })
+})
+
+describe('a scene with a title and a framing', () => {
+  it('shows title and subtitle as one block, and lets it go with the scene', async () => {
+    const heading = { ...EMPTY_HEADING, title: 'Porto di Nerea', subtitle: 'Alba' }
+    const enter = { type: 'GO_LIVE', scene: scene('porto', { heading }) } as const
+    const { update } = renderProgram(play(enter))
+    expect(screen.getByTestId('heading')).toHaveTextContent('Porto di NereaAlba')
+    const cut = { ...scene('faro'), fadeSeconds: 0 }
+    update(play(enter, { type: 'GO_LIVE', scene: cut }))
+    await waitFor(() => expect(screen.queryByTestId('heading')).not.toBeInTheDocument())
+  })
+
+  it('places the picture as framed, and lets what covered the screen show', () => {
+    const framing = { ...DEFAULT_FRAMING, x: 40, scale: 0.5, rotation: 90, flipX: true }
+    const media = { assetId: 'a.png', videoAudio: false, framing }
+    const { container } = renderProgram(play({ type: 'GO_LIVE', scene: scene('a', { media }) }))
+    expect(container.querySelector('img')).toHaveStyle({
+      overflow: 'visible',
+      transform: 'translate(40px, 0px) rotate(90deg) scale(-0.5, 0.5)',
+    })
   })
 })

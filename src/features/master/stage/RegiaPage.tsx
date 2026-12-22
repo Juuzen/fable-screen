@@ -27,7 +27,7 @@ import { Button } from '@/shared/ui/Button'
 
 import { scenePath, sectionPath } from '../shell/sections'
 import { AreaColumn } from './AreaColumn'
-import { toggleAllTexts, toggleTextAt } from './liveTexts'
+import { toggleAllTexts, toggleHeading, toggleTextAt } from './liveTexts'
 import { EncounterPicker } from './EncounterPicker'
 import { OnAirPanel } from './OnAirPanel'
 import { PreviewPanel } from './PreviewPanel'
@@ -115,9 +115,9 @@ function useRegiaShortcuts(
       e.preventDefault()
       const { show, dispatch } = showStore.getState()
       toggleAllTexts(show).forEach((c) => dispatch(c))
-    } else if (/^[1-9]$/.test(e.key) && !e.repeat) {
+    } else if (/^[0-9]$/.test(e.key) && !e.repeat) {
       const { show, dispatch } = showStore.getState()
-      const command = toggleTextAt(show, Number(e.key) - 1)
+      const command = e.key === '0' ? toggleHeading(show) : toggleTextAt(show, Number(e.key) - 1)
       if (!command) return
       e.preventDefault()
       dispatch(command)

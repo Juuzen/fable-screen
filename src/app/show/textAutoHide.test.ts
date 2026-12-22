@@ -4,7 +4,9 @@ import { createShowStore, type ShowStore } from '@/app/store'
 import {
   createNarrativeScene,
   createTextOverlay,
+  DEFAULT_HEADING_LOOK,
   DEFAULT_SHOW_DEFAULTS,
+  HEADING_ID,
   resolveLiveScene,
   type NarrativeScene,
   type TextOverlay,
@@ -113,5 +115,31 @@ describe('startTextAutoHide', () => {
     stop()
     vi.advanceTimersByTime(60_000)
     expect(visible('title')).toBe(true)
+  })
+
+  it('times the title block from the end of its entrance, delay included only once', () => {
+    const heading = {
+      ...DEFAULT_HEADING_LOOK,
+      title: 'Porto',
+      subtitle: '',
+      delaySeconds: 3,
+      fadeSeconds: 1,
+      stay: 'timed' as const,
+      staySeconds: 5,
+    }
+    store.getState().dispatch({ type: 'GO_LIVE', scene: { ...molo, texts: [], heading } })
+    vi.advanceTimersByTime(8999)
+    expect(visible(HEADING_ID)).toBe(true)
+    vi.advanceTimersByTime(1)
+    expect(visible(HEADING_ID)).toBe(false)
+
+    show(HEADING_ID)
+    vi.advanceTimersByTime(6000)
+    expect(visible(HEADING_ID)).toBe(false)
+
+    const fixed = { ...heading, stay: 'fixed' as const }
+    store.getState().dispatch({ type: 'GO_LIVE', scene: { ...molo, texts: [], heading: fixed } })
+    vi.advanceTimersByTime(600_000)
+    expect(visible(HEADING_ID)).toBe(true)
   })
 })

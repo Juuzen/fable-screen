@@ -1,6 +1,8 @@
 import {
   applyShowCommand,
   createEmptyShow,
+  DEFAULT_FRAMING,
+  EMPTY_HEADING,
   DEFAULT_SHOW_DEFAULTS,
   resolveLiveScene,
   type LiveScene,
@@ -58,7 +60,8 @@ function demoScene(id: string, name: string, picture: string, fadeSeconds: numbe
     order: 0,
     name,
     updatedAt: 0,
-    media: { assetId: picture, videoAudio: false },
+    media: { assetId: picture, videoAudio: false, framing: DEFAULT_FRAMING },
+    heading: EMPTY_HEADING,
     texts: [],
     audio: { assetId: null, fadeSeconds: null },
     fadeSeconds,

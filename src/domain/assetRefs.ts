@@ -1,7 +1,8 @@
 import type { Area } from './area'
 import type { AssetId, CustomEffect, SoundSettings } from './asset'
 import { isEncounter, type Scene } from './scene'
-import { DEFAULT_FONT_ID, fontAssetId, fontAssetRef } from './text'
+import type { ShowDefaults } from './showDefaults'
+import { DEFAULT_FONT_ID, fontAssetId, fontAssetRef, type FontId } from './text'
 import type { Unit } from './unit'
 
 /**
@@ -22,6 +23,13 @@ function tracked(map: MapAsset) {
       if (next !== id) changed = true
       return next
     },
+    /** null when the font was an uploaded one and is dropped. */
+    font(id: FontId): FontId | null {
+      const uploaded = fontAssetId(id)
+      if (uploaded === null) return id
+      const next = this.ref(uploaded)
+      return next && fontAssetRef(next)
+    },
     result: <T>(before: T, after: T): T => (changed ? after : before),
   }
 }
@@ -32,7 +40,8 @@ export function mapAreaAssets(area: Area, map: MapAsset): Area {
 }
 
 export function mapSceneAssets(scene: Scene, map: MapAsset): Scene {
-  const { ref, result } = tracked(map)
+  const refs = tracked(map)
+  const { ref, result } = refs
   if (isEncounter(scene)) {
     return result<Scene>(scene, {
       ...scene,
@@ -45,14 +54,15 @@ export function mapSceneAssets(scene: Scene, map: MapAsset): Scene {
     ...scene,
     media: scene.media && pictureId ? { ...scene.media, assetId: pictureId } : null,
     audio: { ...scene.audio, assetId: ref(scene.audio.assetId) },
-    texts: scene.texts.map((text) => {
-      const uploaded = fontAssetId(text.style.fontId)
-      if (uploaded === null) return text
-      const font = ref(uploaded)
+    heading: {
+      ...scene.heading,
+      fontId: scene.heading.fontId && refs.font(scene.heading.fontId),
+    },
+    texts: scene.texts.map((text) => ({
+      ...text,
       // A text whose font is gone keeps its words, in the default font.
-      const fontId = font ? fontAssetRef(font) : DEFAULT_FONT_ID
-      return { ...text, style: { ...text.style, fontId } }
-    }),
+      style: { ...text.style, fontId: refs.font(text.style.fontId) ?? DEFAULT_FONT_ID },
+    })),
   })
 }
 
@@ -89,6 +99,12 @@ export function mapSoundAssets(sounds: SoundSettings, map: MapAsset): SoundSetti
       defeat: { ...defeat, assetId: ref(defeat.assetId) },
     },
   })
+}
+
+export function mapShowDefaultsAssets(defaults: ShowDefaults, map: MapAsset): ShowDefaults {
+  const refs = tracked(map)
+  const fontId = refs.font(defaults.heading.fontId) ?? DEFAULT_FONT_ID
+  return refs.result(defaults, { ...defaults, heading: { ...defaults.heading, fontId } })
 }
 
 /** The files an entity refers to, one entry per reference: `assetsIn(mapSceneAssets, scene)`. */

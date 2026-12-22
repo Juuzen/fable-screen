@@ -203,7 +203,8 @@
         "fullscreen": "Fullscreen, in the Display window",
         "texts": "Show or hide the texts of the scene on air",
         "text": "Show or hide one text of the scene on air",
-        "encounter": "Recall an encounter"
+        "encounter": "Recall an encounter",
+        "heading": "Show or hide title and subtitle"
       }
     },
     "ability": {
@@ -880,5 +881,58 @@
     "recallHint": "Recall an encounter (I key)",
     "back": "Back to encounters",
     "delete": "Delete encounter"
+  },
+  "heading": {
+    "title": "Title and subtitle",
+    "hint": "One block, to introduce the place. On the Stage, press 0 to show or hide it.",
+    "name": "Title",
+    "namePlaceholder": "E.g. Port of Nerea",
+    "subtitle": "Subtitle",
+    "subtitlePlaceholder": "E.g. Three days after the wreck",
+    "live": "Title and subtitle (0)",
+    "place": "Position",
+    "free": "Placed freely",
+    "freeHint": "Or drag the block on the preview.",
+    "defaultPlace": "Default",
+    "anchors": {
+      "top-left": "Top left",
+      "top": "Top centre",
+      "top-right": "Top right",
+      "left": "Middle left",
+      "center": "Centre",
+      "right": "Middle right",
+      "bottom-left": "Bottom left",
+      "bottom": "Bottom centre",
+      "bottom-right": "Bottom right"
+    },
+    "ownStyle": "Own style",
+    "ownStyleHint": "Font, size and colour just for this scene, instead of the ones in Settings.",
+    "fade": "Fade",
+    "noFade": "None",
+    "delay": "Appears",
+    "delayNone": "With the scene",
+    "stay": "Stays",
+    "stays": {
+      "timed": "Goes away by itself",
+      "fixed": "For the whole scene",
+      "manual": "I show and hide it"
+    },
+    "staySeconds": "Stays visible",
+    "handle": "Title: {{text}}. Arrows move it, Shift for longer steps.",
+    "settings": "Scene titles",
+    "settingsHint": "Used by every scene that sets none of its own."
+  },
+  "framing": {
+    "open": "Frame",
+    "title": "Framing",
+    "hint": "Drag the picture to move it, use the wheel to size it. The players see it still, like this.",
+    "close": "Close",
+    "stage": "Picture: drag to move, wheel to size, arrows for small steps",
+    "scale": "Zoom",
+    "rotation": "Rotation",
+    "flipX": "Flip horizontally",
+    "flipY": "Flip vertically",
+    "reset": "Reset",
+    "custom": "Framing changed."
   }
 }

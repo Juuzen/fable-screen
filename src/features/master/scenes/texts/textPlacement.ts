@@ -41,7 +41,7 @@ export function clampToStage({ x, y }: Point): Point {
  */
 export function snapText(
   target: Point,
-  others: readonly TextOverlay[],
+  others: readonly Pick<TextOverlay, 'position'>[],
   { free, zoom }: { free: boolean; zoom: number },
 ): Point & { guides: Guides } {
   const clamped = clampToStage(target)

@@ -2,6 +2,7 @@ import { library as defaultLibrary, type Library } from '@/app/library/library'
 import {
   mapAreaAssets,
   mapEffectAssets,
+  mapShowDefaultsAssets,
   mapSoundAssets,
   ShowDefaultsSchema,
   SoundSettingsSchema,
@@ -183,7 +184,9 @@ export async function importFable(
         })
         await db.settings.put({
           key: 'show',
-          value: ShowDefaultsSchema.parse(manifest.settings.show),
+          value: ShowDefaultsSchema.parse(
+            mapShowDefaultsAssets(manifest.settings.show, assetIn(ids)),
+          ),
         })
       }
     },

@@ -6,6 +6,7 @@ import {
   mapAreaAssets,
   mapEffectAssets,
   mapSceneAssets,
+  mapShowDefaultsAssets,
   mapSoundAssets,
   mapUnitAssets,
   type AssetId,
@@ -46,7 +47,10 @@ export function createAssetLibrary(
   db: LibraryDb,
   now: () => number,
   effects: Pick<EffectLibrary, 'deleteEffect'>,
-  settings: Pick<SettingsLibrary, 'getSoundSettings' | 'saveSoundSettings'>,
+  settings: Pick<
+    SettingsLibrary,
+    'getSoundSettings' | 'saveSoundSettings' | 'getShowDefaults' | 'saveShowDefaults'
+  >,
 ) {
   return {
     /** Stores a file on a shelf. The kind comes from its MIME type and must suit the shelf. */
@@ -103,12 +107,13 @@ export function createAssetLibrary(
      * (to warn before deleting).
      */
     async assetUsage(id: AssetId): Promise<number> {
-      const [units, areas, scenes, customEffects, sounds] = await Promise.all([
+      const [units, areas, scenes, customEffects, sounds, show] = await Promise.all([
         db.units.toArray(),
         db.areas.toArray(),
         db.scenes.toArray(),
         db.effects.toArray(),
         settings.getSoundSettings(),
+        settings.getShowDefaults(),
       ])
       return [
         ...units.flatMap((u) => assetsIn(mapUnitAssets, u)),
@@ -116,6 +121,7 @@ export function createAssetLibrary(
         ...validScenes(scenes).flatMap((s) => assetsIn(mapSceneAssets, s)),
         ...customEffects.flatMap((e) => assetsIn(mapEffectAssets, e)),
         ...assetsIn(mapSoundAssets, sounds),
+        ...assetsIn(mapShowDefaultsAssets, show),
       ].filter((used) => used === id).length
     },
 
@@ -152,6 +158,9 @@ export function createAssetLibrary(
           const sounds = await settings.getSoundSettings()
           const next = mapSoundAssets(sounds, drop)
           if (next !== sounds) await settings.saveSoundSettings(next)
+          const show = await settings.getShowDefaults()
+          const nextShow = mapShowDefaultsAssets(show, drop)
+          if (nextShow !== show) await settings.saveShowDefaults(nextShow)
         },
       )
     },

@@ -2,6 +2,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  DEFAULT_FRAMING,
   createEncounter,
   createDefaultSoundSettings,
   createNarrativeScene,
@@ -103,7 +104,7 @@ async function seedPorto(lib: Library) {
   await lib.addScene(
     {
       ...molo,
-      media: { assetId: dawn.id, videoAudio: false },
+      media: { assetId: dawn.id, videoAudio: false, framing: DEFAULT_FRAMING },
       audio: { ...molo.audio, assetId: theme.id },
       texts: [
         {
@@ -333,7 +334,7 @@ describe('reading a .fable file', () => {
     }
     const { manifest } = unpackFable(zipSync({ 'manifest.json': strToU8(JSON.stringify(old)) }))
     expect(manifest.scenes[0]).toMatchObject({ fadeSeconds: 3, audio: { fadeSeconds: 5 } })
-    expect(manifest.settings?.show).toEqual({ fadeSeconds: 2, musicFadeSeconds: 7 })
+    expect(manifest.settings?.show).toMatchObject({ fadeSeconds: 2, musicFadeSeconds: 7 })
   })
 
   it('refuses what is not one', () => {

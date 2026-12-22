@@ -162,6 +162,7 @@ describe('Master ↔ Display sync', () => {
       sceneId: 'porto',
       name: 'Porto',
       media: null,
+      heading: null,
       texts: [],
       audio: { assetId: null, fadeSeconds: 2 },
       fadeSeconds: 1,

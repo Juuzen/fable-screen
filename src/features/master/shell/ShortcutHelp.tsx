@@ -62,6 +62,7 @@ export function ShortcutHelp() {
         { keys: ['I'], label: t('master.strip.shortcutList.encounter') },
         { keys: ['B'], label: t('master.strip.shortcutList.blackout') },
         { keys: ['T'], label: t('master.strip.shortcutList.texts') },
+        { keys: ['0'], label: t('master.strip.shortcutList.heading') },
         { keys: ['1…9'], label: t('master.strip.shortcutList.text') },
       ],
     },

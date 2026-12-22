@@ -3,15 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { useShowDefaults } from '@/app/library/hooks'
 import { library } from '@/app/library/library'
 import { desktopBridge } from '@/app/platform/desktop'
-import type { ShowDefaults } from '@/domain'
+import type { HeadingLook } from '@/domain'
 
 import { LibraryBlock } from '../assets/LibraryPage'
+import { HeadingStyleFields, PlaceGrid } from '../scenes/heading/HeadingFields'
 import { FADE_CHOICES, PICTURE_FADE_CHOICES } from '../scenes/secondsChoices'
 import { SecondsSelect } from '../scenes/SecondsSelect'
 import { MonitorPicker } from '../shell/DesktopControls'
 import { TransferBlock } from '../transfer/TransferBlock'
 
-type Key = keyof ShowDefaults
+type Key = 'fadeSeconds' | 'musicFadeSeconds'
 
 /** The timings every scene uses unless it sets its own: the picture's, or the music's. */
 function SceneDefaults({ part }: { part: 'picture' | 'music' }) {
@@ -43,6 +44,32 @@ function SceneDefaults({ part }: { part: 'picture' | 'music' }) {
   )
 }
 
+/** Where and how titles show, unless their scene says otherwise. */
+function HeadingDefaults() {
+  const { t } = useTranslation()
+  const defaults = useShowDefaults()
+  if (!defaults) return null
+  const { heading } = defaults
+  const set = (changes: Partial<HeadingLook>) =>
+    void library.saveShowDefaults({ ...defaults, heading: { ...heading, ...changes } })
+  return (
+    <div className="flex flex-col gap-5">
+      <HeadingStyleFields value={heading} onChange={set} />
+      <div className="flex flex-wrap items-start gap-x-8 gap-y-5">
+        <PlaceGrid value={heading.place} onChange={(place) => set({ place })} />
+        <SecondsSelect
+          label={t('heading.fade')}
+          value={heading.fadeSeconds}
+          choices={PICTURE_FADE_CHOICES}
+          zeroLabel={t('heading.noFade')}
+          onChange={(seconds) => set({ fadeSeconds: seconds ?? heading.fadeSeconds })}
+          className="w-56"
+        />
+      </div>
+    </div>
+  )
+}
+
 /**
  * The app's own settings: defaults of the scenes, backup and transfer of the library and, in
  * the desktop app, the monitor.
@@ -66,6 +93,9 @@ export function SettingsPage() {
       </header>
       <LibraryBlock title={t('settings.scenes')} hint={t('settings.scenesHint')}>
         <SceneDefaults part="picture" />
+      </LibraryBlock>
+      <LibraryBlock title={t('heading.settings')} hint={t('heading.settingsHint')}>
+        <HeadingDefaults />
       </LibraryBlock>
       <LibraryBlock title={t('settings.music')} hint={t('settings.musicHint')}>
         <SceneDefaults part="music" />

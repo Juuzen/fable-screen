@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createLibrary, type Library } from '@/app/library/library'
 import { createShowStore, SHOW_STORAGE_KEY, type ShowStore } from '@/app/store/showStore'
 import {
+  DEFAULT_FRAMING,
   createEncounter,
   createNarrativeScene,
   createTextOverlay,
@@ -36,7 +37,7 @@ async function addMolo(): Promise<NarrativeScene> {
   )) as NarrativeScene
   return lib.saveScene({
     ...scene,
-    media: { assetId: 'molo.png', videoAudio: false },
+    media: { assetId: 'molo.png', videoAudio: false, framing: DEFAULT_FRAMING },
     texts: [{ ...createTextOverlay('title', 'Porto di Nerea'), autoShow: true }],
     audio: { ...scene.audio, assetId: 'tema', fadeSeconds: 0 },
   })

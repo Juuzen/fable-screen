@@ -203,7 +203,8 @@
         "fullscreen": "Schermo intero, nella finestra del Display",
         "texts": "Mostra o nasconde i testi della scena in onda",
         "text": "Mostra o nasconde un testo della scena in onda",
-        "encounter": "Richiama un incontro"
+        "encounter": "Richiama un incontro",
+        "heading": "Mostra o nascondi titolo e sottotitolo"
       }
     },
     "ability": {
@@ -880,5 +881,58 @@
     "recallHint": "Richiama un incontro (tasto I)",
     "back": "Torna agli incontri",
     "delete": "Elimina incontro"
+  },
+  "heading": {
+    "title": "Titolo e sottotitolo",
+    "hint": "Un blocco unico, per presentare il luogo. In Regia lo mostri e nascondi con il tasto 0.",
+    "name": "Titolo",
+    "namePlaceholder": "Es. Porto di Nerea",
+    "subtitle": "Sottotitolo",
+    "subtitlePlaceholder": "Es. Tre giorni dopo il naufragio",
+    "live": "Titolo e sottotitolo (0)",
+    "place": "Posizione",
+    "free": "Posizione libera",
+    "freeHint": "Oppure trascina il blocco sull'anteprima.",
+    "defaultPlace": "Predefinita",
+    "anchors": {
+      "top-left": "In alto a sinistra",
+      "top": "In alto al centro",
+      "top-right": "In alto a destra",
+      "left": "Al centro a sinistra",
+      "center": "Al centro",
+      "right": "Al centro a destra",
+      "bottom-left": "In basso a sinistra",
+      "bottom": "In basso al centro",
+      "bottom-right": "In basso a destra"
+    },
+    "ownStyle": "Stile proprio",
+    "ownStyleHint": "Font, grandezza e colore solo per questa scena, invece di quelli delle Impostazioni.",
+    "fade": "Dissolvenza",
+    "noFade": "Nessuna",
+    "delay": "Compare",
+    "delayNone": "Con la scena",
+    "stay": "Permanenza",
+    "stays": {
+      "timed": "Va via da solo",
+      "fixed": "Resta per tutta la scena",
+      "manual": "Lo mostro e nascondo io"
+    },
+    "staySeconds": "Resta visibile",
+    "handle": "Titolo: {{text}}. Frecce per spostarlo, Maiusc per passi più lunghi.",
+    "settings": "Titoli delle scene",
+    "settingsHint": "Valgono per ogni scena che non ne indica di propri."
+  },
+  "framing": {
+    "open": "Inquadra",
+    "title": "Inquadratura",
+    "hint": "Trascina l'immagine per spostarla, rotella per ingrandirla. I giocatori la vedono ferma così.",
+    "close": "Chiudi",
+    "stage": "Immagine: trascina per spostarla, rotella per ingrandirla, frecce per piccoli passi",
+    "scale": "Zoom",
+    "rotation": "Rotazione",
+    "flipX": "Ribalta in orizzontale",
+    "flipY": "Ribalta in verticale",
+    "reset": "Ripristina",
+    "custom": "Inquadratura modificata."
   }
 }

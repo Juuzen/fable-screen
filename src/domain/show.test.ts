@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { classifyFile, fitsRole } from './asset'
+import {
+  DEFAULT_HEADING_LOOK,
+  EMPTY_HEADING,
+  HEADING_ID,
+  headingPosition,
+  type Heading,
+} from './heading'
 import { createEncounter, createNarrativeScene, SceneSchema, type NarrativeScene } from './scene'
 import {
   applyShowCommand,
@@ -61,6 +68,7 @@ describe('resolveLiveScene', () => {
       sceneId: 'molo',
       name: 'Il molo',
       media: null,
+      heading: null,
       texts: [],
       // 0 is the scene's own choice (no fade), not a missing value.
       audio: { assetId: 'tema', fadeSeconds: 0 },
@@ -211,5 +219,66 @@ describe('how long a change of picture lasts', () => {
       live: null,
       fadeSeconds: 3,
     })
+  })
+})
+
+describe('the title block', () => {
+  const heading = { ...EMPTY_HEADING, title: 'Porto di Nerea' }
+  const withHeading = (patch: Partial<Heading> = {}) =>
+    resolveLiveScene(
+      {
+        ...(createNarrativeScene('porto', 'Porto') as NarrativeScene),
+        areaId: null,
+        order: 0,
+        updatedAt: 0,
+        heading: { ...heading, ...patch },
+      },
+      DEFAULT_SHOW_DEFAULTS,
+    )
+  const enter = (patch?: Partial<Heading>) =>
+    applyShowCommand(createEmptyShow(), { type: 'GO_LIVE', scene: withHeading(patch) })
+
+  it('is null with nothing to read, else takes from the defaults what it does not set', () => {
+    expect(withHeading({ title: '  ' }).heading).toBeNull()
+    expect(withHeading({ title: '', subtitle: 'Alba' }).heading).not.toBeNull()
+    expect(withHeading({ color: '#ff0000' }).heading).toMatchObject({
+      color: '#ff0000',
+      sizePx: DEFAULT_HEADING_LOOK.sizePx,
+      place: DEFAULT_HEADING_LOOK.place,
+    })
+  })
+
+  it('comes in with the scene, unless the GM shows it by hand', () => {
+    expect(enter({ stay: 'timed' }).textVisibility).toEqual({ [HEADING_ID]: true })
+    expect(enter({ stay: 'fixed' }).textVisibility).toEqual({ [HEADING_ID]: true })
+    const manual = enter({ stay: 'manual', delaySeconds: 5 })
+    expect(manual.live?.heading?.delaySeconds).toBe(0)
+    expect(manual.textVisibility).toEqual({ [HEADING_ID]: false })
+    const command = { type: 'SET_TEXT_VISIBLE', textId: HEADING_ID, visible: true } as const
+    expect(applyShowCommand(manual, command).textVisibility).toEqual({ [HEADING_ID]: true })
+    // Without a title block the command does nothing.
+    const none = enter({ title: '' })
+    expect(applyShowCommand(none, command)).toBe(none)
+  })
+
+  it('written while the scene is on air, it shows; hidden, it stays hidden', () => {
+    const none = enter({ title: '' })
+    const written = applyShowCommand(none, { type: 'REFRESH_LIVE', scene: withHeading() })
+    expect(written.textVisibility).toEqual({ [HEADING_ID]: true })
+    const hidden = applyShowCommand(written, {
+      type: 'SET_TEXT_VISIBLE',
+      textId: HEADING_ID,
+      visible: false,
+    })
+    const edited = withHeading({ title: 'Porto' })
+    expect(
+      applyShowCommand(hidden, { type: 'REFRESH_LIVE', scene: edited }).textVisibility,
+    ).toEqual({ [HEADING_ID]: false })
+  })
+
+  it('sits on one of nine spots, or where it was dragged', () => {
+    expect(headingPosition({ anchor: 'top-right', position: null })).toEqual({ x: 1824, y: 96 })
+    expect(headingPosition({ anchor: 'center', position: null })).toEqual({ x: 960, y: 540 })
+    expect(headingPosition({ anchor: 'top', position: { x: 5, y: 6 } })).toEqual({ x: 5, y: 6 })
   })
 })

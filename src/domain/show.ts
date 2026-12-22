@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { AssetIdSchema } from './asset'
+import { HEADING_ID, LiveHeadingSchema, resolveHeading } from './heading'
 import { SceneMediaSchema, type NarrativeScene } from './scene'
 import {
   DEFAULT_SHOW_DEFAULTS,
@@ -18,6 +19,8 @@ export const LiveSceneSchema = z.object({
   sceneId: z.string().min(1),
   name: z.string(),
   media: SceneMediaSchema.nullable(),
+  /** Title and subtitle; null = none. */
+  heading: LiveHeadingSchema.nullable().default(null),
   texts: z.array(TextOverlaySchema),
   audio: z.object({
     assetId: AssetIdSchema.nullable(),
@@ -53,7 +56,7 @@ export const ShowStateSchema = z.object({
   /** How long the change to the current picture lasts: the fade of what came in. */
   fadeSeconds: PictureFadeSchema,
   live: LiveSceneSchema.nullable(),
-  /** Which texts of the live scene are on screen, by text id. */
+  /** Which texts of the live scene are on screen, by text id; HEADING_ID for its heading. */
   textVisibility: z.record(z.string(), z.boolean()),
   quickText: QuickTextSchema.nullable(),
   blackout: BlackoutSchema,
@@ -78,6 +81,7 @@ export function resolveLiveScene(scene: NarrativeScene, defaults: ShowDefaults):
     sceneId: scene.id,
     name: scene.name,
     media: scene.media,
+    heading: resolveHeading(scene.heading, defaults.heading),
     texts: scene.texts,
     audio: {
       assetId: scene.audio.assetId,
@@ -100,9 +104,12 @@ export type ShowCommand =
   /** Back to the narrative scene that was on before the battle. */
   | { type: 'EXIT_BATTLE' }
 
-/** Texts that appear on their own when a scene goes live. */
+/** What appears on its own when a scene goes live (the heading after its delay). */
 function initialVisibility(scene: LiveScene): Record<string, boolean> {
-  return Object.fromEntries(scene.texts.map((t) => [t.id, t.autoShow]))
+  return {
+    ...Object.fromEntries(scene.texts.map((t) => [t.id, t.autoShow])),
+    ...(scene.heading && { [HEADING_ID]: scene.heading.stay !== 'manual' }),
+  }
 }
 
 /**
@@ -126,14 +133,22 @@ export function applyShowCommand(state: ShowState, command: ShowCommand): ShowSt
     case 'REFRESH_LIVE': {
       if (state.live?.sceneId !== command.scene.sceneId) return state
       // Texts already on screen keep their state; texts added meanwhile wait for the GM.
-      const textVisibility = Object.fromEntries(
-        command.scene.texts.map((t) => [t.id, state.textVisibility[t.id] ?? false]),
-      )
+      const { heading, texts } = command.scene
+      const textVisibility = {
+        ...Object.fromEntries(texts.map((t) => [t.id, state.textVisibility[t.id] ?? false])),
+        ...(heading && {
+          // Written while on air: it shows, as it would have on entering the scene.
+          [HEADING_ID]: state.textVisibility[HEADING_ID] ?? heading.stay !== 'manual',
+        }),
+      }
       return { ...state, live: command.scene, textVisibility }
     }
 
     case 'SET_TEXT_VISIBLE': {
-      const known = state.live?.texts.some((t) => t.id === command.textId) ?? false
+      const known =
+        command.textId === HEADING_ID
+          ? state.live?.heading != null
+          : (state.live?.texts.some((t) => t.id === command.textId) ?? false)
       if (!known || (state.textVisibility[command.textId] ?? false) === command.visible) {
         return state
       }
