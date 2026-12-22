@@ -13,6 +13,16 @@ Object.defineProperty(globalThis, 'crypto', { value: webcrypto, configurable: tr
 // jsdom draws nothing: canvases get no context, and what draws on them must cope.
 if (typeof HTMLCanvasElement !== 'undefined') HTMLCanvasElement.prototype.getContext = () => null
 
+// Node shares channels among all its workers: without a name of its own, a file that opens the
+// Display could be answered by the Master of another file running at the same time.
+const own = `:${webcrypto.randomUUID()}`
+const SharedChannel = globalThis.BroadcastChannel
+globalThis.BroadcastChannel = class extends SharedChannel {
+  constructor(name: string) {
+    super(name + own)
+  }
+}
+
 // Animations complete instantly: tests check end states, not frames.
 MotionGlobalConfig.skipAnimations = true
 
