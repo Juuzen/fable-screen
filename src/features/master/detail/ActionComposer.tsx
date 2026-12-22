@@ -100,7 +100,12 @@ export function ActionComposer({ actor }: { actor: Combatant | undefined }) {
             maxLength={60}
             onChange={(e) => draft.setName(e.target.value)}
           />
-          <EffectSelect id="action-effect" value={draft.effect} onChange={draft.setEffect} />
+          <EffectSelect
+            id="action-effect"
+            value={draft.effect}
+            onChange={draft.setEffect}
+            multiple={draft.hits.length > 0}
+          />
           {actor && actor.maxMp > 0 && (
             <NumberField
               label={`${t('master.action.mpCost')} (${t('master.action.mpAvailable', { mp: actor.mp })})`}

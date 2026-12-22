@@ -462,7 +462,7 @@ Il contenitore che dice "gioco". Gradiente verticale Blu Cartuccia, bordo estern
 
 ### Menu laterale (Master)
 
-Finestra JRPG a tutta altezza. Voci alte almeno 44px in Nav Item con icona Lucide da 20px, raggruppate per momento della sessione (Dal vivo, Preparazione, Libreria, Sistema). Voce attiva: fondo bianco al 15% e il **cursore a cuneo** bianco con contorno blu profondo alla sua sinistra; a riposo indaco-100 all'85%, hover bianco all'8%. Un punto rosa da 10px lampeggiante (1,2s a scatti) segna Battaglia mentre lo scontro è in corso. Sotto 1440px resta solo la rotaia di icone, con i gruppi separati da filetti bianchi al 15% e le etichette nei tooltip; Alt+1…7 apre le sezioni.
+Finestra JRPG a tutta altezza. Voci alte almeno 44px in Nav Item con icona Lucide da 20px, raggruppate per momento della sessione (Dal vivo, Preparazione, Libreria, Sistema). Voce attiva: fondo bianco al 15% e il **cursore a cuneo** bianco con contorno blu profondo alla sua sinistra; a riposo indaco-100 all'85%, hover bianco all'8%. Un punto rosa da 10px lampeggiante (1,2s a scatti) segna Battaglia mentre lo scontro è in corso. Sotto 1440px resta solo la rotaia di icone, con i gruppi separati da filetti bianchi al 15% e le etichette nei tooltip; Alt+1…9 e Alt+0 aprono le sezioni.
 
 ### Barra comandi (Master)
 

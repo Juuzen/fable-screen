@@ -32,7 +32,7 @@ export {
   type VisualClip,
 } from './core/model'
 export { PIXEL_CATEGORIES, PIXEL_EFFECTS, pixelEffect, type PixelEffect } from './core/pixelEffects'
-export { planEffect, shakeAt, type Body, type EffectPlan } from './core/plan'
+export { planEffect, shakeAt, stanceAt, type Body, type EffectPlan } from './core/plan'
 export { AmbientEffect } from './render/AmbientEffect'
 export { EffectPlayer, type EffectClock } from './render/EffectPlayer'
 export { EffectsFpsContext, FULL_FPS } from './render/effectsFps'

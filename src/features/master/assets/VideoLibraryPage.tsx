@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next'
 
 import { AssetShelf } from './AssetShelf'
-import { CustomEffects } from './CustomEffects'
-import { LibraryBlock, LibraryPage } from './LibraryPage'
+import { LibraryPage } from './LibraryPage'
 
-/** Backgrounds, custom effects and their videos, and the art uploaded from the sheets. */
+/** Backgrounds, the videos of the effects, and the art uploaded from the sheets. */
 export function VideoLibraryPage() {
   const { t } = useTranslation()
   return (
@@ -14,12 +13,6 @@ export function VideoLibraryPage() {
         title={t('master.videoLibrary.backgrounds')}
         hint={t('master.videoLibrary.backgroundsHint')}
       />
-      <LibraryBlock
-        title={t('master.videoLibrary.effects')}
-        hint={t('master.videoLibrary.effectsHint')}
-      >
-        <CustomEffects />
-      </LibraryBlock>
       <AssetShelf role="effect" title={t('master.videoLibrary.effectVideos')} />
       <AssetShelf role="overlay" title={t('ambience.shelf')} hint={t('ambience.shelfHint')} />
       <AssetShelf

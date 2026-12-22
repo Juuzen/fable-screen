@@ -208,18 +208,18 @@ Il passo corrente si trova in `useChoreoStore`.
 
 - `assets`: i metadati di ogni file (`AssetMeta`: nome, tipo, scaffale, MIME, dimensione, pixel, durata);
 - `assetBlobs`: i byte, come `ArrayBuffer` + MIME, separati dai metadati così gli elenchi non li caricano (e l'`ArrayBuffer` si clona in modo affidabile in ogni browser e nei test);
-- `effects`: gli effetti personalizzati (`CustomEffect`);
+- `effects`: gli effetti composti nello Studio (`StudioEffect`);
 - `settings`: i suoni di sistema e degli effetti (`SoundSettings`, chiave `sounds`).
 
 Il Display legge lo stesso database (stessa origine): i file **non passano mai** dal canale di sincronizzazione, che porta solo gli id. Al primo caricamento si chiede al browser l'archiviazione persistente (`navigator.storage.persist()`), così non svuota la libreria quando ha poco spazio.
 
 **Scaffali.** Ogni file ha un ruolo che decide dove viene offerto: `art` (sprite e ritratti, immagini), `background` (immagini o video), `effect` (video), `music`, `sfx` (audio). `addAsset` ricava il tipo dal MIME e rifiuta i file che non c'entrano (`AssetRejectedError`: `unsupported` o `wrongShelf`). Un file caricato da una scheda o da una scena va nello scaffale comune ed è riutilizzabile ovunque.
 
-**Eliminare un file** toglie ogni riferimento: sprite/ritratti e suoni delle abilità nelle schede, sfondo/musica delle scene, suoni degli effetti e di sistema. Gli effetti personalizzati fatti con quel video vengono eliminati, e le abilità che li usavano tornano a "nessun effetto". Prima di confermare la plancia dice in quanti punti il file è usato. Gli editor aperti seguono queste modifiche esterne, così un salvataggio automatico non rimette un id cancellato.
+**Eliminare un file** toglie ogni riferimento: sprite/ritratti e suoni delle abilità nelle schede, sfondo/musica delle scene, suoni degli effetti e di sistema. Gli effetti perdono le clip che lo usavano (fase 25). Prima di confermare la plancia dice in quanti punti il file è usato. Gli editor aperti seguono queste modifiche esterne, così un salvataggio automatico non rimette un id cancellato.
 
 **Dagli id agli URL** (`app/assets/assetResolver.ts`). Un `AssetSource` è un piccolo store esterno (`peek`, `load`, `subscribe`) letto da `useAsset(id)` con `useSyncExternalStore`. `createBlobAssetSource` carica il Blob una volta sola e tiene un object URL per file per tutta la vita della finestra (i file non cambiano mai). L'app lo fornisce in `App`; i test usano `AssetResolverProvider` con un resolver sincrono. Senza fonte non si risolve nulla e si vedono i segnaposto.
 
-**Effetti personalizzati.** `EffectRef` è un effetto integrato (`EffectId`) o `custom:<id>`; lo usano `Action`, `Ability` e l'evento `ACTION_PERFORMED`. Un effetto personalizzato è un video con nome, durata (presa dal file), punto d'impatto (5–95%), scala rispetto al riquadro di 400 px e suono facoltativo. Il sequencer riceve la funzione `timing`: per un effetto personalizzato usa `durationMs × impactAt` della versione più recente (`useLibraryFeed`, alimentato da una live query); uno eliminato nel frattempo si comporta come "nessun effetto". `EffectLayer` mostra il video centrato sul bersaglio.
+**Effetti.** `EffectRef` è un effetto integrato (`EffectId`) o `custom:<id>`; lo usano `Action`, `Ability` e l'evento `ACTION_PERFORMED`. Vedi le fasi 25 e 26.
 
 **Suoni.** `soundCues(events, settings, customEffects)` è puro e decide cosa suona quando un aggiornamento "atterra" (all'impatto per le azioni, subito per il resto; il sequencer lo segnala con `onLand`):
 
@@ -234,7 +234,7 @@ Il Display legge lo stesso database (stessa origine): i file **non passano mai**
 **Plancia.**
 
 - `AssetPicker` (carica, scegli dalla libreria, togli; trascina un file sopra per caricarlo; ▶ per ascoltare l'audio sulle casse del GM) sostituisce i segnaposto: sprite e ritratto nelle schede, suono delle abilità, sfondo e musica delle scene, sfondo dell'attesa in ⚙ Impostazioni schermo.
-- **Video:** scaffali Sfondi, Video degli effetti, Immagini delle schede; editor degli effetti personalizzati con anteprima in loop e la linea del tempo con il punto d'impatto.
+- **Video:** scaffali Sfondi, Video degli effetti, Immagini delle schede.
 - **Audio:** scaffali Musiche ed Effetti sonori; suoni di sistema; suoni degli effetti integrati.
 - **Barra di Controllo schermo:** popover Audio (brano dal vivo e i due volumi) e il pulsante Silenzia.
 - `EffectSelect` elenca gli effetti personalizzati dopo quelli integrati; `useEffectName` dà il nome di qualsiasi effetto.
@@ -356,7 +356,7 @@ La home del Master (`features/master/stage/`): tre colonne da 1024 px di contenu
 - **Scorciatoie**: le frecce scorrono la griglia (le colonne si leggono da `grid-template-columns`), Invio manda in onda la scena selezionata, B mette o toglie lo schermo nero. Sono spente mentre si scrive, in un menu o in un dialogo. Sono elencate nel popover "?".
 - **Editor** (`scenes/SceneEditorPage`): intestazione con "Torna alla Regia" e l'area della scena (cambiarla la sposta in fondo all'altra). Una scena narrativa ha nome, immagine o video e dissolvenza (predefinita o propria), salvati da soli, con l'anteprima e "Manda in onda" accanto. Le battaglie usano l'editor di sempre; "Carica in Battaglia" porta alla pagina Battaglia.
 - **Impostazioni** (`settings/`): la dissolvenza predefinita delle scene e, nell'app desktop, il monitor dello schermo giocatori (con un solo monitor lo dice, invece di nascondere la scelta).
-- **Sidebar**: Dal vivo (Regia, Battaglia), Preparazione (Party, Nemici), Libreria (Audio, Immagini e video), Sistema (Impostazioni); Alt+1…7.
+- **Sidebar**: Dal vivo (Regia, Battaglia), Preparazione (Incontri, Party, Nemici, Effetti), Libreria (Audio, Immagini e video, Font), Sistema (Impostazioni); Alt+1…9 e Alt+0.
 
 ## Audio di scena (fase 14)
 
@@ -446,17 +446,30 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 - Durante la preparazione il Display decodifica in anticipo intro e musica (`preload`), così partono subito.
 - L'intro comincia insieme alla transizione d'ingresso. Il suono di "Inizio battaglia" si sente quando entrano i combattenti.
 
-## Effects engine (phase 25)
+## Motore degli effetti (fase 25)
 
-`src/effects` plays compositions and knows nothing of the game.
+`src/effects` recita composizioni e non sa niente del gioco.
 
-- **`StudioEffect`** (`core/model.ts`): clips on a timeline prepared with one actor and one target. A picture (`px:` pixel art, `svg:` drawing, `video:` a file, `field:` flash, darkening, shake) goes on who acts, in transit, on the target or over the field; movements and sounds are clips too. `impactMs` is when the outcome lands, `staggerMs` the time between targets.
-- **`planEffect`** (`core/plan.ts`) lays it over those who are really there: mirrored when the action goes left, repeated for each target. The Display and (from phase 26) the Studio play the same plan with `EffectPlayer`, which follows a clock it is given and can go back.
-- **The Display's sequencer** walks the plan: movements, sounds, impacts. The built-in drawings and "no effect" are compositions as well (`display/effects/effectOf.ts`).
-- **Sequences of blows** (`Action.sequence`): an ability with `iterations` asks for a target each time, the same one included. The cost is paid once. `ACTION_PERFORMED.split` says how many of the following events belong to the cost and to each blow; what is left (KO, statuses) comes at the end, and who is at 0 HP is shown standing until then. The Display only copies the values in the events (`patchBattle`): no rules there.
-- **Sounds**: the action's own replaces those of the effect's timeline; an effect with neither falls back to the settings.
-- **Old data**: a video effect becomes a composition that plays the same (`core/legacy.ts`), in Dexie v7 and in `.fable` v4 files. Deleting a file removes the clips that used it, never the effect.
-- **Excluded pixel effects**: 21 redraw PixelFx's own mannequin and would not fit the sprites (see `pixelfx/README.md`).
+- **`StudioEffect`** (`core/model.ts`): clip su una timeline, preparata con un solo chi agisce e un solo bersaglio. Un'immagine (`px:` pixel art, `svg:` disegno, `video:` file, `field:` lampo, oscuramento, terremoto) va su chi agisce, in transito, sul bersaglio o sul campo; anche movimenti e suoni sono clip. `impactMs` è quando arriva l'esito, `staggerMs` il tempo tra un bersaglio e l'altro.
+- **`planEffect`** (`core/plan.ts`) la stende su chi c'è davvero: specchiata se l'azione va a sinistra, ripetuta per ogni bersaglio. Display e Studio recitano lo stesso piano (`planOnStage`) con `EffectPlayer`, che segue l'orologio che riceve e può tornare indietro.
+- **Regista del Display** (`sequencer.ts`): percorre il piano, tra movimenti, suoni e impatti. Anche i disegni integrati e "nessun effetto" sono composizioni (`display/effects/effectOf.ts`); un effetto eliminato si comporta come "nessun effetto".
+- **Più colpi** (`Action.sequence`): un'abilità con `iterations` chiede un bersaglio per colpo, anche lo stesso. Il costo si paga una volta. `ACTION_PERFORMED.split` dice quanti degli eventi che seguono sono del costo e di ogni colpo; quello che resta (KO, status) arriva alla fine, e fino ad allora chi è a 0 PV si vede in piedi. Il Display copia soltanto i valori degli eventi (`patchBattle`): lì non ci sono regole.
+- **Suoni**: quello dell'azione sostituisce quelli della timeline; senza né l'uno né gli altri valgono le impostazioni.
+- **Dati vecchi**: un effetto da video diventa una composizione che si vede uguale (`core/legacy.ts`), in Dexie v7 e nei file `.fable` v4. Eliminare un file toglie le clip che lo usavano, mai l'effetto.
+- **Effetti esclusi**: 21 effetti di PixelFx ridisegnano il suo manichino e non si adattano agli sprite (vedi `pixelfx/README.md`).
+
+## Effect Studio (fase 26)
+
+Sezione Effetti (`#/master/effects`), in `features/master/studio`. Sta dentro la plancia e non in una rotta a parte: aprendolo durante una partita, il collegamento con lo schermo giocatori resta attivo.
+
+- **Libreria** (`EffectsPage`): elenco con filtro per tipo, duplica, elimina.
+- **Editor** (`EffectEditor`): salva da solo; anteprima, timeline e pannello della clip scelta.
+- **Anteprima** (`StudioStage`): stesso palco e stesso piano della battaglia. Chi agisce e i bersagli si trascinano; numero di bersagli, verso e immagini stanno in `previewCast` e non si salvano. Per gli effetti a più colpi si prova anche il numero di colpi.
+- **Orologio** (`studioClock.ts`): scorre, si ferma, va dove lo si trascina. Per questo i disegni SVG non usano Motion: `Timed` calcola i fotogrammi dal tempo ricevuto.
+- **Timeline**: una riga per clip, i movimenti in una sola. Clip, durata, impatto e momento mostrato si trascinano o si spostano con le frecce (Shift: 10 volte tanto).
+- **Catalogo** (`EffectBrowser`): 166 effetti di PixelFx per categoria, disegni, effetti di campo e video, ognuno in movimento. `clipFor` propone punto e durata; la prima immagine sistema anche impatto e ritorno.
+- **Colori**: la tinta gira tutta la palette, oppure si cambia un colore alla volta.
+- **Scelta nelle abilità**: `EffectSelect` mette prima gli effetti del tipo adatto e mostra quelli a più colpi solo alle abilità che colpiscono più volte.
 
 ## Roadmap
 
@@ -486,4 +499,5 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 | 22   | Più musiche per scena, suoni ambientali con copie e pause casuali, punti di loop, mixer a quattro canali, "Salva nella scena"                                                    | ✅    |
 | 23   | Effetti d'ambiente in pixel art su scene e incontri, WEBM propri, transizioni d'ingresso negli incontri                                                                          | ✅    |
 | 24   | Traccia di intro degli incontri: campo vuoto e azioni bloccate finché suona, passaggio alla musica senza stacchi                                                                 | ✅    |
-| 25   | Effects engine: compositions, sequences of blows, elements                                                                                                                       | ✅    |
+| 25   | Motore degli effetti: composizioni su timeline, elementi, abilità a più colpi risolte colpo per colpo                                                                            | ✅    |
+| 26   | Effect Studio: libreria, timeline, anteprima con posizioni libere, 166 effetti in pixel art, palette e suoni                                                                     | ✅    |

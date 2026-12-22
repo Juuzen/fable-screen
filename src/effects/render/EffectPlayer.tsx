@@ -1,6 +1,4 @@
 import {
-  createContext,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -22,6 +20,7 @@ import {
   type Fx,
 } from '../pixelfx/core/index.js'
 import { DRAWING_BOX, type DrawingProps } from './drawingBox'
+import { ClipStartContext, TickContext, useTick, type Draw } from './ticker'
 import { Fire, Ice, Impact, Light, Shadow, Slash, Thunder } from './drawings'
 
 /** Pixel art is drawn at a sixth of the stage, like everything in pixels on it. */
@@ -33,23 +32,6 @@ const MIN_FRAME_MS = 28
 
 /** The time of the sequence being played, in ms; it may stand still, or go back (the Studio). */
 export type EffectClock = { now: () => number }
-
-type Draw = (ms: number) => void
-/** What moves with the clock registers here: one loop drives them all. */
-const TickContext = createContext<Set<Draw>>(new Set())
-
-function useTick(draw: Draw) {
-  const all = useContext(TickContext)
-  const latest = useRef(draw)
-  useEffect(() => {
-    latest.current = draw
-  })
-  useEffect(() => {
-    const tick: Draw = (ms) => latest.current(ms)
-    all.add(tick)
-    return () => void all.delete(tick)
-  }, [all])
-}
 
 function PixelClip({ clip, name }: { clip: PlacedClip; name: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -237,12 +219,16 @@ export function EffectPlayer({ plan, clock, Video }: Props) {
         {plan.clips
           .filter((clip) => on.has(clip.key))
           .map((clip) => (
-            <ClipOnStage key={clip.key} clip={clip} Video={Video} />
+            <ClipOnStage key={lookOf(clip)} clip={clip} Video={Video} />
           ))}
       </div>
     </TickContext>
   )
 }
+
+/** A clip that looks different, or starts at another time, is drawn from scratch. */
+const lookOf = ({ key, source, startMs, palette }: PlacedClip) =>
+  [key, source, startMs, palette?.join('')].join('|')
 
 function ClipOnStage({ clip, Video }: { clip: PlacedClip; Video: Props['Video'] }) {
   const { kind, name } = parseSource(clip.source)
@@ -275,7 +261,9 @@ function ClipOnStage({ clip, Video }: { clip: PlacedClip; Video: Props['Video'] 
       {kind === 'px' && <PixelClip clip={clip} name={name} />}
       {Drawing && (
         <Centred>
-          <Drawing duration={(clip.endMs - clip.startMs) / 1000} fromSky={clip.from.y} />
+          <ClipStartContext value={clip.startMs}>
+            <Drawing duration={(clip.endMs - clip.startMs) / 1000} fromSky={clip.from.y} />
+          </ClipStartContext>
         </Centred>
       )}
       {kind === 'video' && (

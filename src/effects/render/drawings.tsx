@@ -1,5 +1,5 @@
-import { motion } from 'motion/react'
 import { DRAWING_BOX, type DrawingProps } from './drawingBox'
+import { Timed } from './Timed'
 
 const C = DRAWING_BOX / 2
 
@@ -20,7 +20,8 @@ export function Slash({ duration }: DrawingProps) {
   return (
     <svg {...svgProps}>
       {streaks.map((l, i) => (
-        <motion.line
+        <Timed
+          as="line"
           key={i}
           {...l}
           stroke="white"
@@ -30,19 +31,21 @@ export function Slash({ duration }: DrawingProps) {
             filter:
               'drop-shadow(0 0 6px rgba(255,255,255,.95)) drop-shadow(0 0 18px rgba(120,190,255,.9))',
           }}
-          initial={{ pathLength: 0, opacity: 1 }}
-          animate={{ pathLength: [0, 1, 1], opacity: [1, 1, 0] }}
-          transition={{ duration: duration * 0.8, delay: i * duration * 0.1, times: [0, 0.35, 1] }}
+          frames={{ pathLength: [0, 1, 1], opacity: [1, 1, 0] }}
+          duration={duration * 0.8}
+          delay={i * duration * 0.1}
+          times={[0, 0.35, 1]}
         />
       ))}
-      <motion.circle
+      <Timed
+        as="circle"
         cx={C}
         cy={C}
         r={90}
         fill="white"
-        initial={{ opacity: 0, scale: 0.3 }}
-        animate={{ opacity: [0, 0.55, 0], scale: [0.3, 1, 1.2] }}
-        transition={{ duration: duration * 0.5, delay: duration * 0.3 }}
+        frames={{ opacity: [0, 0.55, 0], scale: [0.3, 1, 1.2] }}
+        duration={duration * 0.5}
+        delay={duration * 0.3}
       />
     </svg>
   )
@@ -57,25 +60,25 @@ export function Impact({ duration }: DrawingProps) {
   }).join(' ')
   return (
     <svg {...svgProps}>
-      <motion.polygon
+      <Timed
+        as="polygon"
         points={star}
         fill="#fff6d0"
-        style={{ originX: '50%', originY: '50%' }}
-        initial={{ scale: 0, opacity: 1, rotate: 0 }}
-        animate={{ scale: [0, 1, 1.1], opacity: [1, 1, 0], rotate: 20 }}
-        transition={{ duration: duration * 0.6 }}
+        frames={{ scale: [0, 1, 1.1], opacity: [1, 1, 0], rotate: [0, 20] }}
+        duration={duration * 0.6}
       />
-      <motion.circle
+      <Timed
+        as="circle"
         cx={C}
         cy={C}
         r={150}
         fill="none"
         stroke="white"
         strokeWidth={8}
-        style={{ originX: '50%', originY: '50%' }}
-        initial={{ scale: 0.2, opacity: 1 }}
-        animate={{ scale: 1.4, opacity: 0 }}
-        transition={{ duration, ease: 'easeOut', delay: duration * 0.2 }}
+        frames={{ scale: [0.2, 1.4], opacity: [1, 0] }}
+        duration={duration}
+        ease="out"
+        delay={duration * 0.2}
       />
     </svg>
   )
@@ -102,16 +105,18 @@ export function Fire({ duration }: DrawingProps) {
         </radialGradient>
       </defs>
       {blobs.map((b, i) => (
-        <motion.circle
+        <Timed
+          as="circle"
           key={i}
           cx={C + b.x}
           cy={C + b.y}
           r={b.r}
           fill="url(#fx-fire)"
-          style={{ originX: '50%', originY: '50%', mixBlendMode: 'screen' }}
-          initial={{ scale: 0, opacity: 0, y: 0 }}
-          animate={{ scale: [0, 1.25, 1], opacity: [0, 1, 0], y: [0, -30, -70] }}
-          transition={{ duration: duration * 0.75, delay: b.d * duration, ease: 'easeOut' }}
+          style={{ mixBlendMode: 'screen' }}
+          frames={{ scale: [0, 1.25, 1], opacity: [0, 1, 0], y: [0, -30, -70] }}
+          duration={duration * 0.75}
+          delay={b.d * duration}
+          ease="out"
         />
       ))}
     </svg>
@@ -123,29 +128,31 @@ export function Ice({ duration }: DrawingProps) {
   const shards = Array.from({ length: 7 }, (_, i) => (i / 7) * 360 + 10)
   return (
     <svg {...svgProps}>
-      <motion.circle
+      <Timed
+        as="circle"
         cx={C}
         cy={C}
         r={160}
         fill="rgba(170,225,255,.25)"
         stroke="rgba(220,245,255,.8)"
         strokeWidth={3}
-        style={{ originX: '50%', originY: '50%' }}
-        initial={{ scale: 0.3, opacity: 0 }}
-        animate={{ scale: [0.3, 1, 1.15], opacity: [0, 0.9, 0] }}
-        transition={{ duration }}
+        frames={{ scale: [0.3, 1, 1.15], opacity: [0, 0.9, 0] }}
+        duration={duration}
       />
       {shards.map((angle, i) => (
-        <motion.polygon
+        <Timed
+          as="polygon"
           key={i}
           points={`${C - 14},${C} ${C},${C - 130} ${C + 14},${C} ${C},${C + 20}`}
           fill="#e6f7ff"
           stroke="#7fd0ff"
           strokeWidth={3}
-          style={{ originX: `${C}px`, originY: `${C}px`, rotate: angle }}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: [0, 1, 1.05, 1.3], opacity: [0, 1, 1, 0] }}
-          transition={{ duration, times: [0, 0.4, 0.65, 1], delay: i * 0.02 }}
+          turned={angle}
+          style={{ transformBox: 'view-box', transformOrigin: `${C}px ${C}px` }}
+          frames={{ scale: [0, 1, 1.05, 1.3], opacity: [0, 1, 1, 0] }}
+          duration={duration}
+          times={[0, 0.4, 0.65, 1]}
+          delay={i * 0.02}
         />
       ))}
     </svg>
@@ -164,27 +171,29 @@ export function Thunder({ duration, fromSky }: DrawingProps) {
   return (
     <svg {...svgProps}>
       {[18, 6].map((width, i) => (
-        <motion.polyline
+        <Timed
+          as="polyline"
           key={width}
           points={points}
           fill="none"
           stroke={i === 0 ? 'rgba(255,240,120,.55)' : '#ffffff'}
           strokeWidth={width}
           strokeLinejoin="round"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 1, 0.2, 1, 0] }}
-          transition={{ duration: duration * 0.7, times: [0, 0.1, 0.25, 0.4, 1] }}
+          frames={{ opacity: [0, 1, 0.2, 1, 0] }}
+          duration={duration * 0.7}
+          times={[0, 0.1, 0.25, 0.4, 1]}
         />
       ))}
-      <motion.circle
+      <Timed
+        as="circle"
         cx={C}
         cy={C}
         r={130}
         fill="#fff9c4"
-        style={{ originX: '50%', originY: '50%', mixBlendMode: 'screen' }}
-        initial={{ opacity: 0, scale: 0.4 }}
-        animate={{ opacity: [0, 0.9, 0], scale: [0.4, 1.1, 1.3] }}
-        transition={{ duration: duration * 0.55, delay: duration * 0.25 }}
+        style={{ mixBlendMode: 'screen' }}
+        frames={{ opacity: [0, 0.9, 0], scale: [0.4, 1.1, 1.3] }}
+        duration={duration * 0.55}
+        delay={duration * 0.25}
       />
     </svg>
   )
@@ -205,29 +214,32 @@ export function Light({ duration }: DrawingProps) {
           <stop offset="1" stopColor="#b8ffcf" stopOpacity="0.2" />
         </linearGradient>
       </defs>
-      <motion.rect
+      <Timed
+        as="rect"
         x={C - 70}
         y={-40}
         width={140}
         height={DRAWING_BOX + 40}
         rx={70}
         fill="url(#fx-light)"
-        style={{ originX: '50%', originY: '100%', mixBlendMode: 'screen' }}
-        initial={{ scaleY: 0, opacity: 0 }}
-        animate={{ scaleY: [0, 1, 1], opacity: [0, 1, 0] }}
-        transition={{ duration, times: [0, 0.35, 1] }}
+        style={{ transformOrigin: 'bottom', mixBlendMode: 'screen' }}
+        frames={{ scaleY: [0, 1, 1], opacity: [0, 1, 0] }}
+        duration={duration}
+        times={[0, 0.35, 1]}
       />
       {sparkles.map((s, i) => (
-        <motion.circle
+        <Timed
+          as="circle"
           key={i}
           cx={s.x}
           cy={C + 120}
           r={7}
           fill="#fffbd1"
           style={{ filter: 'drop-shadow(0 0 6px #fff3a0)' }}
-          initial={{ y: 0, opacity: 0 }}
-          animate={{ y: -240, opacity: [0, 1, 0] }}
-          transition={{ duration: duration * 0.8, delay: s.delay * duration, ease: 'easeOut' }}
+          frames={{ y: [0, -240], opacity: [0, 1, 0] }}
+          duration={duration * 0.8}
+          delay={s.delay * duration}
+          ease="out"
         />
       ))}
     </svg>
@@ -245,18 +257,19 @@ export function Shadow({ duration }: DrawingProps) {
           <stop offset="1" stopColor="#2a0040" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <motion.circle
+      <Timed
+        as="circle"
         cx={C}
         cy={C}
         r={180}
         fill="url(#fx-shadow)"
-        style={{ originX: '50%', originY: '50%' }}
-        initial={{ scale: 1.3, opacity: 0 }}
-        animate={{ scale: [1.3, 0.75, 1.15, 1.25], opacity: [0, 1, 0.9, 0] }}
-        transition={{ duration, times: [0, 0.45, 0.7, 1] }}
+        frames={{ scale: [1.3, 0.75, 1.15, 1.25], opacity: [0, 1, 0.9, 0] }}
+        duration={duration}
+        times={[0, 0.45, 0.7, 1]}
       />
       {[0, 1, 2, 3].map((i) => (
-        <motion.circle
+        <Timed
+          as="circle"
           key={i}
           cx={C}
           cy={C}
@@ -265,14 +278,14 @@ export function Shadow({ duration }: DrawingProps) {
           stroke={i % 2 === 1 ? '#d8b4fe' : '#9333ea'}
           strokeWidth={9}
           strokeDasharray="36 24"
-          style={{ originX: '50%', originY: '50%' }}
-          initial={{ scale: 1.25, opacity: 0, rotate: 0 }}
-          animate={{
+          frames={{
             scale: [1.25, 0.35],
             opacity: [0, 1, 1, 0],
-            rotate: i % 2 === 0 ? 260 : -260,
+            rotate: [0, i % 2 === 0 ? 260 : -260],
           }}
-          transition={{ duration: duration * 0.8, delay: i * 0.05, ease: 'easeIn' }}
+          duration={duration * 0.8}
+          delay={i * 0.05}
+          ease="in"
         />
       ))}
     </svg>

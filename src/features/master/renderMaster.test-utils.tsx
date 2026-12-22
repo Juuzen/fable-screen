@@ -11,6 +11,8 @@ import { ScreenControlPage } from './screen/ScreenControlPage'
 import { SettingsPage } from './settings/SettingsPage'
 import { MasterLayout } from './shell/MasterLayout'
 import { RegiaPage } from './stage/RegiaPage'
+import { EffectEditorPage } from './studio/EffectEditorPage'
+import { EffectsPage } from './studio/EffectsPage'
 
 /** Renders the Master shell eagerly (no lazy routes), at the battle page by default. */
 export function renderMaster(path = '/master/battle') {
@@ -26,6 +28,8 @@ export function renderMaster(path = '/master/battle') {
           { path: 'party', element: <UnitLibraryPage kind="party" /> },
           { path: 'enemies', element: <UnitLibraryPage kind="enemy" /> },
           { path: 'scenes/:sceneId', element: <SceneEditorPage /> },
+          { path: 'effects', element: <EffectsPage /> },
+          { path: 'effects/:effectId', element: <EffectEditorPage /> },
           { path: 'audio', element: <AudioLibraryPage /> },
           { path: 'video', element: <VideoLibraryPage /> },
           { path: 'fonts', element: <FontLibraryPage /> },

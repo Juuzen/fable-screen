@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { library } from '@/app/library/library'
 import { battleStore, showStore } from '@/app/store'
 import { DEFAULT_PAUSES, NO_AUDIO, singleTrack, createEmptyBattle, createUnit } from '@/domain'
-import { ACTION_START_MS } from '@/effects'
 
 import { renderMaster } from '../renderMaster.test-utils'
 
@@ -17,7 +16,6 @@ vi.mock('./probeMedia', () => ({
 const goblin = createUnit({ id: 'gob', kind: 'enemy', name: 'Goblin', maxHp: 20 })
 const png = (name: string) => new File([new Uint8Array(8)], name, { type: 'image/png' })
 const ogg = (name: string) => new File([new Uint8Array(8)], name, { type: 'audio/ogg' })
-const webm = (name: string) => new File([new Uint8Array(8)], name, { type: 'video/webm' })
 
 describe('asset library', () => {
   beforeEach(async () => {
@@ -73,27 +71,6 @@ describe('asset library', () => {
     await user.click(await screen.findByRole('button', { name: 'Boom' }))
     await waitFor(async () => expect((await library.getSoundSettings()).system.ko).toBe(boom.id))
     await waitFor(() => expect(within(ko).getByTestId('asset-name')).toHaveTextContent('Boom'))
-  })
-
-  it('creates a custom effect from a video, with the video length and an impact halfway', async () => {
-    const user = userEvent.setup()
-    renderMaster('/master/video')
-    await user.click(await screen.findByRole('button', { name: 'Nuovo effetto' }))
-    await user.upload(screen.getByLabelText('Video: Carica'), webm('Fiamma nera.webm'))
-
-    const card = await screen.findByRole('listitem', { name: 'Effetto Fiamma nera' })
-    await waitFor(async () =>
-      expect(await library.listEffects()).toMatchObject([
-        { name: 'Fiamma nera', impactMs: ACTION_START_MS + 800 },
-      ]),
-    )
-    // The video is also on its shelf.
-    expect(await library.listAssets('effect')).toHaveLength(1)
-
-    const name = within(card).getByLabelText('Nome')
-    await user.clear(name)
-    await user.type(name, 'Fiamma oscura')
-    await waitFor(async () => expect((await library.listEffects())[0]?.name).toBe('Fiamma oscura'))
   })
 
   it('deletes a file after confirming, saying where it was used', async () => {

@@ -181,3 +181,23 @@ export function shakeAt(plan: EffectPlan, ms: number): { x: number; y: number } 
   }
   return { x, y }
 }
+
+/** What who acts looks like at a moment: how far forward (0–1), and whether gathering strength. */
+export function stanceAt(plan: EffectPlan, ms: number): { forward: number; casting: boolean } {
+  let forward = 0
+  let casting = false
+  for (const { move, startMs, durationMs } of plan.moves.toSorted(
+    (a, b) => a.startMs - b.startMs,
+  )) {
+    if (ms < startMs) break
+    if (move === 'cast') {
+      casting = ms < startMs + durationMs
+    } else {
+      const u = Math.min(1, (ms - startMs) / durationMs)
+      const eased = u * u * (3 - 2 * u)
+      const to = move === 'advance' ? 1 : 0
+      forward += (to - forward) * eased
+    }
+  }
+  return { forward, casting }
+}

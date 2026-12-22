@@ -54,6 +54,18 @@ export const routes: RouteObject[] = [
         }),
       },
       {
+        path: 'effects',
+        lazy: async () => ({
+          Component: (await import('@/features/master/studio/EffectsPage')).EffectsPage,
+        }),
+      },
+      {
+        path: 'effects/:effectId',
+        lazy: async () => ({
+          Component: (await import('@/features/master/studio/EffectEditorPage')).EffectEditorPage,
+        }),
+      },
+      {
         path: 'audio',
         lazy: async () => ({
           Component: (await import('@/features/master/assets/AudioLibraryPage')).AudioLibraryPage,

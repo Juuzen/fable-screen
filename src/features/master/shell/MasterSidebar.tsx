@@ -29,7 +29,7 @@ function MenuCursor() {
 function SidebarItem({ section, index, live }: { section: Section; index: number; live: boolean }) {
   const { t } = useTranslation()
   const label = t(`master.nav.${section.id}`)
-  const shortcut = t('master.nav.shortcut', { n: index + 1 })
+  const shortcut = t('master.nav.shortcut', { n: (index + 1) % 10 })
   const Icon = section.icon
 
   return (
@@ -37,7 +37,7 @@ function SidebarItem({ section, index, live }: { section: Section; index: number
       <NavLink
         to={sectionPath(section.id)}
         title={`${label} (${shortcut})`}
-        aria-keyshortcuts={`Alt+${index + 1}`}
+        aria-keyshortcuts={`Alt+${(index + 1) % 10}`}
         className={({ isActive }) =>
           `group relative flex min-h-11 items-center gap-3 rounded-md py-2 pr-2 pl-6 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white max-[1439px]:justify-center max-[1439px]:px-0 ${
             isActive

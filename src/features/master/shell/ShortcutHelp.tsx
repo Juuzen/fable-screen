@@ -77,7 +77,7 @@ export function ShortcutHelp() {
       title: t('master.strip.shortcutGroups.everywhere'),
       rows: [
         {
-          keys: ['Alt', `1…${SECTIONS.length}`],
+          keys: ['Alt', '1…9, 0'],
           label: t('master.strip.shortcutList.sections', { count: SECTIONS.length }),
         },
         { keys: ['?'], label: t('master.strip.shortcutList.help') },
