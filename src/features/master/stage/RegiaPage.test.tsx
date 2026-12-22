@@ -60,7 +60,7 @@ describe('Regia', () => {
       'true',
     )
     expect(within(areas).getByRole('button', { name: /^Foresta.*1 scena/ })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Porto' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Porto' })).toBeInTheDocument()
     expect(within(await sceneList()).getAllByRole('listitem')).toHaveLength(3)
 
     await userEvent.setup().click(within(areas).getByRole('button', { name: /^Foresta/ }))

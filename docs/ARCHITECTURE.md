@@ -37,6 +37,8 @@ src/
 
 Regola di dipendenza: `features → app → domain`; `infra` implementa le interfacce richieste da `app`. `domain` non importa nulla dagli altri livelli.
 
+Dalla fase 18 i confini di `domain`, `shared`, `infra` e `display` sono controllati da Oxlint (`overrides` in `.oxlintrc.json`): un import vietato fa fallire il lint.
+
 ## Dominio e store (fase 1)
 
 **Dominio (`src/domain`).** È TypeScript puro e gli schemi Zod sono l'unica fonte dei tipi.
@@ -409,3 +411,4 @@ Un file `.fable` è uno zip (`fflate`): `manifest.json` e un file `assets/<id>` 
 | 14   | Audio di scena: fade in, fade out e dissolvenza incrociata configurabili, audio dei video                                                                                        | ✅    |
 | 15   | Testi in sovrimpressione: stile, font inclusi e caricati, posizione libera, comparsa e scomparsa automatiche o manuali, testo rapido                                             | ✅    |
 | 16   | Import/export di aree e backup completo                                                                                                                                          | ✅    |
+| 18   | Basi per i nuovi sviluppi: regole del progetto (`CLAUDE.md`), skill, confini tra i livelli nel lint, CI sui branch `feat/**`, test veloci (`vmThreads`)                          | ✅    |

@@ -45,6 +45,8 @@ export default defineConfig(({ mode }) => ({
   ],
   test: {
     environment: 'jsdom',
+    // One jsdom per worker, a fresh context per file: twice as fast, still isolated.
+    pool: 'vmThreads',
     globals: false,
     setupFiles: ['./src/test/setup.ts'],
     css: false,

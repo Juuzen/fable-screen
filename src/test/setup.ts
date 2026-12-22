@@ -2,9 +2,13 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 import { MotionGlobalConfig } from 'motion/react'
+import { webcrypto } from 'node:crypto'
 import { afterEach } from 'vitest'
 
 import i18n from '@/shared/i18n'
+
+// jsdom has no crypto.subtle, which the .fable import uses to recognise files.
+Object.defineProperty(globalThis, 'crypto', { value: webcrypto, configurable: true })
 
 // Animations complete instantly: tests check end states, not frames.
 MotionGlobalConfig.skipAnimations = true

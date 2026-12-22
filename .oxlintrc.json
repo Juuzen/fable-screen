@@ -8,14 +8,94 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
     "react/react-in-jsx-scope": "off",
     "typescript/no-explicit-any": "error",
     "typescript/consistent-type-imports": "error",
     "import/no-cycle": "error",
     "import/no-unassigned-import": "off",
     "import/no-named-as-default-member": "off",
-    "no-console": ["warn", { "allow": ["warn", "error"] }]
+    "no-console": [
+      "warn",
+      {
+        "allow": ["warn", "error"]
+      }
+    ]
   },
-  "ignorePatterns": ["dist", "dev-dist", "coverage", "dist-electron", "release"]
+  "ignorePatterns": ["dist", "dev-dist", "coverage", "dist-electron", "release", ".claude"],
+  "overrides": [
+    {
+      "files": ["src/domain/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-utils.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/**", "../**", "react", "react-*", "dexie", "zustand", "zustand/**"],
+                "message": "The domain is pure TypeScript: it imports no other layer."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/shared/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-utils.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**", "@/domain", "@/domain/**", "@/infra/**", "@/features/**"],
+                "message": "Shared code knows no other layer."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/infra/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-utils.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/features/**"],
+                "message": "Infrastructure does not know the features."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/display/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-utils.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/features/master/**", "@/features/master"],
+                "message": "The Display does not know the Master."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

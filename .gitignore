@@ -30,3 +30,6 @@ coverage
 # Desktop app
 dist-electron
 release
+
+# Impeccable's engine, downloaded on first use
+.claude/skills/impeccable/scripts/bin
