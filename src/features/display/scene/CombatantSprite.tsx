@@ -2,7 +2,7 @@ import { motion, useAnimate, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 
 import { isInCrisis, isKnockedOut, type Combatant } from '@/domain'
-import { useAssetUrl } from '@/infra/assets/assetResolver'
+import { useAssetUrl } from '@/app/assets/assetResolver'
 
 import { useChoreoStore, type StageStep } from '../choreography/choreoStore'
 import { useLatestHit } from '../fx/fxContext'

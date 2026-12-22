@@ -15,8 +15,8 @@ import {
   type ShowCommand,
   type ShowState,
 } from '@/domain'
-import { AssetResolverProvider } from '@/infra/assets/AssetResolverProvider'
-import type { ResolvedAsset } from '@/infra/assets/assetResolver'
+import { AssetResolverProvider } from '@/app/assets/AssetResolverProvider'
+import type { ResolvedAsset } from '@/app/assets/assetResolver'
 
 import { demoBattle } from '../demo/demoBattle'
 import { programOf, transitionSecondsOf } from './program'

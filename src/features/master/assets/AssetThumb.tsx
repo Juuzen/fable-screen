@@ -1,7 +1,7 @@
 import { Film, Image, Music, Type } from 'lucide-react'
 
 import type { AssetKind } from '@/domain'
-import { useAsset } from '@/infra/assets/assetResolver'
+import { useAsset } from '@/app/assets/assetResolver'
 
 const ICONS = { image: Image, video: Film, audio: Music, font: Type } as const
 

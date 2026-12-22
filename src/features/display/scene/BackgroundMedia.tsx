@@ -1,4 +1,4 @@
-import type { ResolvedAsset } from '@/infra/assets/assetResolver'
+import type { ResolvedAsset } from '@/app/assets/assetResolver'
 
 type Props = {
   asset: ResolvedAsset

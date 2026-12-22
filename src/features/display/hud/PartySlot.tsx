@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { isInCrisis, isKnockedOut, type Combatant } from '@/domain'
-import { useAssetUrl } from '@/infra/assets/assetResolver'
+import { useAssetUrl } from '@/app/assets/assetResolver'
 
 import { PlaceholderPortrait } from './PlaceholderPortrait'
 import { ResourceGauge } from './ResourceGauge'

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import { isDesktop } from '@/app/platform/desktop'
-import { AssetSourceContext } from '@/infra/assets/assetResolver'
+import { AssetSourceContext } from '@/app/assets/assetResolver'
 
 import { displayAudio, useProgramAudio } from './audio/displayAudio'
 import { VideoSoundContext } from './audio/videoSound'

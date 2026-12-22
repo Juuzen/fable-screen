@@ -91,6 +91,27 @@
               {
                 "group": ["@/features/master/**", "@/features/master"],
                 "message": "The Display does not know the Master."
+              },
+              {
+                "group": ["@/infra/library/**", "@/infra/storage/**"],
+                "message": "Features reach the database through src/app/library."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/master/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-utils.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/infra/library/**", "@/infra/storage/**"],
+                "message": "Features reach the database through src/app/library."
               }
             ]
           }

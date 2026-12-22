@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
 import { fontAssetId, type FontId } from '@/domain'
-import { useAssetLoad } from '@/infra/assets/assetResolver'
-import { fontRegistry } from '@/infra/assets/fontRegistry'
+import { useAssetLoad } from '@/app/assets/assetResolver'
+import { fontRegistry } from '@/app/assets/fontRegistry'
 
 import { assetFontFamily, builtinFont } from './fonts'
 

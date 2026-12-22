@@ -11,8 +11,8 @@ import {
   type NarrativeScene,
   type ShowState,
 } from '@/domain'
-import { AssetResolverProvider } from '@/infra/assets/AssetResolverProvider'
-import type { ResolvedAsset } from '@/infra/assets/assetResolver'
+import { AssetResolverProvider } from '@/app/assets/AssetResolverProvider'
+import type { ResolvedAsset } from '@/app/assets/assetResolver'
 import type { AudioEngine } from '@/infra/audio/audioEngine'
 
 import { ProgramScreen } from '../program/ProgramScreen'

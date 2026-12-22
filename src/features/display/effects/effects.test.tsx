@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { BUILTIN_EFFECTS, customEffectRef, type EffectRef } from '@/domain'
-import { AssetResolverProvider } from '@/infra/assets/AssetResolverProvider'
+import { AssetResolverProvider } from '@/app/assets/AssetResolverProvider'
 
 import { useChoreoStore, type Stage } from '../choreography/choreoStore'
 import { demoBattle } from '../demo/demoBattle'

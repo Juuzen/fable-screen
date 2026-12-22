@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'motion/react'
 
 import { customEffectId, isBuiltinEffect, type CombatantId, type CustomEffect } from '@/domain'
-import { useAssetUrl } from '@/infra/assets/assetResolver'
+import { useAssetUrl } from '@/app/assets/assetResolver'
 
 import { useChoreoStore } from '../choreography/choreoStore'
 import { EFFECT_TIMING } from '../choreography/timeline'

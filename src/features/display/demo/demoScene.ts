@@ -8,7 +8,7 @@ import {
   type ShowCommand,
   type ShowState,
 } from '@/domain'
-import type { AssetSource, ResolvedAsset } from '@/infra/assets/assetResolver'
+import type { AssetSource, ResolvedAsset } from '@/app/assets/assetResolver'
 
 /** Built-in pictures of the demo, drawn as SVG so the demo needs no file of the library. */
 const DEMO_PICTURES: Record<string, string> = {

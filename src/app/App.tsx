@@ -1,9 +1,9 @@
 import { MotionConfig } from 'motion/react'
 import { createHashRouter, RouterProvider } from 'react-router'
 
-import { AssetSourceContext } from '@/infra/assets/assetResolver'
+import { AssetSourceContext } from '@/app/assets/assetResolver'
 
-import { libraryAssetSource } from './library/assetSource'
+import { libraryAssetSource } from './assets/libraryAssets'
 import { routes } from './router/routes'
 
 // Hash routing (#/master, #/display) works offline and from any static host without rewrites.

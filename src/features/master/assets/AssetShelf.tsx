@@ -2,7 +2,7 @@ import { Trash2, Upload } from 'lucide-react'
 import { useId, useRef, useState, type ComponentType, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { libraryAssetSource } from '@/app/library/assetSource'
+import { libraryAssetSource } from '@/app/assets/libraryAssets'
 import { useAssets } from '@/app/library/assetHooks'
 import { library } from '@/app/library/library'
 import { ROLE_KINDS, type AssetMeta, type AssetRole } from '@/domain'

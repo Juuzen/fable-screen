@@ -1,5 +1,8 @@
 import { library as defaultLibrary, type Library } from '@/app/library/library'
 import {
+  mapAreaAssets,
+  mapEffectAssets,
+  mapSoundAssets,
   ShowDefaultsSchema,
   SoundSettingsSchema,
   type Area,
@@ -10,14 +13,7 @@ import {
 } from '@/domain'
 
 import type { FableContents } from './fableFile'
-import {
-  remapArea,
-  remapEffect,
-  remapScene,
-  remapSounds,
-  remapUnit,
-  type IdMaps,
-} from './references'
+import { assetIn, remapScene, remapUnit, type IdMaps } from './references'
 
 /** What a file would bring, shown before the GM confirms. */
 export type ImportPreview = {
@@ -123,8 +119,9 @@ export async function importFable(
   )
   const newEffects: CustomEffect[] = []
   for (const effect of manifest.effects) {
-    const next = remapEffect(effect, newId(), ids)
-    if (!next) continue
+    const mapped = mapEffectAssets(effect, assetIn(ids))
+    if (!mapped) continue
+    const next = { ...mapped, id: newId() }
     const known = knownEffects.get(sameContent(next))
     if (known) effectIds.set(effect.id, known)
     else {
@@ -159,7 +156,7 @@ export async function importFable(
     .map((area, i) => {
       const id = newId()
       areaIds.set(area.id, id)
-      return { ...remapArea(area, id, firstOrder + i, ids), updatedAt: time }
+      return { ...mapAreaAssets(area, assetIn(ids)), id, order: firstOrder + i, updatedAt: time }
     })
   const newScenes: Scene[] = manifest.scenes.flatMap((scene) => {
     const next = remapScene(scene, newId(), ids)
@@ -182,7 +179,7 @@ export async function importFable(
       if (applySettings && manifest.settings) {
         await db.settings.put({
           key: 'sounds',
-          value: SoundSettingsSchema.parse(remapSounds(manifest.settings.sounds, ids)),
+          value: SoundSettingsSchema.parse(mapSoundAssets(manifest.settings.sounds, assetIn(ids))),
         })
         await db.settings.put({
           key: 'show',

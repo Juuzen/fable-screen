@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { useAsset } from '@/infra/assets/assetResolver'
+import { useAsset } from '@/app/assets/assetResolver'
 
 import { BackgroundMedia } from './BackgroundMedia'
 

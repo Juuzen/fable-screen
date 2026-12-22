@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { nullSource, type AssetSource } from '@/infra/assets/assetResolver'
+import { nullSource, type AssetSource } from '@/app/assets/assetResolver'
 
 import { advanceDemoShow, DEMO_SHOW_SCRIPT, demoShowStart, withDemoPictures } from './demoScene'
 

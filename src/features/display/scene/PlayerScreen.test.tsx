@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { createEmptyBattle, type BattleState } from '@/domain'
-import { AssetResolverProvider } from '@/infra/assets/AssetResolverProvider'
+import { AssetResolverProvider } from '@/app/assets/AssetResolverProvider'
 
 import { demoBattle } from '../demo/demoBattle'
 import { PlayerScreen } from './PlayerScreen'

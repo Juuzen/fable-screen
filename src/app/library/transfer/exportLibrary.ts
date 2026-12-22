@@ -1,3 +1,11 @@
+import {
+  assetsIn,
+  mapAreaAssets,
+  mapEffectAssets,
+  mapSceneAssets,
+  mapSoundAssets,
+  mapUnitAssets,
+} from '@/domain'
 import { library as defaultLibrary, type Library } from '@/app/library/library'
 
 import {
@@ -7,14 +15,7 @@ import {
   packFable,
   type FableManifest,
 } from './fableFile'
-import {
-  effectAssets,
-  sceneAssets,
-  sceneUnits,
-  soundAssets,
-  unitAssets,
-  unitEffects,
-} from './references'
+import { sceneUnits, unitEffects } from './references'
 
 /** Some areas (with their scenes and all they use), or the whole library. */
 export type ExportScope = { kind: 'areas'; areaIds: readonly string[] } | { kind: 'backup' }
@@ -70,11 +71,11 @@ export async function exportLibrary(
     ? { sounds: await library.getSoundSettings(), show: await library.getShowDefaults() }
     : null
   const used = new Set([
-    ...areas.map((a) => a.coverAssetId),
-    ...scenes.flatMap(sceneAssets),
-    ...units.flatMap(unitAssets),
-    ...effects.flatMap(effectAssets),
-    ...(settings ? soundAssets(settings.sounds) : []),
+    ...areas.flatMap((a) => assetsIn(mapAreaAssets, a)),
+    ...scenes.flatMap((s) => assetsIn(mapSceneAssets, s)),
+    ...units.flatMap((u) => assetsIn(mapUnitAssets, u)),
+    ...effects.flatMap((e) => assetsIn(mapEffectAssets, e)),
+    ...(settings ? assetsIn(mapSoundAssets, settings.sounds) : []),
   ])
   const assets = backup ? allAssets : allAssets.filter((a) => used.has(a.id))
 

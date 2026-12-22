@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import { libraryAssetSource } from '@/app/library/assetSource'
+import { libraryAssetSource } from '@/app/assets/libraryAssets'
 
 /**
  * Lets the GM listen to a track or a sound in the dashboard (on the GM's own speakers, not

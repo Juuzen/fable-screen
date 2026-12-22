@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useBattleActions, useBattleStore } from '@/app/store'
 import { areStatsRevealed, isInCrisis, isKnockedOut, type Combatant } from '@/domain'
 import { PlaceholderPortrait, ResourceGauge, StateTag, StatusIcons } from '@/features/display'
-import { useAssetUrl } from '@/infra/assets/assetResolver'
+import { useAssetUrl } from '@/app/assets/assetResolver'
 import { Button } from '@/shared/ui/Button'
 import { Menu } from '@/shared/ui/Menu'
 

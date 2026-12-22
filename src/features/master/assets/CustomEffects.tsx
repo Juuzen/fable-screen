@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useCustomEffects } from '@/app/library/assetHooks'
 import { library } from '@/app/library/library'
 import { CustomEffectSchema, MAX_EFFECT_SCALE, MIN_EFFECT_SCALE, type CustomEffect } from '@/domain'
-import { useAssetUrl } from '@/infra/assets/assetResolver'
+import { useAssetUrl } from '@/app/assets/assetResolver'
 import { Button } from '@/shared/ui/Button'
 import { Slider, TextField } from '@/shared/ui/fields'
 

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 import type { LiveScene } from '@/domain'
-import { useAssetLoad } from '@/infra/assets/assetResolver'
+import { useAssetLoad } from '@/app/assets/assetResolver'
 
 import { useVideoSound } from '../audio/videoSound'
 import { BackgroundMedia } from '../scene/BackgroundMedia'
