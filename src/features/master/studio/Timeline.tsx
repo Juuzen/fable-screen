@@ -1,21 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { Clip, EffectPlan, StudioEffect } from '@/effects'
+import { clampTime, TIME_STEP_MS, type Clip, type EffectPlan, type StudioEffect } from '@/effects'
 import { Slider } from '@/shared/ui/fields'
 
 import { useClipName } from './effectNames'
 import type { StudioClock } from './studioClock'
-import {
-  clampLength,
-  clampTime,
-  lengthOf,
-  patchClip,
-  removeClip,
-  rowsOf,
-  seconds,
-  TIME_STEP_MS,
-} from './studioModel'
+import { clampLength, lengthOf, patchClip, removeClip, rowsOf, seconds } from './studioModel'
 
 const LABELS = 'w-44 shrink-0'
 const LABELS_PX = 176

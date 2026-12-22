@@ -471,6 +471,13 @@ Sezione Effetti (`#/master/effects`), in `features/master/studio`. Sta dentro la
 - **Colori**: la tinta gira tutta la palette, oppure si cambia un colore alla volta.
 - **Scelta nelle abilità**: `EffectSelect` mette prima gli effetti del tipo adatto e mostra quelli a più colpi solo alle abilità che colpiscono più volte.
 
+## Effetti pronti e condivisione (fase 27)
+
+- **Effetti pronti** (`src/effects/core/ready.ts`): 30 composizioni, almeno una per tipo, di cui tre a più colpi. Sono codice e non righe di libreria: le abilità li citano con `ready:<id>`, i nomi stanno nei testi (`readyEffects`). "Personalizza" ne crea una copia nella libreria.
+- **Scelta** (`EffectSelect`): prima quelli adatti all'abilità (tipo Cura se cura PV o recupera PM, altrimenti il suo elemento), poi quelli del GM, i pronti e i disegni.
+- **Colpi da mischia**: PixelFx li disegna da chi colpisce; `reach` dice quanto più avanti sta il bersaglio, e `planEffect` li arretra di altrettanto.
+- **Condivisione**: un `.fable` con `scope: 'effects'` porta un effetto con i suoi file. Si importa dalle Impostazioni come gli altri.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -501,3 +508,4 @@ Sezione Effetti (`#/master/effects`), in `features/master/studio`. Sta dentro la
 | 24   | Traccia di intro degli incontri: campo vuoto e azioni bloccate finché suona, passaggio alla musica senza stacchi                                                                 | ✅    |
 | 25   | Motore degli effetti: composizioni su timeline, elementi, abilità a più colpi risolte colpo per colpo                                                                            | ✅    |
 | 26   | Effect Studio: libreria, timeline, anteprima con posizioni libere, 166 effetti in pixel art, palette e suoni                                                                     | ✅    |
+| 27   | Effetti pronti per ogni tipo, proposte in base all'abilità, esportazione di un singolo effetto                                                                                   | ✅    |

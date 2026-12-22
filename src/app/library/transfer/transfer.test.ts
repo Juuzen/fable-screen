@@ -264,6 +264,27 @@ describe('import', () => {
     expect(await target.listAreas()).toHaveLength(2)
   })
 
+  it('takes one effect, with its files and nothing else, to another library', async () => {
+    await seedPorto(source)
+    const [effect] = await source.listEffects()
+    const { bytes, fileName } = await exportLibrary(
+      { kind: 'effects', effectIds: [effect!.id] },
+      { library: source },
+    )
+    expect(fileName).toBe('fiamma-nera.fable')
+    const result = await importFable(unpackFable(bytes), {}, { library: target })
+    expect(result).toMatchObject({
+      areaIds: [],
+      scenes: 0,
+      effects: { added: 1 },
+      assets: { added: 1 },
+    })
+    const [copy] = await target.listEffects()
+    expect(copy).toMatchObject({ name: 'Fiamma nera', impactMs: effect!.impactMs })
+    const [videoId] = assetsIn(mapEffectAssets, copy!)
+    expect((await target.getAsset(videoId!))?.name).toBe('Fiamma')
+  })
+
   it('reuses files the library already has, by their content', async () => {
     const seeded = await seedPorto(source)
     await target.addAsset({

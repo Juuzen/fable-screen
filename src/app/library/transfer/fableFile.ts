@@ -25,12 +25,12 @@ const ASSET_DIR = 'assets/'
 
 /**
  * What a .fable file holds. `areas`: some areas with their scenes and what those use (sheets,
- * custom effects, files). `backup`: the whole library, with its sound settings and timings.
+ * effects, files). `effects`: some effects with their files. `backup`: the whole library, with its sound settings and timings.
  */
 export const FableManifestSchema = z.object({
   format: z.literal(FABLE_FORMAT),
   version: z.literal(FABLE_VERSION),
-  scope: z.enum(['areas', 'backup']),
+  scope: z.enum(['areas', 'effects', 'backup']),
   exportedAt: z.number(),
   areas: z.array(AreaSchema),
   scenes: z.array(SceneSchema),

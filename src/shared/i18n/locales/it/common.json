@@ -331,10 +331,11 @@
     "thunder": "Fulmine",
     "light": "Luce",
     "shadow": "Ombra",
-    "builtin": "Predefiniti",
-    "custom": "Personalizzati",
+    "builtin": "Disegni",
+    "custom": "I tuoi",
     "missing": "Effetto eliminato",
-    "suggested": "Adatti all'abilità"
+    "suggested": "Adatti all'abilità",
+    "ready": "Pronti"
   },
   "library": {
     "create": {
@@ -820,8 +821,6 @@
     "pick": "Importa un file .fable",
     "reading": "Leggo il file…",
     "review": "Contenuto di {{name}}",
-    "isBackup": "Backup completo di una libreria.",
-    "isAreas": "Aree esportate da una libreria.",
     "counts": {
       "areas_one": "{{count}} area",
       "areas_other": "{{count}} aree",
@@ -829,7 +828,8 @@
       "unitsLabel": "Schede",
       "assetsLabel": "File",
       "assets_one": "{{count}} file, {{size}}",
-      "assets_other": "{{count}} file, {{size}}"
+      "assets_other": "{{count}} file, {{size}}",
+      "effectsLabel": "Effetti"
     },
     "addsHint": "Tutto si aggiunge alla tua libreria: niente viene sovrascritto. I file e le schede che hai già non vengono duplicati.",
     "withSettings": "Sostituisci anche suoni e tempi",
@@ -856,7 +856,15 @@
       "reused_one": "{{count}} elemento era già nella libreria e non è stato duplicato.",
       "reused_other": "{{count}} elementi erano già nella libreria e non sono stati duplicati.",
       "settings": "Suoni e tempi ora sono quelli del backup.",
-      "open": "Apri nella Regia"
+      "open": "Apri nella Regia",
+      "effects_one": "{{count}} effetto",
+      "effects_other": "{{count}} effetti",
+      "nothing": "Niente di nuovo da importare."
+    },
+    "scope": {
+      "areas": "Aree esportate da una libreria.",
+      "effects": "Effetti dell'Effect Studio.",
+      "backup": "Backup completo di una libreria."
     }
   },
   "encounters": {
@@ -1154,7 +1162,15 @@
       "loop": "Continuo",
       "preview": "Anteprima di {{name}}",
       "addVideo": "Aggiungi video"
-    }
+    },
+    "ready": "Effetti pronti",
+    "readyHint": "Fanno parte dell'app. Personalizzane uno: ne nasce una copia tua, da cambiare come vuoi.",
+    "customize": "Personalizza",
+    "customizeName": "Personalizza {{name}}",
+    "mine": "I tuoi effetti",
+    "export": "Esporta",
+    "importHint": "Per importare un effetto apri il suo file .fable nelle Impostazioni, in Backup e trasferimento.",
+    "noMatch": "Nessun effetto tuo di questo tipo."
   },
   "pixelEffects": {
     "categories": {
@@ -1343,5 +1359,37 @@
       "water/wave-crash": "Onda",
       "water/whirlpool": "Mulinello"
     }
+  },
+  "readyEffects": {
+    "fireball": "Palla di fuoco",
+    "flame-pillar": "Colonna di fiamme",
+    "meteor": "Meteora",
+    "ice-lance": "Lancia di ghiaccio",
+    "ice-spikes": "Spuntoni di ghiaccio",
+    "frost-nova": "Nova di gelo",
+    "earth-spike": "Spuntone di roccia",
+    "quake": "Terremoto",
+    "tornado": "Tornado",
+    "leaf-storm": "Tempesta di foglie",
+    "poison-cloud": "Nube velenosa",
+    "acid-splash": "Schizzo d'acido",
+    "lightning-strike": "Fulmine dal cielo",
+    "thunderclap": "Tuono",
+    "zap": "Scossa",
+    "smite": "Punizione divina",
+    "holy-pillar": "Colonna sacra",
+    "dark-explosion": "Esplosione oscura",
+    "grasping-hands": "Mani dal suolo",
+    "sword-slash": "Colpo di spada",
+    "heavy-cleave": "Fendente pesante",
+    "claws": "Artigliata",
+    "arrow": "Freccia",
+    "slash-flurry": "Raffica di fendenti",
+    "arrow-volley": "Raffica di frecce",
+    "mana-burst": "Esplosione di mana",
+    "star-fall": "Pioggia di stelle",
+    "energy-bolts": "Dardi di energia",
+    "heal": "Cura",
+    "healing-bloom": "Fioritura curativa"
   }
 }

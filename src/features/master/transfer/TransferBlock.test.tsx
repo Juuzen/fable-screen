@@ -56,7 +56,7 @@ describe('backup and transfer', () => {
 
     await user.click(within(review).getByRole('button', { name: 'Importa' }))
     expect(
-      await within(block).findByText('Importato: 1 area, 1 scena, 0 schede, 1 file.'),
+      await within(block).findByText('Importato: 1 area, 1 scena, 1 file.'),
     ).toBeInTheDocument()
     const [area] = await library.listAreas()
     expect(area?.name).toBe('Porto')

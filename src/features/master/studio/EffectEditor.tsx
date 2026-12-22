@@ -13,6 +13,9 @@ import { Link } from 'react-router'
 
 import { library } from '@/app/library/library'
 import {
+  addClip,
+  clampTime,
+  clipFor,
   DEFAULT_MOTION,
   EFFECT_TYPES,
   MAX_CLIPS,
@@ -37,7 +40,7 @@ import { ClipInspector } from './ClipInspector'
 import { EffectBrowser } from './EffectBrowser'
 import { castSlots, MAX_PREVIEW_TARGETS, usePreviewCast } from './previewCast'
 import { createStudioClock, type StudioClock } from './studioClock'
-import { addClip, clampTime, clipFor, patchClip, removeClip, seconds } from './studioModel'
+import { patchClip, removeClip, seconds } from './studioModel'
 import { StudioStage } from './StudioStage'
 import { Timeline } from './Timeline'
 
@@ -308,11 +311,11 @@ export function EffectEditor({ saved }: { saved: StudioEffect }) {
           onClose={() => setBrowsing(null)}
           onPick={(source, videoMs) => {
             if (browsing === 'new' || selected?.kind !== 'visual') {
-              add(clipFor(source, here(), videoMs))
+              add(clipFor(crypto.randomUUID(), source, here(), videoMs))
               return
             }
             // Its place in time and on the stage stays; what belongs to the old picture goes.
-            const fresh = clipFor(source, selected.startMs, videoMs)
+            const fresh = clipFor(selected.id, source, selected.startMs, videoMs)
             setEffect((e) =>
               patchClip(e, selected.id, {
                 source,

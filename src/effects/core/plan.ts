@@ -1,4 +1,4 @@
-import { pixelEffect } from './pixelEffects'
+import { PIXEL_SCALE, pixelEffect } from './pixelEffects'
 import {
   isPerTarget,
   parseSource,
@@ -90,10 +90,14 @@ export function planEffect(effect: StudioEffect, { actor, targets, stage }: Cast
     }
     const body = clip.spot === 'field' ? field : clip.spot === 'actor' ? actor : target
     if (!body) return []
+    // A blow is drawn from who strikes: on the target, it starts that much before it.
+    const back = clip.spot === 'target' ? reachOf(clip.source) * clip.scale : 0
+    const ahead = clip.flip ? -side : side
+    const point = pointOn(body, clip)
     return [
       {
         ...base,
-        from: pointOn(body, clip),
+        from: { x: point.x - back * ahead, y: point.y },
         to: null,
         angle: clip.rotation * side,
         mirrored: clip.flip !== leftwards,
@@ -120,6 +124,8 @@ export function planEffect(effect: StudioEffect, { actor, targets, stage }: Cast
       clips.push(...place(clip, undefined, 0))
     }
   }
+  // The dark falls behind the pictures: they are what it is there to bring out.
+  clips.sort((a, b) => Number(b.source === 'field:darken') - Number(a.source === 'field:darken'))
   const impacts = targets.map((_, i) => effect.impactMs + i * effect.staggerMs)
   return actor
     ? withEnd({ clips, sounds, moves, impacts })
@@ -149,6 +155,11 @@ function withEnd(parts: Parts): EffectPlan {
     ...parts.impacts.map((ms) => ms + TAIL_MS),
   ]
   return { ...parts, totalMs: Math.max(0, ...ends) }
+}
+
+function reachOf(source: ClipSource): number {
+  const { kind, name } = parseSource(source)
+  return kind === 'px' ? (pixelEffect(name)?.reach ?? 0) * PIXEL_SCALE : 0
 }
 
 function anchorOf(source: ClipSource): 'feet' | 'body' {

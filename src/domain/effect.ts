@@ -18,14 +18,21 @@ export type EffectId = z.infer<typeof EffectIdSchema>
 
 export const CUSTOM_EFFECT_PREFIX = 'custom:'
 
-/** The effect of an action: one of the built-in drawings, or one the GM made. */
-export type EffectRef = EffectId | `${typeof CUSTOM_EFFECT_PREFIX}${string}`
+export const READY_EFFECT_PREFIX = 'ready:'
+
+type CustomRef = `${typeof CUSTOM_EFFECT_PREFIX}${string}`
+type ReadyRef = `${typeof READY_EFFECT_PREFIX}${string}`
+
+/** The effect of an action: a built-in drawing, a ready composition, or one the GM made. */
+export type EffectRef = EffectId | CustomRef | ReadyRef
+
+const named = <T extends string>(prefix: string) =>
+  z.custom<T>((v) => typeof v === 'string' && v.startsWith(prefix) && v.length > prefix.length)
 
 export const EffectRefSchema = z.union([
   EffectIdSchema,
-  z.custom<`${typeof CUSTOM_EFFECT_PREFIX}${string}`>(
-    (v) => typeof v === 'string' && v.startsWith(CUSTOM_EFFECT_PREFIX) && v.length > 7,
-  ),
+  named<CustomRef>(CUSTOM_EFFECT_PREFIX),
+  named<ReadyRef>(READY_EFFECT_PREFIX),
 ])
 
 export const customEffectRef = (id: string): EffectRef => `${CUSTOM_EFFECT_PREFIX}${id}`
@@ -33,6 +40,13 @@ export const customEffectRef = (id: string): EffectRef => `${CUSTOM_EFFECT_PREFI
 /** Id of the custom effect an EffectRef points to; null for built-in effects. */
 export function customEffectId(ref: EffectRef | null): string | null {
   return ref?.startsWith(CUSTOM_EFFECT_PREFIX) ? ref.slice(CUSTOM_EFFECT_PREFIX.length) : null
+}
+
+export const readyEffectRef = (id: string): EffectRef => `${READY_EFFECT_PREFIX}${id}`
+
+/** Id of the ready composition an EffectRef points to; null for the others. */
+export function readyEffectId(ref: EffectRef | null): string | null {
+  return ref?.startsWith(READY_EFFECT_PREFIX) ? ref.slice(READY_EFFECT_PREFIX.length) : null
 }
 
 export const isBuiltinEffect = (ref: EffectRef): ref is EffectId =>

@@ -17,7 +17,7 @@ import { assetIn, remapScene, remapUnit, type IdMaps } from './references'
 
 /** What a file would bring, shown before the GM confirms. */
 export type ImportPreview = {
-  scope: 'areas' | 'backup'
+  scope: FableContents['manifest']['scope']
   areas: string[]
   scenes: number
   units: number

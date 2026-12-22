@@ -1,32 +1,40 @@
 import { describe, expect, it } from 'vitest'
 
-import { ACTION_START_MS, stanceAt, StudioEffectSchema, type ClipSource } from '@/effects'
+import {
+  ACTION_START_MS,
+  addClip,
+  clipFor,
+  newEffect,
+  stanceAt,
+  StudioEffectSchema,
+  type ClipSource,
+} from '@/effects'
 import { bodyIn, planOnStage } from '@/features/display'
 
 import { shiftHue } from './color'
 import { castSlots } from './previewCast'
 import { createStudioClock } from './studioClock'
-import { addClip, clampLength, clipFor, newEffect, rowsOf } from './studioModel'
+import { clampLength, rowsOf } from './studioModel'
 
 const start = newEffect('e', 'Prova')
 
 describe('composing an effect', () => {
   it('puts each picture where it usually goes', () => {
-    const spot = (source: ClipSource) => clipFor(source, 0, null).spot
+    const spot = (source: ClipSource) => clipFor('c', source, 0).spot
     expect(spot('px:fire/meteor')).toBe('target')
     expect(spot('px:fire/fireball')).toBe('travel')
     expect(spot('px:projectiles/muzzle-smg')).toBe('actor')
     expect(spot('field:darken')).toBe('field')
-    expect(clipFor('video:v', 0, 1234)).toMatchObject({ spot: 'target', durationMs: 1230 })
+    expect(clipFor('c', 'video:v', 0, 1234)).toMatchObject({ spot: 'target', durationMs: 1230 })
   })
 
   it('the first picture sets the impact and when who acts steps back; the others do not', () => {
-    const arrow = clipFor('px:projectiles/arrow', ACTION_START_MS, null)
+    const arrow = clipFor('a', 'px:projectiles/arrow', ACTION_START_MS)
     const one = addClip(start, arrow)
     expect(one.impactMs).toBe(ACTION_START_MS + arrow.durationMs)
     const retreat = one.clips.find((c) => c.id === 'retreat')
     expect(retreat?.startMs).toBeGreaterThan(one.impactMs)
-    const two = addClip(one, clipFor('px:fire/meteor', 0, null))
+    const two = addClip(one, clipFor('b', 'px:fire/meteor', 0))
     expect(two.impactMs).toBe(one.impactMs)
     expect(StudioEffectSchema.safeParse(two).success).toBe(true)
     expect(rowsOf(two.clips).map((r) => r.length)).toEqual([3, 1, 1])

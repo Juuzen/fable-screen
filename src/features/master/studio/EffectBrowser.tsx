@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next'
 
 import { useAssets } from '@/app/library/assetHooks'
 import {
+  clipFor,
   DRAWINGS,
   FIELD_CLIPS,
+  newEffect,
   parseSource,
   PIXEL_CATEGORIES,
   PIXEL_EFFECTS,
@@ -19,7 +21,6 @@ import { AddAsset } from '../assets/AddAsset'
 import { useSourceName, type PixelCategory } from './effectNames'
 import { castSlots } from './previewCast'
 import { createStudioClock } from './studioClock'
-import { clipFor, newEffect } from './studioModel'
 import { StudioStage } from './StudioStage'
 
 const FAMILIES = ['drawings', 'field', 'videos'] as const
@@ -188,7 +189,7 @@ function Sample({ source, videoMs }: { source: ClipSource; videoMs: number | nul
   })
   const { plan, slots } = useMemo(() => {
     const cast = castSlots({ acting: 'party', targets: 1, moved: {} })
-    const effect = { ...newEffect('sample', '-'), clips: [clipFor(source, 0, videoMs)] }
+    const effect = { ...newEffect('sample', '-'), clips: [clipFor('sample', source, 0, videoMs)] }
     return {
       slots: cast,
       plan: planOnStage(effect, bodyIn(cast.actor), cast.targets.map(bodyIn), false),

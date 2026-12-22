@@ -331,10 +331,11 @@
     "thunder": "Thunder",
     "light": "Light",
     "shadow": "Shadow",
-    "builtin": "Built-in",
-    "custom": "Custom",
+    "builtin": "Drawings",
+    "custom": "Yours",
     "missing": "Deleted effect",
-    "suggested": "Suited to the ability"
+    "suggested": "Suited to the ability",
+    "ready": "Ready-made"
   },
   "library": {
     "create": {
@@ -820,8 +821,6 @@
     "pick": "Import a .fable file",
     "reading": "Reading the file…",
     "review": "Contents of {{name}}",
-    "isBackup": "Full backup of a library.",
-    "isAreas": "Areas exported from a library.",
     "counts": {
       "areas_one": "{{count}} area",
       "areas_other": "{{count}} areas",
@@ -829,7 +828,8 @@
       "unitsLabel": "Sheets",
       "assetsLabel": "Files",
       "assets_one": "{{count}} file, {{size}}",
-      "assets_other": "{{count}} files, {{size}}"
+      "assets_other": "{{count}} files, {{size}}",
+      "effectsLabel": "Effects"
     },
     "addsHint": "Everything is added to your library: nothing is overwritten. Files and sheets you already have are not duplicated.",
     "withSettings": "Also replace sounds and timings",
@@ -856,7 +856,15 @@
       "reused_one": "{{count}} item was already in the library and was not duplicated.",
       "reused_other": "{{count}} items were already in the library and were not duplicated.",
       "settings": "Sounds and timings are now the backup’s.",
-      "open": "Open in the Regia"
+      "open": "Open in the Regia",
+      "effects_one": "{{count}} effect",
+      "effects_other": "{{count}} effects",
+      "nothing": "Nothing new to import."
+    },
+    "scope": {
+      "areas": "Areas exported from a library.",
+      "effects": "Effects of the Effect Studio.",
+      "backup": "Full backup of a library."
     }
   },
   "encounters": {
@@ -1154,7 +1162,15 @@
       "loop": "Loops",
       "preview": "Preview of {{name}}",
       "addVideo": "Add video"
-    }
+    },
+    "ready": "Ready-made effects",
+    "readyHint": "They are part of the app. Customise one: you get a copy of your own, to change as you like.",
+    "customize": "Customise",
+    "customizeName": "Customise {{name}}",
+    "mine": "Your effects",
+    "export": "Export",
+    "importHint": "To import an effect open its .fable file in Settings, under Backup and transfer.",
+    "noMatch": "No effect of yours of this type."
   },
   "pixelEffects": {
     "categories": {
@@ -1343,5 +1359,37 @@
       "water/wave-crash": "Wave crash",
       "water/whirlpool": "Whirlpool"
     }
+  },
+  "readyEffects": {
+    "fireball": "Fireball",
+    "flame-pillar": "Flame pillar",
+    "meteor": "Meteor",
+    "ice-lance": "Ice lance",
+    "ice-spikes": "Ice spikes",
+    "frost-nova": "Frost nova",
+    "earth-spike": "Earth spike",
+    "quake": "Quake",
+    "tornado": "Tornado",
+    "leaf-storm": "Leaf storm",
+    "poison-cloud": "Poison cloud",
+    "acid-splash": "Acid splash",
+    "lightning-strike": "Lightning strike",
+    "thunderclap": "Thunderclap",
+    "zap": "Zap",
+    "smite": "Smite",
+    "holy-pillar": "Holy pillar",
+    "dark-explosion": "Dark explosion",
+    "grasping-hands": "Grasping hands",
+    "sword-slash": "Sword slash",
+    "heavy-cleave": "Heavy cleave",
+    "claws": "Claws",
+    "arrow": "Arrow",
+    "slash-flurry": "Slash flurry",
+    "arrow-volley": "Arrow volley",
+    "mana-burst": "Mana burst",
+    "star-fall": "Star fall",
+    "energy-bolts": "Energy bolts",
+    "heal": "Heal",
+    "healing-bloom": "Healing bloom"
   }
 }

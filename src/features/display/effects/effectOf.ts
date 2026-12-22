@@ -2,10 +2,17 @@ import {
   BUILTIN_EFFECTS,
   customEffectId,
   isBuiltinEffect,
+  readyEffectId,
   type EffectId,
   type EffectRef,
 } from '@/domain'
-import { ACTION_START_MS, defaultMotion, simpleEffect, type StudioEffect } from '@/effects'
+import {
+  ACTION_START_MS,
+  defaultMotion,
+  readyEffect,
+  simpleEffect,
+  type StudioEffect,
+} from '@/effects'
 
 /** Length of the drawings that come with the app, and when the hit lands (0–1 of it). */
 const DRAWING_TIMING: Record<EffectId, { durationMs: number; impactAt: number }> = {
@@ -37,7 +44,8 @@ export function effectOf(
 ): StudioEffect {
   if (!ref) return NO_EFFECT
   if (isBuiltinEffect(ref)) return DRAWN.get(ref) ?? NO_EFFECT
-  return made.get(customEffectId(ref) ?? '') ?? NO_EFFECT
+  const ready = readyEffectId(ref)
+  return (ready ? readyEffect(ready) : made.get(customEffectId(ref) ?? '')) ?? NO_EFFECT
 }
 
 export const hasOwnSounds = (effect: StudioEffect): boolean =>

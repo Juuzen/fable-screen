@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { Download, FileUp } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -46,9 +47,7 @@ function Review({
     >
       <div className="flex flex-col gap-1">
         <p className="text-sm font-semibold text-slate-100">{picked.fileName}</p>
-        <p className="text-sm text-slate-300">
-          {preview.scope === 'backup' ? t('transfer.isBackup') : t('transfer.isAreas')}
-        </p>
+        <p className="text-sm text-slate-300">{t(`transfer.scope.${preview.scope}`)}</p>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
         <dt className="text-slate-400">
@@ -59,6 +58,8 @@ function Review({
         <dd className="text-slate-100 tabular-nums">{preview.scenes}</dd>
         <dt className="text-slate-400">{t('transfer.counts.unitsLabel')}</dt>
         <dd className="text-slate-100 tabular-nums">{preview.units}</dd>
+        <dt className="text-slate-400">{t('transfer.counts.effectsLabel')}</dt>
+        <dd className="text-slate-100 tabular-nums">{preview.effects}</dd>
         <dt className="text-slate-400">{t('transfer.counts.assetsLabel')}</dt>
         <dd className="text-slate-100 tabular-nums">
           {t('transfer.counts.assets', { count: preview.assets, size: formatBytes(preview.bytes) })}
@@ -86,15 +87,24 @@ function Review({
   )
 }
 
+/** What an import added, without what it did not. */
+function importedWords(t: TFunction, result: ImportResult): string[] {
+  const added = {
+    areas: result.areaIds.length,
+    scenes: result.scenes,
+    units: result.units.added,
+    effects: result.effects.added,
+    assets: result.assets.added,
+  }
+  return (Object.keys(added) as (keyof typeof added)[])
+    .filter((what) => added[what] > 0)
+    .map((what) => t(`transfer.done.${what}`, { count: added[what] }))
+}
+
 /** After the import: what was added, and the way to the first area. */
 function Done({ result, onOpen }: { result: ImportResult; onOpen: () => void }) {
   const { t } = useTranslation()
-  const lines = [
-    t('transfer.done.areas', { count: result.areaIds.length }),
-    t('transfer.done.scenes', { count: result.scenes }),
-    t('transfer.done.units', { count: result.units.added }),
-    t('transfer.done.assets', { count: result.assets.added }),
-  ]
+  const lines = importedWords(t, result)
   const reused = result.assets.reused + result.units.reused + result.effects.reused
   return (
     <div
@@ -102,7 +112,9 @@ function Done({ result, onOpen }: { result: ImportResult; onOpen: () => void }) 
       className="flex flex-col items-start gap-2 rounded-lg bg-emerald-950/40 p-4 ring-1 ring-emerald-800"
     >
       <p className="text-sm text-emerald-200">
-        {t('transfer.done.title', { what: lines.join(', ') })}
+        {lines.length > 0
+          ? t('transfer.done.title', { what: lines.join(', ') })
+          : t('transfer.done.nothing')}
       </p>
       {reused > 0 && (
         <p className="text-sm text-emerald-200/80">

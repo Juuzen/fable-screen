@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
+import { actionLoader } from '../catalog'
 import { mapEffectAssets } from './assets'
 import { upgradeVideoEffect } from './legacy'
 import {
   ACTION_START_MS,
   createVisualClip,
+  EFFECT_TYPES,
   simpleEffect,
   StudioEffectSchema,
   type StudioEffect,
 } from './model'
+import { pixelEffect } from './pixelEffects'
+import { readyEffect, READY_EFFECTS } from './ready'
 import { planEffect, positionAt, type Body } from './plan'
 
 const body = (x: number, feetY = 700): Body => ({ x, feetY, bodyY: feetY - 100 })
@@ -94,5 +98,31 @@ describe('effect files', () => {
     expect(without('vid')).toEqual(['advance', 'cast', 'retreat', 'sound'])
     expect(without('boom')).toEqual(['advance', 'cast', 'retreat', 'visual'])
     expect(mapEffectAssets(made, (id) => id)).toBe(made)
+  })
+})
+
+describe('ready effects', () => {
+  it('are valid, with at least one for each type', () => {
+    const broken = READY_EFFECTS.filter((e) => !StudioEffectSchema.safeParse(e).success)
+    expect(broken).toEqual([])
+    expect(new Set(READY_EFFECTS.map((e) => e.type))).toEqual(new Set(EFFECT_TYPES))
+  })
+
+  it('use only pictures that exist', () => {
+    const used = READY_EFFECTS.flatMap((e) =>
+      e.clips.flatMap((c) => (c.kind === 'visual' && c.source.startsWith('px:') ? c.source : [])),
+    )
+    const missing = used.filter((s) => !pixelEffect(s.slice(3)) || !actionLoader(s.slice(3)))
+    expect(missing).toEqual([])
+  })
+
+  it('a blow lands on the target from the side of who strikes, the dark behind it', () => {
+    const slash = readyEffect('sword-slash')!
+    const [right] = planEffect(slash, { actor: HERO, targets: [ORC], stage }).clips
+    expect(right!.from.x).toBeGreaterThan(ORC.x)
+    const [left] = planEffect(slash, { actor: ORC, targets: [HERO], stage }).clips
+    expect(left!.from.x).toBeLessThan(HERO.x)
+    const meteor = planEffect(readyEffect('meteor')!, { actor: HERO, targets: [ORC], stage })
+    expect(meteor.clips[0]?.source).toBe('field:darken')
   })
 })

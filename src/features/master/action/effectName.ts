@@ -5,11 +5,12 @@ import { useCustomEffects } from '@/app/library/assetHooks'
 import {
   customEffectId,
   isBuiltinEffect,
+  readyEffectId,
   type ActionKind,
   type EffectRef,
   type Element,
 } from '@/domain'
-import type { EffectType } from '@/effects'
+import { readyEffect, type EffectType, type ReadyEffectId } from '@/effects'
 
 /** Display name of any effect: built-in ones are translated, custom ones have the GM's name. */
 export function useEffectName(): (effect: EffectRef | null) => string {
@@ -19,6 +20,8 @@ export function useEffectName(): (effect: EffectRef | null) => string {
     (effect) => {
       if (!effect) return t('effects.none')
       if (isBuiltinEffect(effect)) return t(`effects.${effect}`)
+      const ready = readyEffect(readyEffectId(effect) ?? '')
+      if (ready) return t(`readyEffects.${ready.id as ReadyEffectId}`)
       const id = customEffectId(effect)
       return customEffects?.find((e) => e.id === id)?.name ?? t('effects.missing')
     },

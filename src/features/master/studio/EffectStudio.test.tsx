@@ -1,12 +1,13 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { library } from '@/app/library/library'
-import { createUnit } from '@/domain'
+import { createUnit, type EffectRef } from '@/domain'
+import { newEffect } from '@/effects'
 
+import { EffectSelect } from '../action/pickers'
 import { renderMaster } from '../renderMaster.test-utils'
-import { newEffect } from './studioModel'
 
 const saved = async () => (await library.listEffects())[0]
 
@@ -87,5 +88,27 @@ describe('Effect Studio', () => {
     await user.click(screen.getByRole('button', { name: 'Conferma: elimina Fiamma' }))
     await waitFor(async () => expect(await library.listEffects()).toHaveLength(1))
     expect((await library.getUnits(['u'])).get('u')?.abilities[0]?.effect).toBeNull()
+  })
+
+  it('customises a ready effect, and offers those that suit the ability first', async () => {
+    const user = userEvent.setup()
+    renderMaster('/master/effects')
+    await user.click(await screen.findByRole('button', { name: 'Personalizza Meteora' }))
+    expect(await screen.findByLabelText('Nome')).toHaveValue('Meteora')
+    expect(await saved()).toMatchObject({ name: 'Meteora', type: 'fire' })
+
+    const onChange = vi.fn<(effect: EffectRef | null) => void>()
+    render(<EffectSelect value={null} onChange={onChange} suggested="fire" />)
+    const suits = await screen.findByRole('group', { name: "Adatti all'abilità" })
+    // Theirs first, then the ready ones.
+    await waitFor(() =>
+      expect(
+        within(suits)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['Meteora', 'Palla di fuoco', 'Colonna di fiamme', 'Meteora']),
+    )
+    await user.selectOptions(screen.getByLabelText('Effetto'), 'ready:fireball')
+    expect(onChange).toHaveBeenCalledWith('ready:fireball')
   })
 })

@@ -3,6 +3,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
+  clampTime,
   CLIP_SPOTS,
   MAX_CLIP_SCALE,
   MIN_CLIP_SCALE,
@@ -20,7 +21,7 @@ import { SELECT } from '../action/pickers'
 import { AssetPicker } from '../assets/AssetPicker'
 import { shiftHue } from './color'
 import { useClipName } from './effectNames'
-import { clampLength, clampTime } from './studioModel'
+import { clampLength } from './studioModel'
 
 const LABEL = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
 const percent = (v: number) => `${v}%`

@@ -18,8 +18,11 @@ import {
 } from './fableFile'
 import { sceneUnits, unitEffects } from './references'
 
-/** Some areas (with their scenes and all they use), or the whole library. */
-export type ExportScope = { kind: 'areas'; areaIds: readonly string[] } | { kind: 'backup' }
+/** Some areas (with their scenes and all they use), some effects, or the whole library. */
+export type ExportScope =
+  | { kind: 'areas'; areaIds: readonly string[] }
+  | { kind: 'effects'; effectIds: readonly string[] }
+  | { kind: 'backup' }
 
 export type ExportedFile = { bytes: Uint8Array; fileName: string; manifest: FableManifest }
 
@@ -57,7 +60,7 @@ export async function exportLibrary(
   ])
   const allUnits = [...party, ...enemies]
   const backup = scope.kind === 'backup'
-  const wantedAreas = backup ? null : new Set(scope.areaIds)
+  const wantedAreas = backup ? null : new Set(scope.kind === 'areas' ? scope.areaIds : [])
 
   const areas = wantedAreas ? allAreas.filter((a) => wantedAreas.has(a.id)) : allAreas
   const areaIds = new Set(areas.map((a) => a.id))
@@ -67,7 +70,7 @@ export async function exportLibrary(
 
   const unitIds = new Set(scenes.flatMap(sceneUnits))
   const units = backup ? allUnits : allUnits.filter((u) => unitIds.has(u.id))
-  const effectIds = new Set(units.flatMap(unitEffects))
+  const effectIds = new Set(scope.kind === 'effects' ? scope.effectIds : units.flatMap(unitEffects))
   const effects = backup ? allEffects : allEffects.filter((e) => effectIds.has(e.id))
 
   const settings = backup
@@ -103,8 +106,14 @@ export async function exportLibrary(
     assets: assets.filter((a) => files.has(a.id)),
     settings,
   }
-  const fileName = backup
-    ? `fable-screen-backup-${day(exportedAt)}${FABLE_EXTENSION}`
-    : `${areas.length === 1 && areas[0] ? slugify(areas[0].name) : `fable-screen-aree-${day(exportedAt)}`}${FABLE_EXTENSION}`
+  const fileName = `${fileNameOf(manifest)}${FABLE_EXTENSION}`
   return { bytes: packFable(manifest, files), fileName, manifest }
+}
+
+/** One area or one effect gives its name to the file; anything more, the day. */
+function fileNameOf({ scope, areas, effects, exportedAt }: FableManifest): string {
+  if (scope === 'backup') return `fable-screen-backup-${day(exportedAt)}`
+  const [only, ...others] = scope === 'areas' ? areas : effects
+  if (only && others.length === 0) return slugify(only.name)
+  return `fable-screen-${scope === 'areas' ? 'aree' : 'effetti'}-${day(exportedAt)}`
 }

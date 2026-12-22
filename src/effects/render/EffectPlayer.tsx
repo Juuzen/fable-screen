@@ -9,7 +9,7 @@ import {
 
 import { actionLoader } from '../catalog'
 import { parseSource, type DrawingName } from '../core/model'
-import { pixelEffect } from '../core/pixelEffects'
+import { PIXEL_SCALE, pixelEffect } from '../core/pixelEffects'
 import { isOn, positionAt, type EffectPlan, type PlacedClip } from '../core/plan'
 import {
   clearFrame,
@@ -23,12 +23,11 @@ import { DRAWING_BOX, type DrawingProps } from './drawingBox'
 import { ClipStartContext, TickContext, useTick, type Draw } from './ticker'
 import { Fire, Ice, Impact, Light, Shadow, Slash, Thunder } from './drawings'
 
-/** Pixel art is drawn at a sixth of the stage, like everything in pixels on it. */
-export const PIXEL_SCALE = 6
 /** How finely an effect that has to be brought forward is recomputed. */
 const CATCH_UP_STEP = 1 / 30
 /** Redrawn at most this often: it is what the effects are made for. */
 const MIN_FRAME_MS = 28
+const FADE_MS = 250
 
 /** The time of the sequence being played, in ms; it may stand still, or go back (the Studio). */
 export type EffectClock = { now: () => number }
@@ -40,6 +39,9 @@ function PixelClip({ clip, name }: { clip: PlacedClip; name: string }) {
   const drawnAt = useRef(-Infinity)
   const info = pixelEffect(name)
   const load = actionLoader(name)
+  // A loop, or one stopped before its end, fades away; what flies vanishes where it hits.
+  const cut =
+    !clip.to && (info?.loop || clip.endMs - clip.startMs < (info?.durationMs ?? 0) - FADE_MS)
 
   useEffect(() => {
     let stale = false
@@ -76,6 +78,9 @@ function PixelClip({ clip, name }: { clip: PlacedClip; name: string }) {
     fx.current.draw(frame.frame)
     composite(frame.frame, frame.image.data, null)
     context.putImageData(frame.image, 0, 0)
+    if (cut && canvas.current) {
+      canvas.current.style.opacity = String(Math.min(1, Math.max(0, clip.endMs - ms) / FADE_MS))
+    }
   })
 
   if (!info) return null

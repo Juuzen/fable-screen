@@ -6,13 +6,13 @@ import {
   ACTION_KINDS,
   BUILTIN_EFFECTS,
   customEffectRef,
-  isBuiltinEffect,
+  readyEffectRef,
   STATUS_IDS,
   type ActionKind,
   type EffectRef,
   type StatusId,
 } from '@/domain'
-import type { EffectType, StudioEffect } from '@/effects'
+import { READY_EFFECTS, type EffectType, type StudioEffect } from '@/effects'
 import { StatusIcon } from '@/features/display'
 
 import { useEffectName } from './effectName'
@@ -25,12 +25,15 @@ const LABEL = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
 /** `<select>` can't hold null: the "no effect" option uses this value. */
 const NONE = ''
 
-function MadeEffects({ label, effects }: { label: string; effects: StudioEffect[] }) {
+type Choice = { ref: EffectRef; name: string }
+
+function Choices({ label, choices }: { label: string; choices: readonly Choice[] }) {
+  if (choices.length === 0) return null
   return (
     <optgroup label={label}>
-      {effects.map((effect) => (
-        <option key={effect.id} value={customEffectRef(effect.id)}>
-          {effect.name}
+      {choices.map(({ ref, name }) => (
+        <option key={ref} value={ref}>
+          {name}
         </option>
       ))}
     </optgroup>
@@ -49,8 +52,8 @@ type EffectSelectProps = {
 }
 
 /**
- * Visual effect played on impact, or none (the hit lands without a drawing). Custom effects
- * made in the Video section are listed after the built-in ones.
+ * The effect of an action, or none (the hit lands without a picture). Those that suit the
+ * ability come first, then the GM's own, then the ones that come with the app.
  */
 export function EffectSelect({
   value,
@@ -61,21 +64,32 @@ export function EffectSelect({
   multiple = false,
 }: EffectSelectProps) {
   const { t } = useTranslation()
-  const allMade = useCustomEffects() ?? []
-  // The one already chosen stays in the list, whatever it is.
-  const customEffects = allMade.filter(
-    (e) => e.multiple === multiple || customEffectRef(e.id) === value,
-  )
-  const suits = customEffects.filter((e) => suggested !== null && e.type === suggested)
-  const others = customEffects.filter((e) => !suits.includes(e))
   const effectName = useEffectName()
-  // An effect deleted meanwhile still shows as chosen, so the select never lies.
-  const missing =
-    value !== null &&
-    !isBuiltinEffect(value) &&
-    !customEffects.some((e) => customEffectRef(e.id) === value)
   const fallbackId = useId()
   const selectId = id ?? fallbackId
+  const made = useCustomEffects() ?? []
+
+  const choicesOf = (
+    effects: readonly StudioEffect[],
+    refOf: (id: string) => EffectRef,
+    suiting: boolean,
+  ): Choice[] =>
+    effects
+      // The one already chosen stays in the list, whatever it is.
+      .filter((e) => e.multiple === multiple || refOf(e.id) === value)
+      .filter((e) => (suggested !== null && e.type === suggested) === suiting)
+      .map((e) => ({ ref: refOf(e.id), name: effectName(refOf(e.id)) }))
+  const suits = [
+    ...choicesOf(made, customEffectRef, true),
+    ...choicesOf(READY_EFFECTS, readyEffectRef, true),
+  ]
+  const own = choicesOf(made, customEffectRef, false)
+  const ready = choicesOf(READY_EFFECTS, readyEffectRef, false)
+  const drawn = BUILTIN_EFFECTS.map((ref) => ({ ref, name: effectName(ref) }))
+  // An effect deleted meanwhile still shows as chosen, so the select never lies.
+  const missing =
+    value !== null && ![...suits, ...own, ...ready, ...drawn].some((c) => c.ref === value)
+
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={selectId} className={LABEL}>
@@ -89,15 +103,10 @@ export function EffectSelect({
         onChange={(e) => onChange(e.target.value === NONE ? null : (e.target.value as EffectRef))}
       >
         <option value={NONE}>{t('effects.none')}</option>
-        {suits.length > 0 && <MadeEffects label={t('effects.suggested')} effects={suits} />}
-        <optgroup label={t('effects.builtin')}>
-          {BUILTIN_EFFECTS.map((effect) => (
-            <option key={effect} value={effect}>
-              {t(`effects.${effect}`)}
-            </option>
-          ))}
-        </optgroup>
-        {others.length > 0 && <MadeEffects label={t('effects.custom')} effects={others} />}
+        <Choices label={t('effects.suggested')} choices={suits} />
+        <Choices label={t('effects.custom')} choices={own} />
+        <Choices label={t('effects.ready')} choices={ready} />
+        <Choices label={t('effects.builtin')} choices={drawn} />
         {missing && <option value={value}>{effectName(value)}</option>}
       </select>
     </div>
