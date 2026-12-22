@@ -2,7 +2,12 @@ import { z } from 'zod'
 
 import { AssetIdSchema } from './asset'
 import { SceneMediaSchema, type NarrativeScene } from './scene'
-import { FadeSecondsSchema, TransitionSecondsSchema, type ShowDefaults } from './showDefaults'
+import {
+  DEFAULT_SHOW_DEFAULTS,
+  FadeSecondsSchema,
+  PictureFadeSchema,
+  type ShowDefaults,
+} from './showDefaults'
 import { MAX_TEXT_LENGTH, TextOverlaySchema, TextStyleSchema } from './text'
 
 /**
@@ -16,11 +21,9 @@ export const LiveSceneSchema = z.object({
   texts: z.array(TextOverlaySchema),
   audio: z.object({
     assetId: AssetIdSchema.nullable(),
-    fadeInSeconds: FadeSecondsSchema,
-    fadeOutSeconds: FadeSecondsSchema,
-    crossfadeSeconds: FadeSecondsSchema,
+    fadeSeconds: FadeSecondsSchema,
   }),
-  transitionSeconds: TransitionSecondsSchema,
+  fadeSeconds: PictureFadeSchema,
 })
 export type LiveScene = z.infer<typeof LiveSceneSchema>
 
@@ -47,6 +50,8 @@ export const SHOW_MODES = ['scene', 'battle'] as const
 export const ShowStateSchema = z.object({
   mode: z.enum(SHOW_MODES),
   cue: z.int().min(0),
+  /** How long the change to the current picture lasts: the fade of what came in. */
+  fadeSeconds: PictureFadeSchema,
   live: LiveSceneSchema.nullable(),
   /** Which texts of the live scene are on screen, by text id. */
   textVisibility: z.record(z.string(), z.boolean()),
@@ -59,6 +64,7 @@ export function createEmptyShow(): ShowState {
   return {
     mode: 'scene',
     cue: 0,
+    fadeSeconds: DEFAULT_SHOW_DEFAULTS.fadeSeconds,
     live: null,
     textVisibility: {},
     quickText: null,
@@ -75,11 +81,9 @@ export function resolveLiveScene(scene: NarrativeScene, defaults: ShowDefaults):
     texts: scene.texts,
     audio: {
       assetId: scene.audio.assetId,
-      fadeInSeconds: scene.audio.fadeInSeconds ?? defaults.fadeInSeconds,
-      fadeOutSeconds: scene.audio.fadeOutSeconds ?? defaults.fadeOutSeconds,
-      crossfadeSeconds: scene.audio.crossfadeSeconds ?? defaults.crossfadeSeconds,
+      fadeSeconds: scene.audio.fadeSeconds ?? defaults.musicFadeSeconds,
     },
-    transitionSeconds: scene.transitionSeconds ?? defaults.transitionSeconds,
+    fadeSeconds: scene.fadeSeconds ?? defaults.fadeSeconds,
   }
 }
 
@@ -92,7 +96,7 @@ export type ShowCommand =
   | { type: 'SET_QUICK_TEXT'; quickText: QuickText | null }
   | { type: 'SET_BLACKOUT'; on: boolean; withAudio?: boolean }
   /** The battle takes the screen; the narrative scene waits behind it. */
-  | { type: 'ENTER_BATTLE' }
+  | { type: 'ENTER_BATTLE'; fadeSeconds?: number }
   /** Back to the narrative scene that was on before the battle. */
   | { type: 'EXIT_BATTLE' }
 
@@ -112,6 +116,7 @@ export function applyShowCommand(state: ShowState, command: ShowCommand): ShowSt
         ...state,
         mode: 'scene',
         cue: state.cue + 1,
+        fadeSeconds: command.scene.fadeSeconds,
         live: command.scene,
         textVisibility: initialVisibility(command.scene),
         // An improvised line belongs to the moment: it does not follow into the next scene.
@@ -149,7 +154,12 @@ export function applyShowCommand(state: ShowState, command: ShowCommand): ShowSt
 
     case 'ENTER_BATTLE':
       if (state.mode === 'battle') return state
-      return { ...state, mode: 'battle', cue: state.cue + 1 }
+      return {
+        ...state,
+        mode: 'battle',
+        cue: state.cue + 1,
+        fadeSeconds: command.fadeSeconds ?? DEFAULT_SHOW_DEFAULTS.fadeSeconds,
+      }
 
     case 'EXIT_BATTLE':
       if (state.mode === 'scene') return state
@@ -157,6 +167,8 @@ export function applyShowCommand(state: ShowState, command: ShowCommand): ShowSt
         ...state,
         mode: 'scene',
         cue: state.cue + 1,
+        // Leaving with no scene behind: to black, with the fade the battle came in with.
+        fadeSeconds: state.live?.fadeSeconds ?? state.fadeSeconds,
         // Coming back is entering the scene again.
         textVisibility: state.live ? initialVisibility(state.live) : {},
       }

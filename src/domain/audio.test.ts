@@ -35,13 +35,14 @@ describe('audio settings', () => {
     expect(state.presentation.enemyPanel).toEqual(createEmptyBattle().presentation.enemyPanel)
   })
 
-  it("LOAD_SCENE brings the scene's music; END_SCENE stops it and keeps the volumes", () => {
+  it("LOAD_ENCOUNTER brings the scene's music; END_ENCOUNTER stops it and keeps the volumes", () => {
     const quiet = run(createEmptyBattle(), {
       type: 'SET_PRESENTATION',
       changes: { audio: { musicVolume: 30 } },
     })
     const loaded = run(quiet, {
-      type: 'LOAD_SCENE',
+      type: 'LOAD_ENCOUNTER',
+      fadeSeconds: null,
       name: 'Porto',
       backgroundAssetId: null,
       musicAssetId: 'harbour',
@@ -54,7 +55,7 @@ describe('audio settings', () => {
     })
     // The track stays set while the banner is up (the Display plays the victory music).
     expect(won.presentation.audio.musicAssetId).toBe('harbour')
-    const ended = run(won, { type: 'END_SCENE' })
+    const ended = run(won, { type: 'END_ENCOUNTER' })
     expect(ended.presentation.audio).toMatchObject({ musicAssetId: null, musicVolume: 30 })
   })
 })

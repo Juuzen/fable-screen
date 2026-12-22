@@ -2,6 +2,9 @@
  * Drag and drop in the Regia. Draggable ids carry what they are: `area:<id>` for an area of
  * the column, `scene:<id>` for a scene card of the open area.
  */
+/** Stands for "no area" where the Regia needs an id: a row, a drop target, a select. */
+export const NO_AREA = 'none'
+
 export const areaDragId = (id: string) => `area:${id}`
 export const sceneDragId = (id: string) => `scene:${id}`
 

@@ -5,6 +5,7 @@ import {
   applyShowCommand,
   createEmptyShow,
   ShowStateSchema,
+  upgradeScene,
   type ShowCommand,
   type ShowState,
 } from '@/domain'
@@ -12,7 +13,7 @@ import { createEventBus, type EventBus } from '@/shared/lib/eventBus'
 import { STORAGE_KEYS } from '@/shared/lib/storageKeys'
 
 export const SHOW_STORAGE_KEY = STORAGE_KEYS.show
-export const SHOW_STORAGE_VERSION = 1
+export const SHOW_STORAGE_VERSION = 2
 
 export type ShowStoreState = {
   show: ShowState
@@ -28,6 +29,16 @@ export type ShowStoreOptions = {
 }
 
 type PersistedShow = { show: ShowState }
+
+/** Bump SHOW_STORAGE_VERSION and extend this when the shape changes. */
+function migratePersistedShow(persisted: unknown, version: number): PersistedShow {
+  const data = persisted as { show?: Record<string, unknown> } | undefined
+  if (version >= 2 || !data?.show) return persisted as PersistedShow
+  // v2: one fade for the picture and one for the music; the show says how long a change lasts.
+  const { fadeSeconds } = createEmptyShow()
+  const show = { fadeSeconds, ...data.show, live: upgradeScene(data.show.live) }
+  return { show } as PersistedShow
+}
 
 /** Validates whatever was found in storage; corrupt data falls back to an empty screen. */
 function mergePersisted(persisted: unknown, current: ShowStoreState): ShowStoreState {
@@ -75,8 +86,7 @@ export function createShowStore(options: ShowStoreOptions = {}): ShowStore {
             storage: createJSONStorage<PersistedShow>(() => storage),
             partialize: (s): PersistedShow => ({ show: s.show }),
             merge: mergePersisted,
-            // Bump SHOW_STORAGE_VERSION and add a migration here when the shape changes.
-            migrate: (persisted) => persisted as PersistedShow,
+            migrate: migratePersistedShow,
           }),
         )
 

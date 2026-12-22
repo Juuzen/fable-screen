@@ -1,5 +1,5 @@
 import {
-  isBattleScene,
+  isEncounter,
   pruneLayout,
   UnitSchema,
   type PartyWriteBack,
@@ -33,7 +33,7 @@ export function createUnitLibrary(db: LibraryDb, now: () => number) {
     async deleteUnit(id: UnitId): Promise<void> {
       await db.transaction('rw', db.units, db.scenes, async () => {
         await db.units.delete(id)
-        const scenes = (await db.scenes.toArray()).filter(isBattleScene)
+        const scenes = (await db.scenes.toArray()).filter(isEncounter)
         for (const scene of scenes) {
           const partyUnitIds = scene.partyUnitIds.filter((u) => u !== id)
           const enemies = scene.enemies.filter((e) => e.unitId !== id)

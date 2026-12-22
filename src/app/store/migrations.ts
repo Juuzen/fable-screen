@@ -39,19 +39,6 @@ export function migratePersistedBattle(persisted: unknown, fromVersion: number):
     }
   }
 
-  if (fromVersion < 4 && data?.battle) {
-    // v4: configurable waiting-screen background.
-    const battle = data.battle
-    const presentation = (battle.presentation ?? createDefaultPresentation()) as Record<
-      string,
-      unknown
-    >
-    data = {
-      ...data,
-      battle: { ...battle, presentation: { waitingBackgroundAssetId: null, ...presentation } },
-    }
-  }
-
   if (fromVersion < 5 && data?.battle) {
     // v5: combatants remember the library sheet they came from (none for older saves).
     const battle = data.battle
@@ -98,6 +85,13 @@ export function migratePersistedBattle(persisted: unknown, fromVersion: number):
   if (fromVersion < 8 && data?.battle) {
     // v8: how a battle ended (the ended phase is new, so older saves have no outcome).
     data = { ...data, battle: { outcome: null, ...data.battle } }
+  }
+
+  // v9 belongs to feat/phase-17-side-hud (abilities remembered during a battle).
+
+  if (fromVersion < 10 && data?.battle) {
+    // v10: the encounter's own fade. The waiting background is gone: its key is dropped by Zod.
+    data = { ...data, battle: { fadeSeconds: null, ...data.battle } }
   }
 
   return data

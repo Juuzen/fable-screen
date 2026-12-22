@@ -19,7 +19,7 @@ const scene = SceneSchema.parse({
   order: 0,
   updatedAt: 0,
   media: { assetId: 'picture', videoAudio: false },
-  audio: { assetId: 'song', fadeInSeconds: null, fadeOutSeconds: null, crossfadeSeconds: null },
+  audio: { assetId: 'song', fadeSeconds: null },
   texts: [{ ...text, style: { ...text.style, fontId: fontAssetRef('font') } }],
 })
 const drop = (gone: string) => (id: string) => (id === gone ? null : id)

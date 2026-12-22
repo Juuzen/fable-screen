@@ -12,7 +12,7 @@ import {
   type NarrativeScene,
   type ShowCommand,
 } from '@/domain'
-import { DEFAULT_MUSIC_TIMINGS } from '@/infra/audio/audioEngine'
+import { DEFAULT_MUSIC_FADE_SECONDS } from '@/infra/audio/audioEngine'
 
 import { isSilenced, programMusic } from './programMusic'
 
@@ -41,13 +41,17 @@ function fighting(musicAssetId: string | null): BattleState {
 }
 
 describe('programMusic', () => {
-  it("plays the scene's track with its fades, the defaults filling the gaps", () => {
-    const scene = live('molo', { assetId: 'sea.mp3', fadeInSeconds: 4, crossfadeSeconds: 0 })
-    expect(programMusic(show({ type: 'GO_LIVE', scene }), null, sounds)).toEqual({
+  it("plays the scene's track with its own fade, or the default one", () => {
+    const own = live('molo', { assetId: 'sea.mp3', fadeSeconds: 4 })
+    expect(programMusic(show({ type: 'GO_LIVE', scene: own }), null, sounds)).toEqual({
       assetId: 'sea.mp3',
       loop: true,
-      timings: { fadeIn: 4, fadeOut: DEFAULT_SHOW_DEFAULTS.fadeOutSeconds, crossfade: 0 },
+      fade: 4,
     })
+    const plain = live('faro', { assetId: 'sea.mp3' })
+    expect(programMusic(show({ type: 'GO_LIVE', scene: plain }), null, sounds).fade).toBe(
+      DEFAULT_SHOW_DEFAULTS.musicFadeSeconds,
+    )
   })
 
   it('a scene without music is silence', () => {
@@ -57,21 +61,18 @@ describe('programMusic', () => {
     ).toBeNull()
   })
 
-  it("plays the battle's music when the battle holds the screen, with the scene's fades", () => {
-    const scene = live('molo', { assetId: 'sea.mp3', crossfadeSeconds: 6 })
+  it("plays the battle's music when the battle holds the screen", () => {
+    const scene = live('molo', { assetId: 'sea.mp3', fadeSeconds: 6 })
     const onAir = show({ type: 'GO_LIVE', scene }, { type: 'ENTER_BATTLE' })
-    expect(programMusic(onAir, fighting('battle.mp3'), sounds)).toMatchObject({
+    expect(programMusic(onAir, fighting('battle.mp3'), sounds)).toEqual({
       assetId: 'battle.mp3',
-      timings: { crossfade: 6 },
+      loop: true,
+      fade: DEFAULT_MUSIC_FADE_SECONDS,
     })
   })
 
-  it('without a scene ever on air, the battle screen sounds as it always did', () => {
-    expect(programMusic(createEmptyShow(), fighting('battle.mp3'), sounds)).toEqual({
-      assetId: 'battle.mp3',
-      loop: true,
-      timings: DEFAULT_MUSIC_TIMINGS,
-    })
+  it('nothing on air is silence', () => {
+    expect(programMusic(createEmptyShow(), null, sounds).assetId).toBeNull()
     expect(programMusic(null, null, sounds).assetId).toBeNull()
   })
 

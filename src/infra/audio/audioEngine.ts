@@ -1,5 +1,5 @@
-/** Fades used when nothing says otherwise (battle music without a scene on air). */
-export const CROSSFADE_SECONDS = 1.5
+/** The fade used when nothing says otherwise (battle music). */
+export const DEFAULT_MUSIC_FADE_SECONDS = 1.5
 
 export type AudioLevels = {
   /** 0–100, as in the battle's audio settings. */
@@ -8,23 +8,14 @@ export type AudioLevels = {
   muted: boolean
 }
 
-/**
- * How a track comes and goes, in seconds. `fadeIn` rises from silence, `fadeOut` sinks into
- * silence (remembered with the track: the scene that leaves decides how it leaves),
- * `crossfade` overlaps two tracks. A crossfade of 0 means one after the other: the old track
- * fades out, then the new one fades in.
- */
-export type MusicTimings = { fadeIn: number; fadeOut: number; crossfade: number }
-
-export const DEFAULT_MUSIC_TIMINGS: MusicTimings = {
-  fadeIn: CROSSFADE_SECONDS,
-  fadeOut: CROSSFADE_SECONDS,
-  crossfade: CROSSFADE_SECONDS,
-}
-
-export type MusicOptions = Partial<MusicTimings> & {
+export type MusicOptions = {
   /** A fanfare plays once; music loops. */
   loop?: boolean
+  /**
+   * The track's one fade, in seconds: it rises over it, and the track it replaces sinks over it
+   * too. When silence follows, the track leaves with this same fade.
+   */
+  fade?: number
 }
 
 /** A media element playing through the music channel; release() fades it out and lets go. */
@@ -35,15 +26,15 @@ export type AudioEngine = {
   unlock: () => void
   setLevels: (levels: AudioLevels) => void
   /**
-   * Moves the music to a track (null: silence) with the given fades. The same track keeps
-   * playing, taking on the new fade out.
+   * Moves the music to a track (null: silence). The same track keeps playing, taking on the
+   * new fade.
    */
   playMusic: (assetId: string | null, options?: MusicOptions) => void
   /**
    * Routes a playing element (a scene's video, with its sound on) through the music channel:
-   * volume, mute and blackout apply to it as to the music. It rises over `fadeIn` seconds.
+   * volume, mute and blackout apply to it as to the music. It rises over `fade` seconds.
    */
-  attachElement: (element: HTMLMediaElement, fadeIn: number) => AttachedSound
+  attachElement: (element: HTMLMediaElement, fade: number) => AttachedSound
   /** The blackout with audio: the music channel sinks to silence, or comes back. */
   setSilenced: (silenced: boolean, seconds: number) => void
   /** Plays a sound effect once (ignored until unlocked, so nothing piles up). */
@@ -56,8 +47,8 @@ type Track = {
   element: HTMLAudioElement
   gain: GainNode
   url: string
-  /** How this track leaves when the music goes silent or (crossfade 0) gives way. */
-  fadeOut: number
+  /** How this track leaves when silence follows. */
+  fade: number
 }
 
 /** Volume sliders feel linear when the gain follows the square of the value. */
@@ -102,17 +93,13 @@ export function createAudioEngine({
   let request = 0
   let disposed = false
 
-  /** Ramps a gain to `to` over `seconds`, starting at `at` (default now); 0 s jumps. */
-  const ramp = (param: AudioParam, to: number, seconds: number, at = context.currentTime) => {
+  /** Ramps a gain to `to` over `seconds`, from now; 0 s jumps. */
+  const ramp = (param: AudioParam, to: number, seconds: number) => {
     const now = context.currentTime
     param.cancelScheduledValues(now)
     param.setValueAtTime(param.value, now)
-    if (seconds <= 0) {
-      param.setValueAtTime(to, Math.max(at, now))
-      return
-    }
-    if (at > now) param.setValueAtTime(param.value, at)
-    param.linearRampToValueAtTime(to, Math.max(at, now) + seconds)
+    if (seconds <= 0) param.setValueAtTime(to, now)
+    else param.linearRampToValueAtTime(to, now + seconds)
   }
 
   const play = (element: HTMLMediaElement) => {
@@ -133,13 +120,7 @@ export function createAudioEngine({
     )
   }
 
-  const startTrack = async (
-    assetId: string,
-    loop: boolean,
-    timings: MusicTimings,
-    start: { at: number; fade: number },
-    ticket: number,
-  ) => {
+  const startTrack = async (assetId: string, loop: boolean, fade: number, ticket: number) => {
     const blob = await readBlob(assetId).catch(() => undefined)
     // Changed again (or closed) while the file was loading: that request is stale.
     if (disposed || ticket !== request || !blob) return
@@ -150,12 +131,10 @@ export function createAudioEngine({
     gain.gain.value = 0
     context.createMediaElementSource(element).connect(gain)
     gain.connect(music)
-    const track: Track = { assetId, element, gain, url, fadeOut: timings.fadeOut }
+    const track: Track = { assetId, element, gain, url, fade }
     current = track
-    ramp(gain.gain, 1, start.fade, start.at)
-    const delay = (start.at - context.currentTime) * 1000
-    if (delay <= 0) play(element)
-    else window.setTimeout(() => current === track && play(element), delay)
+    ramp(gain.gain, 1, fade)
+    play(element)
   }
 
   const decode = (assetId: string) => {
@@ -187,41 +166,28 @@ export function createAudioEngine({
       sfx.gain.setTargetAtTime(toGain(levels.sfx), now, 0.05)
       master.gain.setTargetAtTime(levels.muted ? 0 : 1, now, 0.05)
     },
-    playMusic(assetId, { loop = true, ...given } = {}) {
-      const timings = { ...DEFAULT_MUSIC_TIMINGS, ...given }
+    playMusic(assetId, { loop = true, fade = DEFAULT_MUSIC_FADE_SECONDS } = {}) {
       if (assetId === wanted) {
         if (current) {
           current.element.loop = loop
-          current.fadeOut = timings.fadeOut
+          current.fade = fade
         }
         return
       }
       wanted = assetId
       request += 1
-      const now = context.currentTime
       const leaving = current
       current = null
-
-      // How the old track leaves decides when and how fast the new one comes in.
-      let start = { at: now, fade: timings.fadeIn }
-      if (leaving) {
-        if (assetId !== null && timings.crossfade > 0) {
-          stopTrack(leaving, timings.crossfade)
-          start = { at: now, fade: timings.crossfade }
-        } else {
-          stopTrack(leaving, leaving.fadeOut)
-          start = { at: now + leaving.fadeOut, fade: timings.fadeIn }
-        }
-      }
-      if (assetId !== null) void startTrack(assetId, loop, timings, start, request)
+      if (leaving) stopTrack(leaving, assetId === null ? leaving.fade : fade)
+      if (assetId !== null) void startTrack(assetId, loop, fade, request)
     },
-    attachElement(element, fadeIn) {
+    attachElement(element, fade) {
       const gain = context.createGain()
       gain.gain.value = 0
       context.createMediaElementSource(element).connect(gain)
       gain.connect(music)
       attached.add(element)
-      ramp(gain.gain, 1, fadeIn)
+      ramp(gain.gain, 1, fade)
       play(element)
       let released = false
       return {

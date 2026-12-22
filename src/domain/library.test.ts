@@ -100,13 +100,13 @@ describe('battle scenes', () => {
         createCombatant(combatantFromUnit(goblin, 'c2')),
       ],
     }
-    const after = run(before, { type: 'END_SCENE' }).state
+    const after = run(before, { type: 'END_ENCOUNTER' }).state
     expect(partyLeavingField(before, after)).toEqual([{ unitId: 'u-lyra', hp: 7, mp: 5 }])
     expect(partyLeavingField(before, before)).toEqual([])
   })
 })
 
-describe('DEPLOY and LOAD_SCENE', () => {
+describe('DEPLOY and LOAD_ENCOUNTER', () => {
   it('deploys several combatants as one step', () => {
     const { state, events } = run(createEmptyBattle(), {
       type: 'DEPLOY',
@@ -151,7 +151,8 @@ describe('DEPLOY and LOAD_SCENE', () => {
       counter(),
     )
     const { state, events } = run(active, {
-      type: 'LOAD_SCENE',
+      type: 'LOAD_ENCOUNTER',
+      fadeSeconds: null,
       name: ' Agguato al porto ',
       backgroundAssetId: 'bg-porto',
       musicAssetId: 'battle-theme',

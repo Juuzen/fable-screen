@@ -15,24 +15,15 @@ describe('Settings', () => {
   it('saves the default crossfade of the scenes', async () => {
     renderMaster('/master/settings')
     const select = await screen.findByLabelText('Dissolvenza tra le scene')
-    expect(select).toHaveValue(String(DEFAULT_SHOW_DEFAULTS.transitionSeconds))
+    expect(select).toHaveValue(String(DEFAULT_SHOW_DEFAULTS.fadeSeconds))
     await userEvent.selectOptions(select, '3 s')
-    await waitFor(async () => expect((await library.getShowDefaults()).transitionSeconds).toBe(3))
+    await waitFor(async () => expect((await library.getShowDefaults()).fadeSeconds).toBe(3))
   })
 
-  it('saves the default fades of the music', async () => {
-    const user = userEvent.setup()
+  it('saves the default fade of the music', async () => {
     renderMaster('/master/settings')
-    await user.selectOptions(await screen.findByLabelText('Entrata della musica'), '5 s')
-    await user.selectOptions(screen.getByLabelText('Uscita della musica'), 'Nessuna')
-    await user.selectOptions(screen.getByLabelText('Incrocio tra due tracce'), '10 s')
-    await waitFor(async () =>
-      expect(await library.getShowDefaults()).toMatchObject({
-        fadeInSeconds: 5,
-        fadeOutSeconds: 0,
-        crossfadeSeconds: 10,
-      }),
-    )
+    await userEvent.selectOptions(await screen.findByLabelText('Dissolvenza della musica'), '5 s')
+    await waitFor(async () => expect((await library.getShowDefaults()).musicFadeSeconds).toBe(5))
   })
 
   it('has no monitor choice in the browser', async () => {

@@ -3,10 +3,10 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
 import type { BattleState, LiveScene, ShowState } from '@/domain'
 
-import { PlayerScreen } from '../scene/PlayerScreen'
+import { BattleScene } from '../scene/BattleScene'
 import { TextOverlayLayer } from '../text/TextOverlayLayer'
 import { NarrativeScene } from './NarrativeScene'
-import { programOf, REDUCED_MOTION_MAX_SECONDS, transitionSecondsOf } from './program'
+import { fadeSecondsOf, programOf, REDUCED_MOTION_MAX_SECONDS } from './program'
 
 /** The blackout fades in and out over this time. */
 export const BLACKOUT_FADE_SECONDS = 0.8
@@ -41,7 +41,7 @@ type LayerProps = {
 function ProgramLayer({ order, seconds, ready, testId, children }: LayerProps) {
   return (
     <motion.div
-      className="absolute inset-0"
+      className="absolute inset-0 bg-black"
       style={{ zIndex: order }}
       data-testid={testId}
       data-ready={ready}
@@ -89,13 +89,13 @@ type Props = {
 }
 
 /**
- * Everything on the player screen: the narrative scene on air or the battle, crossfading
- * from one to the next, the texts over them, and the blackout over all of it.
+ * Everything on the player screen: the scene on air, the battle or black, crossfading from
+ * one to the next, the texts over them, and the blackout over all of it.
  */
 export function ProgramScreen({ battle, show }: Props) {
   const reducedMotion = useReducedMotion() ?? false
   const program = programOf(show)
-  const seconds = transitionSecondsOf(show, reducedMotion)
+  const seconds = fadeSecondsOf(show, reducedMotion)
   const order = show?.cue ?? 0
   const blackoutSeconds = reducedMotion
     ? Math.min(BLACKOUT_FADE_SECONDS, REDUCED_MOTION_MAX_SECONDS)
@@ -114,9 +114,9 @@ export function ProgramScreen({ battle, show }: Props) {
               order={order}
               seconds={seconds}
               ready
-              testId="program-battle"
+              testId={`program-${program.kind}`}
             >
-              <PlayerScreen battle={battle} />
+              {program.kind === 'battle' && <BattleScene battle={battle} />}
             </ProgramLayer>
           )}
         </AnimatePresence>

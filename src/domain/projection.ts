@@ -3,9 +3,9 @@ import type { CombatantId } from './combatant'
 import type { BattleEvent } from './events'
 
 /**
- * What the players are allowed to see. During preparation they only get the waiting
- * screen, so no combatant is sent at all (enemies being set up stay secret, not just
- * hidden by CSS). Once the battle has started (and after it ends, until the scene does)
+ * What the players are allowed to see. During preparation the
+ * scene stays on their screen, so no combatant is sent at all (enemies being set up stay secret, not just
+ * hidden by CSS). Once the battle has started (and after it ends, until the encounter does)
  * they see everything. Pure, so the Master can use it for both the sync and its preview.
  */
 export function projectForPlayers(battle: BattleState): BattleState {
@@ -23,7 +23,7 @@ function subjectOf(event: BattleEvent): CombatantId | null {
 
 /**
  * Drops events about combatants the players cannot see (all of them while preparing, and
- * with them any action sequence: the waiting screen has nobody to play it). Battle-level
+ * with them any action sequence: nobody is on their screen to play it). Battle-level
  * events (start, end, presentation…) always go through; the full-state load event never does.
  */
 export function projectEventsForPlayers(

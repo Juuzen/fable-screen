@@ -26,7 +26,9 @@ export function linkBattleToShow({
     if (now === before) return
     const { dispatch } = showStore.getState()
     if (now === 'preparation') dispatch({ type: 'EXIT_BATTLE' })
-    else if (before === 'preparation') dispatch({ type: 'ENTER_BATTLE' })
+    else if (before === 'preparation') {
+      dispatch({ type: 'ENTER_BATTLE', fadeSeconds: state.battle.fadeSeconds ?? undefined })
+    }
   })
 }
 

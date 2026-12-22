@@ -55,12 +55,6 @@ typography:
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: '0.05em'
-  display-waiting:
-    fontFamily: 'Cinzel, Georgia, serif'
-    fontSize: '3.75rem'
-    fontWeight: 400
-    lineHeight: 1
-    letterSpacing: '0.2em'
   combat-number:
     fontFamily: 'Cinzel, Georgia, serif'
     fontSize: '4.5rem'
@@ -399,7 +393,6 @@ Un blu da cartuccia saturo e una semantica di gioco ad alto contrasto sullo sche
 ### Hierarchy
 
 - **Display** (Cinzel 700, 36px, tracking 0.05em): nome dell'abilità nel banner d'azione.
-- **Display Waiting** (Cinzel 400, 60px, tracking 0.2em): "In attesa" sulla schermata di preparazione, tra due filetti sfumati.
 - **Combat Number** (Cinzel 900, 72px; 48–60px per PM, Crisi, KO e status): testo fluttuante con contorno di 6px e `paint-order: stroke fill`.
 - **Page Title** (Cinzel 700, 30px, tracking 0.025em): titolo di pagina del Master (Impostazioni).
 - **Headline** (Cinzel 700, 24px, tracking 0.025em): nome del membro del party sullo slot; nome dell'area aperta in Regia; titolo dell'editor di scena (24px, con l'icona del tipo in indaco-300).

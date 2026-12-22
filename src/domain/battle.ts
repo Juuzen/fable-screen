@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { CombatantSchema, type Combatant, type CombatantId, type Side } from './combatant'
 import { OutcomeSchema } from './outcome'
+import { PictureFadeSchema } from './showDefaults'
 
 export const ENEMY_PANEL_MODES = ['manual', 'auto'] as const
 export const MIN_AUTO_HIDE_SECONDS = 1
@@ -40,8 +41,6 @@ export const PresentationSchema = z.object({
   enemyPanel: EnemyPanelSchema,
   /** Shortcut: reveal HP/MP of every enemy, regardless of each one's flag. */
   revealAllEnemyStats: z.boolean(),
-  /** Background of the waiting screen shown during preparation; null = built-in artwork. */
-  waitingBackgroundAssetId: z.string().min(1).nullable(),
   audio: AudioSettingsSchema,
 })
 export type Presentation = z.infer<typeof PresentationSchema>
@@ -51,7 +50,7 @@ export const BattlePhaseSchema = z.enum(BATTLE_PHASES)
 /**
  * preparation: enemies are being set up and stay hidden from the players. active: fighting.
  * ended: the battle is over and its banner is up; the screen stays as it is until the GM
- * ends the scene (back to preparation and the waiting screen).
+ * ends the encounter (back to preparation, and to the scene that was on air).
  */
 export type BattlePhase = z.infer<typeof BattlePhaseSchema>
 
@@ -64,6 +63,8 @@ export const BattleStateSchema = z
     /** Display order: array order within each side. */
     combatants: z.array(CombatantSchema),
     presentation: PresentationSchema,
+    /** Crossfade when the battle takes the screen, already resolved; null = the default. */
+    fadeSeconds: PictureFadeSchema.nullable(),
     /** How the battle ended: set only in the ended phase. */
     outcome: OutcomeSchema.nullable(),
   })
@@ -82,7 +83,6 @@ export function createDefaultPresentation(): Presentation {
   return {
     enemyPanel: { mode: 'auto', visible: false, autoHideSeconds: 6 },
     revealAllEnemyStats: false,
-    waitingBackgroundAssetId: null,
     audio: createDefaultAudio(),
   }
 }
@@ -95,6 +95,7 @@ export function createEmptyBattle(name = ''): BattleState {
     combatants: [],
     presentation: createDefaultPresentation(),
     outcome: null,
+    fadeSeconds: null,
   }
 }
 

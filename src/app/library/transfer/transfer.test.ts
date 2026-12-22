@@ -2,7 +2,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
-  createBattleScene,
+  createEncounter,
   createDefaultSoundSettings,
   createNarrativeScene,
   createTextOverlay,
@@ -12,7 +12,7 @@ import {
   enemyLayoutKey,
   fontAssetRef,
   partyLayoutKey,
-  type BattleScene,
+  type Encounter,
   type NarrativeScene,
 } from '@/domain'
 import { LibraryDb } from '@/infra/library/libraryDb'
@@ -114,7 +114,7 @@ async function seedPorto(lib: Library) {
     },
     porto.id,
   )
-  const ambush = createBattleScene('agguato', 'Agguato') as BattleScene
+  const ambush = createEncounter('agguato', 'Agguato') as Encounter
   await lib.addScene(
     {
       ...ambush,
@@ -167,7 +167,7 @@ describe('export', () => {
 
   it('a backup brings everything, with the settings', async () => {
     await seedPorto(source)
-    await source.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, transitionSeconds: 3 })
+    await source.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, fadeSeconds: 3 })
     const { manifest, fileName } = await exportLibrary(
       { kind: 'backup' },
       { library: source, now: () => Date.UTC(2026, 11, 7) },
@@ -177,7 +177,7 @@ describe('export', () => {
     expect(manifest.scenes).toHaveLength(3)
     expect(manifest.units).toHaveLength(3)
     expect(manifest.assets).toHaveLength(7)
-    expect(manifest.settings?.show.transitionSeconds).toBe(3)
+    expect(manifest.settings?.show.fadeSeconds).toBe(3)
   })
 
   it('names files without accents or symbols', () => {
@@ -228,7 +228,7 @@ describe('import', () => {
     const fontRef = molo.texts[0]!.style.fontId
     expect((await target.getAsset(fontRef.slice('asset:'.length)))?.name).toBe('Pergamena')
 
-    const battle = scenes.find((s) => s.name === 'Agguato') as BattleScene
+    const battle = scenes.find((s) => s.name === 'Agguato') as Encounter
     const enemies = await target.listUnits('enemy')
     const party = await target.listUnits('party')
     const goblin = enemies[0]!
@@ -293,23 +293,49 @@ describe('import', () => {
         defeat: { assetId: null, loop: true },
       },
     })
-    await source.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, transitionSeconds: 4 })
+    await source.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, fadeSeconds: 4 })
     const { bytes } = await exportLibrary({ kind: 'backup' }, { library: source })
 
     await importFable(unpackFable(bytes), {}, { library: target })
-    expect((await target.getShowDefaults()).transitionSeconds).toBe(
-      DEFAULT_SHOW_DEFAULTS.transitionSeconds,
-    )
+    expect((await target.getShowDefaults()).fadeSeconds).toBe(DEFAULT_SHOW_DEFAULTS.fadeSeconds)
 
     const result = await importFable(unpackFable(bytes), { settings: true }, { library: target })
     expect(result.settings).toBe(true)
-    expect((await target.getShowDefaults()).transitionSeconds).toBe(4)
+    expect((await target.getShowDefaults()).fadeSeconds).toBe(4)
     const victory = (await target.getSoundSettings()).outcomes.victory.assetId
     expect((await target.getAsset(victory!))?.name).toBe('Tema')
   })
 })
 
 describe('reading a .fable file', () => {
+  it('reads files of the first version, with their old fades', () => {
+    const scene = {
+      ...createNarrativeScene('molo', 'Molo'),
+      areaId: 'porto',
+      order: 0,
+      updatedAt: 0,
+      audio: { assetId: null, fadeInSeconds: 1, fadeOutSeconds: null, crossfadeSeconds: 5 },
+      transitionSeconds: 3,
+      fadeSeconds: undefined,
+    }
+    const show = { transitionSeconds: 2, fadeInSeconds: 1, fadeOutSeconds: 1, crossfadeSeconds: 7 }
+    const old = {
+      format: 'fable-screen',
+      version: 1,
+      scope: 'backup',
+      exportedAt: 0,
+      areas: [{ id: 'porto', name: 'Porto', coverAssetId: null, order: 0, updatedAt: 0 }],
+      scenes: [scene],
+      units: [],
+      effects: [],
+      assets: [],
+      settings: { sounds: createDefaultSoundSettings(), show },
+    }
+    const { manifest } = unpackFable(zipSync({ 'manifest.json': strToU8(JSON.stringify(old)) }))
+    expect(manifest.scenes[0]).toMatchObject({ fadeSeconds: 3, audio: { fadeSeconds: 5 } })
+    expect(manifest.settings?.show).toEqual({ fadeSeconds: 2, musicFadeSeconds: 7 })
+  })
+
   it('refuses what is not one', () => {
     const problem = (bytes: Uint8Array) => {
       try {
@@ -341,7 +367,7 @@ describe('reading a .fable file', () => {
         ),
       })
     expect(problem(manifest({}))).toBeNull()
-    expect(problem(manifest({ version: 2 }))).toBe('newer')
+    expect(problem(manifest({ version: 99 }))).toBe('newer')
     expect(problem(manifest({ areas: [{ id: 'x' }] }))).toBe('invalid')
     expect(
       problem(

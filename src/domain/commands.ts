@@ -33,7 +33,6 @@ export type SheetFields = 'name' | 'maxHp' | 'maxMp' | 'spriteAssetId' | 'portra
 
 export type PresentationChanges = {
   revealAllEnemyStats?: boolean
-  waitingBackgroundAssetId?: string | null
   enemyPanel?: Partial<EnemyPanel>
   /** Track, volumes and mute; volumes are clamped to 0–100. */
   audio?: Partial<AudioSettings>
@@ -45,15 +44,16 @@ export type BattleCommand =
   /** Adds several combatants at once (e.g. "Goblin ×3" from the bestiary): one undo step. */
   | { type: 'DEPLOY'; combatants: NewCombatant[] }
   /**
-   * Replaces the field with a prepared scene: both sides, name and background. The battle
+   * Replaces the field with a prepared encounter: both sides, name and background. The battle
    * goes back to preparation, so the enemies stay hidden until START_BATTLE.
    */
   | {
-      type: 'LOAD_SCENE'
+      type: 'LOAD_ENCOUNTER'
       name: string
       backgroundAssetId: string | null
-      /** The scene's music, played from the start of the battle; null = silence. */
+      /** The encounter's music, played from the start of the battle; null = silence. */
       musicAssetId: string | null
+      fadeSeconds: number | null
       combatants: NewCombatant[]
     }
   | { type: 'UPDATE_COMBATANT'; id: CombatantId; changes: Partial<Pick<Combatant, EditableFields>> }
@@ -87,13 +87,12 @@ export type BattleCommand =
   | { type: 'START_BATTLE' }
   /** A choreographed action (attack, spell…) on one or more targets: one undo step. */
   | { type: 'PERFORM_ACTION'; action: Action }
-  /** Ends the scene: everyone leaves the field, back to an empty battle in preparation. */
   /** The battle is over: its banner goes up and the screen stays as it is. */
   | { type: 'END_BATTLE'; outcome: Outcome }
   /** Takes the banner down and goes on fighting (e.g. an ending chosen by mistake). */
   | { type: 'RESUME_BATTLE' }
-  /** Clears the field and goes back to preparation: the players see the waiting screen. */
-  | { type: 'END_SCENE' }
+  /** Everyone leaves the field, back to an empty battle in preparation: the scene returns. */
+  | { type: 'END_ENCOUNTER' }
 
 export type CommandResult =
   { ok: true; state: BattleState; events: BattleEvent[] } | { ok: false; error: DomainError }
@@ -187,10 +186,6 @@ function setResource(
 function mergePresentation(current: Presentation, changes: PresentationChanges): Presentation {
   return {
     revealAllEnemyStats: changes.revealAllEnemyStats ?? current.revealAllEnemyStats,
-    waitingBackgroundAssetId:
-      changes.waitingBackgroundAssetId === undefined
-        ? current.waitingBackgroundAssetId
-        : changes.waitingBackgroundAssetId,
     enemyPanel: { ...current.enemyPanel, ...changes.enemyPanel },
     audio: mergeAudio(current.audio, changes.audio),
   }
@@ -320,13 +315,14 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
       if (command.combatants.length === 0) return ok(state, [])
       return addCombatants(state, command.combatants)
 
-    case 'LOAD_SCENE': {
+    case 'LOAD_ENCOUNTER': {
       const base: BattleState = {
         ...state,
         name: command.name.trim(),
         phase: 'preparation',
         outcome: null,
         backgroundAssetId: command.backgroundAssetId,
+        fadeSeconds: command.fadeSeconds,
         combatants: [],
         presentation: mergePresentation(state.presentation, {
           revealAllEnemyStats: false,
@@ -482,7 +478,7 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
       }
       return ok({ ...state, phase: 'active', outcome: null }, [{ type: 'BATTLE_RESUMED' }])
 
-    case 'END_SCENE': {
+    case 'END_ENCOUNTER': {
       const removedIds = state.combatants.map((c) => c.id)
       return ok(
         {
@@ -491,6 +487,7 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
           phase: 'preparation',
           outcome: null,
           backgroundAssetId: null,
+          fadeSeconds: null,
           combatants: [],
           // The scene's music goes with it; volumes stay as the GM set them.
           presentation: mergePresentation(state.presentation, {
@@ -499,7 +496,7 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
             audio: { musicAssetId: null },
           }),
         },
-        [{ type: 'SCENE_ENDED', removedIds }],
+        [{ type: 'ENCOUNTER_ENDED', removedIds }],
       )
     }
   }

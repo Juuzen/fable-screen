@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createLibrary, type Library } from '@/app/library/library'
 import { createShowStore, SHOW_STORAGE_KEY, type ShowStore } from '@/app/store/showStore'
 import {
-  createBattleScene,
+  createEncounter,
   createNarrativeScene,
   createTextOverlay,
   DEFAULT_SHOW_DEFAULTS,
@@ -38,28 +38,28 @@ async function addMolo(): Promise<NarrativeScene> {
     ...scene,
     media: { assetId: 'molo.png', videoAudio: false },
     texts: [{ ...createTextOverlay('title', 'Porto di Nerea'), autoShow: true }],
-    audio: { ...scene.audio, assetId: 'tema', fadeInSeconds: 0 },
+    audio: { ...scene.audio, assetId: 'tema', fadeSeconds: 0 },
   })
 }
 
 describe('goLive', () => {
   it('sends a narrative scene on air with its timings resolved', async () => {
     await addMolo()
-    await lib.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, transitionSeconds: 3 })
+    await lib.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, fadeSeconds: 3 })
     expect(await goLive('molo', { library: lib, store })).toBe(true)
     const { show } = store.getState()
     expect(show).toMatchObject({ mode: 'scene', cue: 1, textVisibility: { title: true } })
     expect(show.live).toMatchObject({
       sceneId: 'molo',
       media: { assetId: 'molo.png' },
-      audio: { assetId: 'tema', fadeInSeconds: 0, fadeOutSeconds: 2 },
-      transitionSeconds: 3,
+      audio: { assetId: 'tema', fadeSeconds: 0 },
+      fadeSeconds: 3,
     })
   })
 
   it('refuses battle scenes and missing ones', async () => {
     const area = await lib.createArea('Porto')
-    await lib.addScene(createBattleScene('agguato', 'Agguato'), area.id)
+    await lib.addScene(createEncounter('agguato', 'Agguato'), area.id)
     expect(await goLive('agguato', { library: lib, store })).toBe(false)
     expect(await goLive('nope', { library: lib, store })).toBe(false)
     expect(store.getState().show.cue).toBe(0)
@@ -72,11 +72,11 @@ describe('keeping the live scene up to date', () => {
     await goLive('molo', { library: lib, store })
 
     await lib.saveScene({ ...molo, name: 'Il molo, di notte' })
-    await lib.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, fadeOutSeconds: 9 })
+    await lib.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, fadeSeconds: 9 })
     await refreshLive({ library: lib, store })
     expect(store.getState().show).toMatchObject({
       cue: 1,
-      live: { name: 'Il molo, di notte', audio: { fadeOutSeconds: 9 } },
+      live: { name: 'Il molo, di notte', fadeSeconds: 9 },
     })
   })
 

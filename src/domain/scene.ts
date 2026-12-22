@@ -4,7 +4,7 @@ import { AssetIdSchema } from './asset'
 import type { BattleState } from './battle'
 import type { NewCombatant, Side } from './combatant'
 import { DepthSchema, SpriteTransformSchema } from './placement'
-import { FadeSecondsSchema, TransitionSecondsSchema } from './showDefaults'
+import { FadeSecondsSchema, PictureFadeSchema } from './showDefaults'
 import { MAX_SCENE_TEXTS, TextOverlaySchema } from './text'
 import { combatantFromUnit, numberedNames, UnitIdSchema, type Unit, type UnitId } from './unit'
 
@@ -48,15 +48,19 @@ export type SceneKind = (typeof SCENE_KINDS)[number]
 /** What every scene has: where it sits (area and position in it), and its name. */
 const sceneBase = {
   id: z.string().min(1),
-  areaId: z.string().min(1),
+  /** The area it belongs to; null = none (e.g. an encounter that can happen anywhere). */
+  areaId: z.string().min(1).nullable(),
   /** Position inside its area, from 0. */
   order: z.int().min(0),
   name: z.string().trim().min(1).max(MAX_SCENE_NAME),
   updatedAt: z.number(),
 }
 
-/** A prepared encounter: who fights on both sides, plus name, background and music. */
-export const BattleSceneSchema = z
+/**
+ * A prepared battle: who fights on both sides, plus name, background and music. When it starts
+ * it takes the place of the scene on air.
+ */
+export const EncounterSchema = z
   .object({
     ...sceneBase,
     kind: z.literal('battle'),
@@ -67,12 +71,14 @@ export const BattleSceneSchema = z
     musicAssetId: z.string().min(1).nullable(),
     /** Per-sprite layout (position, size, rotation, depth, mirroring). Older scenes have none. */
     layout: SceneLayoutSchema.default({}),
+    /** Crossfade when it takes the screen; null = the default. */
+    fadeSeconds: PictureFadeSchema.nullable().default(null),
   })
   .refine((s) => new Set(s.partyUnitIds).size === s.partyUnitIds.length, {
     message: 'a party member can join only once',
     path: ['partyUnitIds'],
   })
-export type BattleScene = z.infer<typeof BattleSceneSchema>
+export type Encounter = z.infer<typeof EncounterSchema>
 
 /** The picture of a scene: an image, an animated GIF or a looping video. */
 export const SceneMediaSchema = z.object({
@@ -82,12 +88,10 @@ export const SceneMediaSchema = z.object({
 })
 export type SceneMedia = z.infer<typeof SceneMediaSchema>
 
-/** The music of a scene, looping. Each timing is null to use the default (see ShowDefaults). */
+/** The music of a scene, looping. A null fade uses the default (see ShowDefaults). */
 export const SceneAudioSchema = z.object({
   assetId: AssetIdSchema.nullable(),
-  fadeInSeconds: FadeSecondsSchema.nullable(),
-  fadeOutSeconds: FadeSecondsSchema.nullable(),
-  crossfadeSeconds: FadeSecondsSchema.nullable(),
+  fadeSeconds: FadeSecondsSchema.nullable(),
 })
 export type SceneAudio = z.infer<typeof SceneAudioSchema>
 
@@ -104,18 +108,18 @@ export const NarrativeSceneSchema = z.object({
     }),
   audio: SceneAudioSchema,
   /** Crossfade when it goes live; null = the default. */
-  transitionSeconds: TransitionSecondsSchema.nullable(),
+  fadeSeconds: PictureFadeSchema.nullable(),
 })
 export type NarrativeScene = z.infer<typeof NarrativeSceneSchema>
 
 /** Anything the GM can put on the player screen, grouped in areas. */
-export const SceneSchema = z.discriminatedUnion('kind', [NarrativeSceneSchema, BattleSceneSchema])
+export const SceneSchema = z.discriminatedUnion('kind', [NarrativeSceneSchema, EncounterSchema])
 export type Scene = z.infer<typeof SceneSchema>
 
 /** A scene about to be added to an area: where it goes is decided when it is added. */
 export type NewScene =
   | Omit<NarrativeScene, 'areaId' | 'order' | 'updatedAt'>
-  | Omit<BattleScene, 'areaId' | 'order' | 'updatedAt'>
+  | Omit<Encounter, 'areaId' | 'order' | 'updatedAt'>
 
 /** A narrative scene with nothing in it yet: no picture, no text, silence. */
 export function createNarrativeScene(id: string, name: string): NewScene {
@@ -125,13 +129,13 @@ export function createNarrativeScene(id: string, name: string): NewScene {
     name,
     media: null,
     texts: [],
-    audio: { assetId: null, fadeInSeconds: null, fadeOutSeconds: null, crossfadeSeconds: null },
-    transitionSeconds: null,
+    audio: { assetId: null, fadeSeconds: null },
+    fadeSeconds: null,
   }
 }
 
-/** A battle scene with nobody on the field yet. */
-export function createBattleScene(id: string, name: string): NewScene {
+/** An encounter with nobody on the field yet. */
+export function createEncounter(id: string, name: string): NewScene {
   return {
     id,
     kind: 'battle',
@@ -141,10 +145,11 @@ export function createBattleScene(id: string, name: string): NewScene {
     backgroundAssetId: null,
     musicAssetId: null,
     layout: {},
+    fadeSeconds: null,
   }
 }
 
-export const isBattleScene = (scene: Scene): scene is BattleScene => scene.kind === 'battle'
+export const isEncounter = (scene: Scene): scene is Encounter => scene.kind === 'battle'
 export const isNarrativeScene = (scene: Scene): scene is NarrativeScene =>
   scene.kind === 'narrative'
 
@@ -159,9 +164,7 @@ function enemyTotals(enemies: readonly SceneEnemy[]): Map<UnitId, number> {
 }
 
 /** Every sprite the scene deploys, with its layout key. */
-export function sceneSlotRefs(
-  scene: Pick<BattleScene, 'partyUnitIds' | 'enemies'>,
-): SceneSlotRef[] {
+export function sceneSlotRefs(scene: Pick<Encounter, 'partyUnitIds' | 'enemies'>): SceneSlotRef[] {
   const refs: SceneSlotRef[] = scene.partyUnitIds.map((unitId) => ({
     key: partyLayoutKey(unitId),
     unitId,
@@ -180,7 +183,7 @@ const isDefaultSprite = (s: SceneSprite) => s.transform === null && s.depth === 
 
 /** Drops layout entries of sprites no longer in the scene, and entries equal to the default. */
 export function pruneLayout(
-  scene: Pick<BattleScene, 'partyUnitIds' | 'enemies' | 'layout'>,
+  scene: Pick<Encounter, 'partyUnitIds' | 'enemies' | 'layout'>,
 ): SceneLayout {
   const keys = new Set(sceneSlotRefs(scene).map((r) => r.key))
   return Object.fromEntries(
@@ -212,7 +215,7 @@ export type SceneCombatants = {
  * sprite's layout key, so a preview can use it as the combatant id.
  */
 export function sceneCombatants(
-  scene: Pick<BattleScene, 'partyUnitIds' | 'enemies'> & Partial<Pick<BattleScene, 'layout'>>,
+  scene: Pick<Encounter, 'partyUnitIds' | 'enemies'> & Partial<Pick<Encounter, 'layout'>>,
   units: ReadonlyMap<UnitId, Unit>,
   newId: (key: LayoutKey) => string,
 ): SceneCombatants {

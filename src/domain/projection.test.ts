@@ -67,8 +67,8 @@ describe('projectEventsForPlayers', () => {
     expect(step(battle('active'), { type: 'END_BATTLE', outcome: victory })).toEqual([
       { type: 'BATTLE_ENDED', outcome: victory },
     ])
-    expect(step(battle('active'), { type: 'END_SCENE' })).toEqual([
-      { type: 'SCENE_ENDED', removedIds: ['hero', 'orc'] },
+    expect(step(battle('active'), { type: 'END_ENCOUNTER' })).toEqual([
+      { type: 'ENCOUNTER_ENDED', removedIds: ['hero', 'orc'] },
     ])
   })
 

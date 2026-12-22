@@ -396,6 +396,19 @@ Un file `.fable` è uno zip (`fflate`): `manifest.json` e un file `assets/<id>` 
 - **Riferimenti ai file** (`domain/assetRefs.ts`): una funzione per entità (`mapSceneAssets`, `mapUnitAssets`…) visita ogni riferimento a un file e dice cosa diventa. La usano il conteggio degli usi, la cancellazione, l'export e l'import: un riferimento nuovo si aggiunge solo lì.
 - **Hook dei file** in `app/assets/`. Le pagine non leggono mai il database direttamente: lo vieta il lint.
 
+## Incontri e dissolvenza unica (fase 20)
+
+- **Incontro** è il nome delle battaglie preparate (`Encounter`, `kind: 'battle'`): prima si chiamavano scene. Restano nella tabella `scenes`, perché condividono con le scene nome, area, ordine, export e riferimenti ai file.
+- **Area facoltativa.** `areaId` può essere `null` per scene e incontri. Le scene senza area stanno nella Regia sotto "Senza area" (la riga compare solo se ce ne sono); gli incontri senza area solo nella loro sezione. IndexedDB non indicizza `null`: `listScenes(null)` le cerca riga per riga.
+- **Sezione Incontri** (`master/encounters`): tutti gli incontri con la loro area, "Nuovo incontro" e "Prepara". Un incontro legato a un'area compare anche tra le sue scene.
+- **Richiamo rapido** (`stage/EncounterPicker`): dalla Regia, pulsante "Richiama incontro" o tasto I, qualche lettera, Invio. L'incontro è selezionato e preparato, da qualsiasi area; "Inizia battaglia" lo manda in onda.
+- **Eliminare un'area** chiede se eliminare anche le sue scene o tenerle senza area. I suoi incontri restano sempre.
+- **Una sola dissolvenza** per ogni cosa (`fadeSeconds`). In un cambio vale quella di chi entra; se non entra nulla, quella di chi esce. `ShowState.fadeSeconds` dice quanto dura il cambio in corso, quindi il Display non deve calcolarlo. Il motore audio riceve `playMusic(id, { loop, fade })`.
+- **Niente schermata di attesa.** Senza scena né battaglia lo schermo è nero (`programOf` → `black`); durante la preparazione resta la scena.
+- **Migrazioni** (`domain/legacy.ts`, condiviso): Dexie v5, battaglia v10 (la v9 è del branch `phase-17-side-hud`), show v2, protocollo v3, `.fable` v2 che legge anche la v1. Delle tre dissolvenze della musica si tiene l'incrocio, poi l'entrata, poi l'uscita.
+
+Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e tre dissolvenze descrivono le fasi in cui sono nate.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -419,3 +432,4 @@ Un file `.fable` è uno zip (`fflate`): `manifest.json` e un file `assets/<id>` 
 | 16   | Import/export di aree e backup completo                                                                                                                                          | ✅    |
 | 18   | Basi per i nuovi sviluppi: regole del progetto (`CLAUDE.md`), skill, confini tra i livelli nel lint, CI sui branch `feat/**`, test veloci (`vmThreads`)                          | ✅    |
 | 19   | Refactor: riferimenti ai file in un solo punto, libreria divisa per entità, hook dei file nel livello `app`, rimozione del codice morto                                          | ✅    |
+| 20   | Incontri con una sezione propria e area facoltativa, richiamo rapido dalla Regia, scene senza area, duplicazione, dissolvenza unica, via la schermata di attesa                  | ✅    |

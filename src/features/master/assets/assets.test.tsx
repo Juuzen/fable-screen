@@ -100,6 +100,7 @@ describe('asset library', () => {
     await library.saveScene({
       id: 'porto',
       kind: 'battle',
+      fadeSeconds: null,
       areaId: 'area',
       order: 0,
       name: 'Porto',
@@ -117,7 +118,7 @@ describe('asset library', () => {
     expect(await within(row).findByText(/Usato in 1 punto/)).toBeInTheDocument()
     await user.click(within(row).getByRole('button', { name: 'Conferma: elimina' }))
     await waitFor(async () => expect(await library.listAssets()).toEqual([]))
-    expect((await library.listBattleScenes())[0]?.musicAssetId).toBeNull()
+    expect((await library.listEncounters())[0]?.musicAssetId).toBeNull()
   })
 })
 

@@ -1,6 +1,7 @@
+import { useDroppable } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Download, GripVertical, MapPin, Pencil, Plus } from 'lucide-react'
+import { CircleDashed, Download, GripVertical, MapPin, Pencil, Plus } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -14,7 +15,7 @@ import { AssetThumb } from '../assets/AssetThumb'
 import { ExportStatusLine } from '../transfer/ExportStatusLine'
 import { useFableExport } from '../transfer/useFableExport'
 import { dragHandle } from './dragHandle'
-import { areaDragId } from './regiaModel'
+import { areaDragId, NO_AREA } from './regiaModel'
 
 /** Name field for a new area, or for renaming one. Enter saves, Escape cancels. */
 function AreaNameForm({
@@ -97,14 +98,16 @@ function AreaEditor({ area, count, onDone }: { area: Area; count: number; onDone
         {armed ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-rose-200">{t('stage.areas.deleteWarning', { count })}</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" autoFocus onClick={() => void library.deleteArea(area.id, 'keep')}>
+                {t('stage.areas.deleteKeep')}
+              </Button>
               <Button
                 size="sm"
                 variant="danger"
-                autoFocus
-                onClick={() => void library.deleteArea(area.id)}
+                onClick={() => void library.deleteArea(area.id, 'delete')}
               >
-                {t('stage.areas.deleteConfirm')}
+                {t('stage.areas.deleteAll')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setArmed(false)}>
                 {t('library.delete.cancel')}
@@ -213,16 +216,51 @@ function AreaRow({ area, count, open, onAir, onOpen, onEdit }: RowProps) {
   )
 }
 
+/** The scenes in no area, when there are any. A scene dropped here leaves its area. */
+function LooseRow({ count, open, onOpen }: { count: number; open: boolean; onOpen: () => void }) {
+  const { t } = useTranslation()
+  const { setNodeRef, isOver } = useDroppable({ id: areaDragId(NO_AREA) })
+  return (
+    <li
+      ref={setNodeRef}
+      className={`rounded-md transition-colors ${
+        open ? 'bg-indigo-600/20 ring-1 ring-indigo-500/70' : 'hover:bg-slate-800/60'
+      } ${isOver ? 'ring-2 ring-indigo-400' : ''}`}
+    >
+      <button
+        type="button"
+        aria-current={open || undefined}
+        onClick={onOpen}
+        className="flex w-full items-center gap-2.5 rounded-md py-1.5 pr-2 pl-1.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-400"
+      >
+        <span className="flex h-8 w-13 shrink-0 items-center justify-center">
+          <CircleDashed className="h-4 w-4 text-slate-500" aria-hidden="true" />
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-sm font-semibold text-slate-300">
+            {t('stage.areas.none')}
+          </span>
+          <span className="text-xs text-slate-400 tabular-nums">
+            {t('stage.areas.count', { count })}
+          </span>
+        </span>
+      </button>
+    </li>
+  )
+}
+
 type Props = {
   areas: Area[]
   counts: Record<string, number>
+  /** How many scenes are in no area; their row only shows when there are some. */
+  looseCount: number
   openAreaId: string | null
   liveAreaId: string | null
   onOpen: (areaId: string) => void
 }
 
 /** The places of the campaign, in the GM's order. Scenes dragged onto an area move there. */
-export function AreaColumn({ areas, counts, openAreaId, liveAreaId, onOpen }: Props) {
+export function AreaColumn({ areas, counts, looseCount, openAreaId, liveAreaId, onOpen }: Props) {
   const { t } = useTranslation()
   const headingId = useId()
   const [creating, setCreating] = useState(false)
@@ -279,6 +317,13 @@ export function AreaColumn({ areas, counts, openAreaId, liveAreaId, onOpen }: Pr
               onEdit={() => setEditingId(area.id)}
             />
           ),
+        )}
+        {looseCount > 0 && (
+          <LooseRow
+            count={looseCount}
+            open={openAreaId === NO_AREA}
+            onOpen={() => onOpen(NO_AREA)}
+          />
         )}
       </ul>
     </nav>

@@ -14,20 +14,19 @@ const UNMOUNT_FADE_SECONDS = 0.2
 
 /**
  * A scene video with its sound on: once the element exists it plays through the music
- * channel, rising over the scene's fade in; when its layer starts leaving the screen it sinks
- * over the scene's fade out, while the picture crossfades. `fades` null keeps the video muted.
+ * channel, rising over the scene's music fade; when its layer starts leaving the screen it sinks
+ * over the same fade, while the picture crossfades. `fade` null keeps the video muted.
  */
-export function useVideoSound(fades: { fadeIn: number; fadeOut: number } | null) {
+export function useVideoSound(fade: number | null) {
   const engine = useContext(VideoSoundContext)
   const present = useIsPresent()
   const [element, setElement] = useState<HTMLVideoElement | null>(null)
   const sound = useRef<AttachedSound | null>(null)
-  const on = engine !== null && fades !== null
-  const fadeIn = fades?.fadeIn ?? 0
-  const fadeOut = fades?.fadeOut ?? 0
-  // The fade in of the moment the video starts; a later edit does not restart it.
+  const on = engine !== null && fade !== null
+  const seconds = fade ?? 0
+  // The fade of the moment the video starts; a later edit does not restart it.
   const attach = useEffectEvent((to: AudioEngine, video: HTMLVideoElement) =>
-    to.attachElement(video, fadeIn),
+    to.attachElement(video, seconds),
   )
 
   useEffect(() => {
@@ -41,8 +40,8 @@ export function useVideoSound(fades: { fadeIn: number; fadeOut: number } | null)
   }, [on, engine, element])
 
   useEffect(() => {
-    if (!present) sound.current?.release(fadeOut)
-  }, [present, fadeOut])
+    if (!present) sound.current?.release(seconds)
+  }, [present, seconds])
 
   return { on, ref: setElement }
 }

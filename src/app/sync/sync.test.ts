@@ -157,14 +157,14 @@ describe('Master ↔ Display sync', () => {
     expect(screen.received).toEqual([])
   })
 
-  describe('show (protocol v2)', () => {
+  describe('show (since protocol v2)', () => {
     const scene: LiveScene = {
       sceneId: 'porto',
       name: 'Porto',
       media: null,
       texts: [],
-      audio: { assetId: null, fadeInSeconds: 2, fadeOutSeconds: 2, crossfadeSeconds: 2 },
-      transitionSeconds: 1,
+      audio: { assetId: null, fadeSeconds: 2 },
+      fadeSeconds: 1,
     }
 
     it('sends what is on air with every snapshot, and every change of it', () => {

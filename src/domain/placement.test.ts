@@ -13,7 +13,7 @@ import {
   sideBounds,
 } from './placement'
 import {
-  BattleSceneSchema,
+  EncounterSchema,
   enemyLayoutKey,
   partyLayoutKey,
   pruneLayout,
@@ -129,7 +129,7 @@ describe('scene layout', () => {
   })
 
   it('reads older scenes without a layout', () => {
-    const parsed = BattleSceneSchema.parse({
+    const parsed = EncounterSchema.parse({
       id: 's',
       kind: 'battle',
       areaId: 'area',

@@ -4,7 +4,7 @@ import {
   createDefaultPresentation,
   createEmptyBattle,
   sceneCombatants,
-  type BattleScene,
+  type Encounter,
   type BattleState,
   type Combatant,
   type LayoutKey,
@@ -16,7 +16,7 @@ import {
 import { resolveSlots, type Slot } from '@/features/display'
 
 export type PreviewScene = Pick<
-  BattleScene,
+  Encounter,
   'name' | 'partyUnitIds' | 'enemies' | 'backgroundAssetId' | 'layout'
 >
 

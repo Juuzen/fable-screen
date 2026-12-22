@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { library } from '@/app/library/library'
 import { battleStore, showStore } from '@/app/store'
 import {
-  createBattleScene,
+  createEncounter,
   createEmptyBattle,
   createEmptyShow,
   createNarrativeScene,
@@ -40,10 +40,10 @@ describe('Battle scene editor', () => {
   it('prepares a new battle from the Regia and loads it into the Battle page', async () => {
     const user = userEvent.setup()
     const router = renderMaster('/master/stage')
-    await user.click(await screen.findByRole('button', { name: 'Nuova battaglia' }))
-    const editor = await screen.findByRole('article', { name: 'Nuova battaglia' })
+    await user.click(await screen.findByRole('button', { name: 'Nuovo incontro' }))
+    const editor = await screen.findByRole('article', { name: 'Nuovo incontro' })
 
-    const name = within(editor).getByLabelText('Nome della battaglia')
+    const name = within(editor).getByLabelText("Nome dell'incontro")
     expect(name).toHaveFocus()
     await user.clear(name)
     await user.type(name, 'Agguato al porto')
@@ -76,6 +76,7 @@ describe('Battle scene editor', () => {
     await library.saveScene({
       id: 's',
       kind: 'battle',
+      fadeSeconds: null,
       areaId: porto.id,
       order: 0,
       name: 'Bosco',
@@ -96,6 +97,7 @@ describe('Battle scene editor', () => {
     await library.saveScene({
       id: 's',
       kind: 'battle',
+      fadeSeconds: null,
       areaId: porto.id,
       order: 0,
       name: 'Bosco',
@@ -135,7 +137,7 @@ describe('Battle scene editor', () => {
       'enemy',
     )
     await waitFor(async () =>
-      expect((await library.listBattleScenes())[0]?.layout).toEqual({
+      expect((await library.listEncounters())[0]?.layout).toEqual({
         'enemy:gob:2': {
           transform: { x: auto!.x + 10, y: auto!.y, scale: 1.5, rotation: 0 },
           depth: 1,
@@ -151,8 +153,10 @@ describe('Battle scene editor', () => {
     expect(within(editor).getByText(/1 sprite disposto a mano/)).toBeInTheDocument()
 
     await user.click(within(editor).getByRole('button', { name: 'Carica in Battaglia' }))
-    const goblin2 = battleStore.getState().battle.combatants.find((c) => c.name === 'Goblin 2')
-    expect(goblin2).toMatchObject({ placement: { scale: 1.5 }, depth: 1, flipSprite: true })
+    await waitFor(() => {
+      const goblin2 = battleStore.getState().battle.combatants.find((c) => c.name === 'Goblin 2')
+      expect(goblin2).toMatchObject({ placement: { scale: 1.5 }, depth: 1, flipSprite: true })
+    })
   })
 
   it('restores the default layout, keeping the mirroring', async () => {
@@ -160,6 +164,7 @@ describe('Battle scene editor', () => {
     await library.saveScene({
       id: 's',
       kind: 'battle',
+      fadeSeconds: null,
       areaId: porto.id,
       order: 0,
       name: 'Bosco',
@@ -180,7 +185,7 @@ describe('Battle scene editor', () => {
     await user.click(within(editor).getByRole('button', { name: 'Ripristina layout di default' }))
     await user.click(within(editor).getByRole('button', { name: /Conferma: tutti in formazione/ }))
     await waitFor(async () =>
-      expect((await library.listBattleScenes())[0]?.layout).toEqual({
+      expect((await library.listEncounters())[0]?.layout).toEqual({
         'enemy:gob:1': { transform: null, depth: null, flip: true },
       }),
     )
@@ -192,7 +197,7 @@ describe('Narrative scene editor', () => {
   beforeEach(async () => {
     await reset()
     await library.addScene(createNarrativeScene('molo', 'Molo'), porto.id)
-    await library.addScene(createBattleScene('agguato', 'Agguato'), porto.id)
+    await library.addScene(createEncounter('agguato', 'Agguato'), porto.id)
   })
 
   it('saves name and transition by itself and sends the scene on air', async () => {
@@ -210,7 +215,7 @@ describe('Narrative scene editor', () => {
     await waitFor(async () =>
       expect(await library.getScene('molo')).toMatchObject({
         name: "Il molo all'alba",
-        transitionSeconds: 3,
+        fadeSeconds: 3,
       }),
     )
 
@@ -219,7 +224,7 @@ describe('Narrative scene editor', () => {
       expect(showStore.getState().show.live).toMatchObject({
         sceneId: 'molo',
         name: "Il molo all'alba",
-        transitionSeconds: 3,
+        fadeSeconds: 3,
       }),
     )
     expect(within(editor).getByRole('button', { name: 'In onda ora' })).toBeDisabled()
@@ -342,7 +347,7 @@ describe('Narrative scene audio', () => {
     await library.addScene(createNarrativeScene('molo', 'Molo'), porto.id)
   })
 
-  it('picks the music and its fades, shown only once there is something to hear', async () => {
+  it('picks the music and its fade, shown only once there is something to hear', async () => {
     const theme = await library.addAsset({
       name: 'Tema del porto',
       blob: new Blob(['x'], { type: 'audio/ogg' }),
@@ -352,25 +357,19 @@ describe('Narrative scene audio', () => {
     renderMaster('/master/scenes/molo')
     const editor = await screen.findByRole('article', { name: 'Molo' })
     const music = within(editor).getByRole('region', { name: 'Musica' })
-    expect(within(music).queryByLabelText('Entrata')).not.toBeInTheDocument()
+    expect(within(music).queryByLabelText('Dissolvenza della musica')).not.toBeInTheDocument()
 
     await user.click(
       within(music).getByRole('button', { name: 'Musica della scena: scegli dalla libreria' }),
     )
     await user.click(await screen.findByRole('button', { name: 'Tema del porto' }))
-    const fadeIn = await within(music).findByLabelText('Entrata')
-    expect(fadeIn).toHaveDisplayValue('Predefinita (2 s)')
-    await user.selectOptions(fadeIn, '5 s')
-    await user.selectOptions(within(music).getByLabelText('Incrocio'), "Nessuno: una dopo l'altra")
+    const fade = await within(music).findByLabelText('Dissolvenza della musica')
+    expect(fade).toHaveDisplayValue('Predefinita (2 s)')
+    await user.selectOptions(fade, '5 s')
 
     await waitFor(async () =>
       expect(await library.getScene('molo')).toMatchObject({
-        audio: {
-          assetId: theme.id,
-          fadeInSeconds: 5,
-          crossfadeSeconds: 0,
-          fadeOutSeconds: null,
-        },
+        audio: { assetId: theme.id, fadeSeconds: 5 },
       }),
     )
     // No video, no video sound to switch on.
@@ -396,6 +395,6 @@ describe('Narrative scene audio', () => {
       }),
     )
     // The video is heard: its fades can be set.
-    expect(within(editor).getByLabelText('Uscita')).toBeInTheDocument()
+    expect(within(editor).getByLabelText('Dissolvenza della musica')).toBeInTheDocument()
   })
 })

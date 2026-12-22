@@ -2,7 +2,7 @@ import {
   customEffectId,
   customEffectRef,
   enemyLayoutKey,
-  isBattleScene,
+  isEncounter,
   mapSceneAssets,
   mapUnitAssets,
   partyLayoutKey,
@@ -16,7 +16,7 @@ import {
 
 /** The sheets a battle scene puts on the field. */
 export function sceneUnits(scene: Scene): string[] {
-  if (!isBattleScene(scene)) return []
+  if (!isEncounter(scene)) return []
   return [...scene.partyUnitIds, ...scene.enemies.map((e) => e.unitId)]
 }
 
@@ -79,12 +79,11 @@ function remapLayout(layout: SceneLayout, ids: IdMaps): SceneLayout {
   return next
 }
 
-/** null when the scene's area did not come with it. */
-export function remapScene(scene: Scene, id: string, ids: IdMaps): Scene | null {
+/** A scene whose area did not come with it ends up in no area. */
+export function remapScene(scene: Scene, id: string, ids: IdMaps): Scene {
   const areaId = lookup(ids.areas, scene.areaId)
-  if (areaId === null) return null
   const mapped = { ...mapSceneAssets(scene, assetIn(ids)), id, areaId }
-  if (!isBattleScene(mapped)) return mapped
+  if (!isEncounter(mapped)) return mapped
   const partyUnitIds = mapped.partyUnitIds.flatMap((u) => lookup(ids.units, u) ?? [])
   return {
     ...mapped,

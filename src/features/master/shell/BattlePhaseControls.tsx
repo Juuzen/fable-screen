@@ -24,7 +24,7 @@ const OUTCOME_ICONS: Record<OutcomeKind, LucideIcon> = {
 const DANGER_TRIGGER =
   'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md bg-rose-700 px-4 text-sm font-medium text-white transition-colors hover:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400 aria-expanded:bg-rose-600'
 
-/** Two-step "End scene": everyone leaves the field and the players see the waiting screen. */
+/** Two-step "End scene": everyone leaves the field and the players go back to the scene. */
 function EndSceneButton({ quiet = false }: { quiet?: boolean }) {
   const { t } = useTranslation()
   const { dispatch } = useBattleActions()
@@ -53,7 +53,7 @@ function EndSceneButton({ quiet = false }: { quiet?: boolean }) {
         autoFocus
         title={t('master.battle.endSceneHint')}
         onClick={() => {
-          dispatch({ type: 'END_SCENE' })
+          dispatch({ type: 'END_ENCOUNTER' })
           setArmed(false)
         }}
       >
@@ -204,7 +204,7 @@ function EndedControls() {
 /**
  * The battle's lifecycle. Preparation → "Start battle" reveals the enemies; Active → "End
  * battle" puts the outcome banner up (the screen stays as it is); Ended → "End scene" clears
- * the field and shows the waiting screen, or "Resume" goes back to fighting.
+ * the field and gives the screen back to the scene, or "Resume" goes back to fighting.
  */
 export function BattlePhaseControls() {
   const { t } = useTranslation()

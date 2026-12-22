@@ -175,7 +175,8 @@
       "settings": "Settings",
       "shortcut": "Alt+{{n}}",
       "live": "Live",
-      "fonts": "Fonts"
+      "fonts": "Fonts",
+      "encounters": "Encounters"
     },
     "strip": {
       "label": "Battle commands",
@@ -201,7 +202,8 @@
         "help": "Show or hide this list",
         "fullscreen": "Fullscreen, in the Display window",
         "texts": "Show or hide the texts of the scene on air",
-        "text": "Show or hide one text of the scene on air"
+        "text": "Show or hide one text of the scene on air",
+        "encounter": "Recall an encounter"
       }
     },
     "ability": {
@@ -236,8 +238,7 @@
       "flipHint": "For this battle only; the facing saved in the scene does not change."
     },
     "settings": {
-      "title": "Screen settings",
-      "waitingBackground": "Waiting background"
+      "title": "Screen settings"
     },
     "screen": {
       "untitled": "Untitled battle"
@@ -307,7 +308,6 @@
     }
   },
   "display": {
-    "waiting": "Waiting for the battle…",
     "start": "Press to start",
     "startHint": "A click is needed to enable audio on the player screen.",
     "party": "Party",
@@ -433,7 +433,7 @@
   "scenes": {
     "newName": "New scene",
     "fields": {
-      "name": "Battle name",
+      "name": "Encounter name",
       "namePlaceholder": "E.g. Ambush at the docks"
     },
     "sections": {
@@ -545,7 +545,9 @@
     "errors": {
       "name": "A name is required."
     },
-    "deleteAction": "Delete scene"
+    "deleteAction": "Delete scene",
+    "copyName": "{{name}} (copy)",
+    "duplicate": "Duplicate"
   },
   "deploy": {
     "title": "Deploy",
@@ -637,7 +639,7 @@
   },
   "stage": {
     "kind": {
-      "battle": "battle",
+      "battle": "encounter",
       "none": "no picture",
       "video": "video",
       "image": "image"
@@ -658,8 +660,7 @@
       "cover": "Cover",
       "coverHint": "Only you see it, here on the Stage: it never reaches the players.",
       "delete": "Delete area",
-      "deleteWarning": "The area goes with its scenes ({{count}}). A scene on air stays on screen.",
-      "deleteConfirm": "Confirm: delete",
+      "deleteWarning": "What about its scenes ({{count}})? Keep them without an area, or delete them. Encounters always stay in their own section.",
       "count_one": "{{count}} scene",
       "count_other": "{{count}} scenes",
       "onAir": "The scene on air is here",
@@ -668,17 +669,20 @@
       "empty": "An area is a place of the campaign (a harbour, a forest, a city) and holds its scenes. Create the first one to begin.",
       "firstName": "First area",
       "createFirst": "Create the first area",
-      "importInstead": "Have a .fable file? Import it"
+      "importInstead": "Have a .fable file? Import it",
+      "none": "No area",
+      "deleteKeep": "Keep the scenes",
+      "deleteAll": "Delete the scenes too"
     },
     "scenes": {
       "newNarrative": "New scene",
-      "newBattle": "New battle",
+      "newBattle": "New encounter",
       "addNarrative": "New scene",
-      "addBattle": "New battle",
-      "empty": "No scenes in this area yet. Add a scene (a full-screen image, GIF or video) or a battle.",
+      "addBattle": "New encounter",
+      "empty": "No scenes in this area. Add a scene (a full-screen picture, GIF or video) or an encounter.",
       "label": "Scenes of {{area}}",
       "addNarrativeShort": "Scene",
-      "addBattleShort": "Battle"
+      "addBattleShort": "Encounter"
     },
     "preview": {
       "title": "Preview",
@@ -697,7 +701,6 @@
       "blackout": "Blackout",
       "battle": "Battle in progress",
       "ended": "Battle over",
-      "waiting": "Waiting for the battle",
       "show": "What to show",
       "battleShort": "Battle",
       "music": "Music",
@@ -705,13 +708,14 @@
       "videoSound": "Video sound",
       "volumes": "Volumes",
       "blackoutAudio": "Music too",
-      "blackoutAudioHint": "The black screen fades the music out too; effects stay."
+      "blackoutAudioHint": "The black screen fades the music out too; effects stay.",
+      "nothing": "Nothing on air"
     }
   },
   "sceneEditor": {
     "back": "Back to Stage",
     "titleNarrative": "Scene",
-    "titleBattle": "Battle",
+    "titleBattle": "Encounter",
     "area": "Area",
     "missing": "This scene no longer exists.",
     "name": "Scene name",
@@ -721,7 +725,7 @@
     "transition": "Crossfade in",
     "cut": "Hard cut",
     "seconds": "{{seconds}} s",
-    "transitionHint": "How long the change to this scene lasts, from the previous scene or from a battle.",
+    "transitionHint": "How long the change takes when this goes on air, whatever was there before.",
     "liveHint": "Changes reach the player screen at once.",
     "default": "Default ({{value}})",
     "audio": "Music",
@@ -729,12 +733,9 @@
     "musicHint": "Loops while the scene is on air. If the next scene has the same track it carries on without a break; if it has none, it fades out.",
     "videoSound": "Video sound",
     "videoSoundHint": "The video plays its sound along with the music, at the same volumes and with the same fades.",
-    "fadeIn": "Fade in",
-    "crossfade": "Crossfade",
-    "fadeOut": "Fade out",
-    "fadesHint": "Fade in: from silence. Crossfade: how long this track overlaps the previous one; with none, the previous one fades out and then this one starts. Fade out: into silence, when the next scene has no music.",
     "noFade": "None",
-    "noCrossfade": "None: one after the other"
+    "musicFade": "Music fade",
+    "musicFadeHint": "How long the change from the previous music to this one takes. If the next scene has no music, this one fades out over the same time."
   },
   "settings": {
     "intro": "Default picture and music timings of the scenes, backup and transfer of the library and, in the desktop app, the monitor of the player screen.",
@@ -743,11 +744,9 @@
     "transition": "Crossfade between scenes",
     "display": "Player screen",
     "displayHint": "The monitor the player screen opens on, full screen.",
-    "crossfade": "Crossfade between tracks",
-    "fadeIn": "Music fade in",
-    "fadeOut": "Music fade out",
     "music": "Scene music",
-    "musicHint": "They apply to every scene that sets none of its own. The crossfade is how long two tracks overlap; with none, one fades out and then the other starts."
+    "musicHint": "Used by every scene that sets none of its own.",
+    "musicFade": "Music fade"
   },
   "texts": {
     "untitled": "Text without words",
@@ -869,5 +868,17 @@
       "settings": "Sounds and timings are now the backup’s.",
       "open": "Open in the Regia"
     }
+  },
+  "encounters": {
+    "intro": "Battles ready to run. An encounter can belong to an area, and then it also shows in the Regia among its scenes, or stand alone: recall it from the Regia with the I key.",
+    "empty": "No encounters yet. Create one: choose who fights, the background and the music.",
+    "none": "No encounter ready.",
+    "goCreate": "Create one",
+    "search": "Find an encounter",
+    "noMatch": "No encounter with this name.",
+    "recall": "Recall encounter",
+    "recallHint": "Recall an encounter (I key)",
+    "back": "Back to encounters",
+    "delete": "Delete encounter"
   }
 }

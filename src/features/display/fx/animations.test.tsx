@@ -2,12 +2,8 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { AnimatePresence } from 'motion/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { createEmptyBattle, type BattleState } from '@/domain'
-
-import { demoBattle } from '../demo/demoBattle'
 import { AnimatedNumber } from '../hud/AnimatedNumber'
 import { ResourceGauge } from '../hud/ResourceGauge'
-import { PlayerScreen } from '../scene/PlayerScreen'
 import type { Fx } from './fx'
 import { FxContext } from './fxContext'
 import { FloatingTextLayer } from './FloatingTextLayer'
@@ -195,21 +191,5 @@ describe('AnimatedNumber', () => {
     expect(container).toHaveTextContent('48')
     rerender(<AnimatedNumber value={12} />)
     await waitFor(() => expect(container).toHaveTextContent('12'))
-  })
-})
-
-describe('PlayerScreen transitions', () => {
-  it('fades from the waiting screen to the battle and back', async () => {
-    const preparing: BattleState = { ...createEmptyBattle(), phase: 'preparation' }
-    const { rerender } = render(<PlayerScreen battle={preparing} />)
-    expect(screen.getByTestId('screen-waiting')).toBeInTheDocument()
-
-    rerender(<PlayerScreen battle={demoBattle} />)
-    expect(await screen.findByTestId('screen-battle')).toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByTestId('screen-waiting')).not.toBeInTheDocument())
-
-    rerender(<PlayerScreen battle={preparing} />)
-    expect(await screen.findByTestId('screen-waiting')).toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByTestId('screen-battle')).not.toBeInTheDocument())
   })
 })

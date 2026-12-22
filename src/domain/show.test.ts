@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { classifyFile, fitsRole } from './asset'
-import { createBattleScene, createNarrativeScene, SceneSchema, type NarrativeScene } from './scene'
+import { createEncounter, createNarrativeScene, SceneSchema, type NarrativeScene } from './scene'
 import {
   applyShowCommand,
   createEmptyShow,
@@ -31,14 +31,14 @@ const onAir = (scene = live()): ShowState =>
 describe('scenes', () => {
   it('are narrative or battle, told apart by kind', () => {
     expect(SceneSchema.parse(narrative()).kind).toBe('narrative')
-    expect(SceneSchema.parse({ ...createBattleScene('agguato', 'Agguato'), ...placed }).kind).toBe(
+    expect(SceneSchema.parse({ ...createEncounter('agguato', 'Agguato'), ...placed }).kind).toBe(
       'battle',
     )
     expect(SceneSchema.safeParse({ ...narrative(), kind: 'cutscene' }).success).toBe(false)
   })
 
   it('keep their rules: a party member joins a battle once, text ids are unique', () => {
-    const battle = { ...createBattleScene('agguato', 'Agguato'), ...placed }
+    const battle = { ...createEncounter('agguato', 'Agguato'), ...placed }
     expect(SceneSchema.safeParse({ ...battle, partyUnitIds: ['lyra', 'lyra'] }).success).toBe(false)
     expect(SceneSchema.safeParse(narrative({ texts: [title, title] })).success).toBe(false)
   })
@@ -54,8 +54,8 @@ describe('scenes', () => {
 describe('resolveLiveScene', () => {
   it('fills the timings the scene leaves to the defaults', () => {
     const scene = narrative({
-      audio: { assetId: 'tema', fadeInSeconds: 0, fadeOutSeconds: null, crossfadeSeconds: 5 },
-      transitionSeconds: null,
+      audio: { assetId: 'tema', fadeSeconds: 0 },
+      fadeSeconds: null,
     })
     expect(resolveLiveScene(scene, DEFAULT_SHOW_DEFAULTS)).toEqual({
       sceneId: 'molo',
@@ -63,8 +63,8 @@ describe('resolveLiveScene', () => {
       media: null,
       texts: [],
       // 0 is the scene's own choice (no fade), not a missing value.
-      audio: { assetId: 'tema', fadeInSeconds: 0, fadeOutSeconds: 2, crossfadeSeconds: 5 },
-      transitionSeconds: 1,
+      audio: { assetId: 'tema', fadeSeconds: 0 },
+      fadeSeconds: 1,
     })
   })
 })
@@ -192,5 +192,24 @@ describe('fonts', () => {
     expect(fitsRole('font', 'font')).toBe(true)
     expect(fitsRole('font', 'art')).toBe(false)
     expect(fitsRole('image', 'font')).toBe(false)
+  })
+})
+
+describe('how long a change of picture lasts', () => {
+  it('is the fade of what comes in, both ways', () => {
+    const scene = { ...onAir().live!, fadeSeconds: 4 }
+    const shown = applyShowCommand(createEmptyShow(), { type: 'GO_LIVE', scene })
+    expect(shown.fadeSeconds).toBe(4)
+    const fighting = applyShowCommand(shown, { type: 'ENTER_BATTLE', fadeSeconds: 0.5 })
+    expect(fighting.fadeSeconds).toBe(0.5)
+    expect(applyShowCommand(fighting, { type: 'EXIT_BATTLE' }).fadeSeconds).toBe(4)
+  })
+
+  it('is the fade of the battle itself when nothing follows it', () => {
+    const fighting = applyShowCommand(createEmptyShow(), { type: 'ENTER_BATTLE', fadeSeconds: 3 })
+    expect(applyShowCommand(fighting, { type: 'EXIT_BATTLE' })).toMatchObject({
+      live: null,
+      fadeSeconds: 3,
+    })
   })
 })

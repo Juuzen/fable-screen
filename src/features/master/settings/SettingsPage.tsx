@@ -6,7 +6,7 @@ import { desktopBridge } from '@/app/platform/desktop'
 import type { ShowDefaults } from '@/domain'
 
 import { LibraryBlock } from '../assets/LibraryPage'
-import { FADE_CHOICES, TRANSITION_CHOICES } from '../scenes/secondsChoices'
+import { FADE_CHOICES, PICTURE_FADE_CHOICES } from '../scenes/secondsChoices'
 import { SecondsSelect } from '../scenes/SecondsSelect'
 import { MonitorPicker } from '../shell/DesktopControls'
 import { TransferBlock } from '../transfer/TransferBlock'
@@ -32,25 +32,13 @@ function SceneDefaults({ part }: { part: 'picture' | 'music' }) {
   if (part === 'picture') {
     return (
       <div className="max-w-xs">
-        {field(
-          'transitionSeconds',
-          t('settings.transition'),
-          t('sceneEditor.cut'),
-          TRANSITION_CHOICES,
-        )}
+        {field('fadeSeconds', t('settings.transition'), t('sceneEditor.cut'), PICTURE_FADE_CHOICES)}
       </div>
     )
   }
   return (
-    <div className="grid max-w-3xl gap-4 sm:grid-cols-3">
-      {field('fadeInSeconds', t('settings.fadeIn'), t('sceneEditor.noFade'), FADE_CHOICES)}
-      {field(
-        'crossfadeSeconds',
-        t('settings.crossfade'),
-        t('sceneEditor.noCrossfade'),
-        FADE_CHOICES,
-      )}
-      {field('fadeOutSeconds', t('settings.fadeOut'), t('sceneEditor.noFade'), FADE_CHOICES)}
+    <div className="max-w-xs">
+      {field('musicFadeSeconds', t('settings.musicFade'), t('sceneEditor.noFade'), FADE_CHOICES)}
     </div>
   )
 }

@@ -90,7 +90,7 @@ function setup() {
 }
 
 const flush = () => vi.advanceTimersByTimeAsync(0)
-const timings = { fadeIn: 2, fadeOut: 3, crossfade: 4 }
+const slow = { fade: 3 }
 
 describe('audio engine: scene music', () => {
   beforeEach(() => {
@@ -100,31 +100,31 @@ describe('audio engine: scene music', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('rises from silence over the fade in', async () => {
+  it('rises from silence over its fade', async () => {
     const { engine, elements, trackGain } = setup()
-    engine.playMusic('a', timings)
+    engine.playMusic('a', slow)
     await flush()
     expect(elements).toHaveLength(1)
     expect(elements[0]!.loop).toBe(true)
     expect(elements[0]!.play).toHaveBeenCalled()
-    expect(trackGain(0).lastRamp).toEqual(['ramp', 1, 12])
+    expect(trackGain(0).lastRamp).toEqual(['ramp', 1, 13])
   })
 
-  it('sinks into silence over the fade out of the track that leaves', async () => {
+  it('sinks into silence over its own fade', async () => {
     const { engine, elements, trackGain } = setup()
-    engine.playMusic('a', timings)
+    engine.playMusic('a', slow)
     await flush()
-    engine.playMusic(null, { fadeIn: 9, fadeOut: 9, crossfade: 9 })
+    engine.playMusic(null, { fade: 9 })
     expect(trackGain(0).lastRamp).toEqual(['ramp', 0, 13])
     await vi.advanceTimersByTimeAsync(3100)
     expect(elements[0]!.pause).toHaveBeenCalled()
   })
 
-  it('overlaps two tracks for the crossfade', async () => {
+  it('one track gives way to another over the fade of the one coming in', async () => {
     const { engine, elements, trackGain } = setup()
-    engine.playMusic('a', timings)
+    engine.playMusic('a', slow)
     await flush()
-    engine.playMusic('b', timings)
+    engine.playMusic('b', { fade: 4 })
     await flush()
     expect(elements).toHaveLength(2)
     expect(trackGain(0).lastRamp).toEqual(['ramp', 0, 14])
@@ -132,26 +132,21 @@ describe('audio engine: scene music', () => {
     expect(elements[1]!.play).toHaveBeenCalled()
   })
 
-  it('with no crossfade, the old track fades out, then the new one fades in', async () => {
-    const { engine, elements, trackGain } = setup()
-    engine.playMusic('a', timings)
+  it('a fade of 0 is a cut', async () => {
+    const { engine, trackGain } = setup()
+    engine.playMusic('a', slow)
     await flush()
-    engine.playMusic('b', { ...timings, crossfade: 0 })
+    engine.playMusic('b', { fade: 0 })
     await flush()
-    expect(trackGain(0).lastRamp).toEqual(['ramp', 0, 13])
-    // Silent until the old one is gone (at 13 s), then 2 s of fade in.
-    expect(trackGain(1).events).toContainEqual(['set', 0, 13])
-    expect(trackGain(1).lastRamp).toEqual(['ramp', 1, 15])
-    expect(elements[1]!.play).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(3000)
-    expect(elements[1]!.play).toHaveBeenCalled()
+    expect(trackGain(0).events.at(-1)).toEqual(['set', 0, 10])
+    expect(trackGain(1).events.at(-1)).toEqual(['set', 1, 10])
   })
 
-  it('keeps the same track playing, taking on the new fade out', async () => {
+  it('keeps the same track playing, taking on the new fade', async () => {
     const { engine, elements, trackGain } = setup()
-    engine.playMusic('a', timings)
+    engine.playMusic('a', slow)
     await flush()
-    engine.playMusic('a', { ...timings, fadeOut: 6 })
+    engine.playMusic('a', { fade: 6 })
     await flush()
     expect(elements).toHaveLength(1)
     engine.playMusic(null)
@@ -160,12 +155,12 @@ describe('audio engine: scene music', () => {
 
   it('ignores a file that finishes loading after the music moved on', async () => {
     const { engine, elements } = setup()
-    engine.playMusic('a', timings)
-    engine.playMusic('b', timings)
+    engine.playMusic('a', slow)
+    engine.playMusic('b', slow)
     await flush()
     expect(elements).toHaveLength(1)
     engine.playMusic(null)
-    engine.playMusic('c', timings)
+    engine.playMusic('c', slow)
     engine.playMusic(null)
     await flush()
     expect(elements).toHaveLength(1)

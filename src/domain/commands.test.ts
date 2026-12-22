@@ -283,7 +283,7 @@ describe('applyCommand', () => {
       expect(run(started.state, { type: 'START_BATTLE' }).events).toEqual([])
     })
 
-    it('END_BATTLE puts the outcome up and keeps the field; END_SCENE goes back to preparation', () => {
+    it('END_BATTLE puts the outcome up and keeps the field; END_ENCOUNTER goes back to preparation', () => {
       const started = run(battleWith(), { type: 'START_BATTLE' }).state
       const ended = run(started, {
         type: 'END_BATTLE',
@@ -298,7 +298,7 @@ describe('applyCommand', () => {
       // Not a second start: an ended battle goes on with RESUME_BATTLE.
       expect(run(ended.state, { type: 'START_BATTLE' }).state.phase).toBe('ended')
 
-      const scene = run(ended.state, { type: 'END_SCENE' }).state
+      const scene = run(ended.state, { type: 'END_ENCOUNTER' }).state
       expect(scene.phase).toBe('preparation')
       expect(scene.outcome).toBeNull()
       expect(scene.combatants).toEqual([])
@@ -413,17 +413,19 @@ describe('applyCommand', () => {
     })
   })
 
-  it('END_SCENE empties the field, clears the scene and resets enemy visibility', () => {
+  it('END_ENCOUNTER empties the field, clears the scene and resets enemy visibility', () => {
     const prepared = run(battleWith(), {
       type: 'SET_PRESENTATION',
       changes: { revealAllEnemyStats: true, enemyPanel: { visible: true } },
     }).state
-    const { state, events } = run(prepared, { type: 'END_SCENE' })
+    const { state, events } = run(prepared, { type: 'END_ENCOUNTER' })
     expect(state.combatants).toEqual([])
     expect(state.name).toBe('')
     expect(state.backgroundAssetId).toBeNull()
     expect(state.presentation.revealAllEnemyStats).toBe(false)
     expect(state.presentation.enemyPanel.visible).toBe(false)
-    expect(events).toEqual([{ type: 'SCENE_ENDED', removedIds: ['hero', 'mage', 'gob1', 'gob2'] }])
+    expect(events).toEqual([
+      { type: 'ENCOUNTER_ENDED', removedIds: ['hero', 'mage', 'gob1', 'gob2'] },
+    ])
   })
 })

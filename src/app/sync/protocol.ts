@@ -3,8 +3,8 @@ import { z } from 'zod'
 import { BattleStateSchema, ShowStateSchema, type BattleEvent } from '@/domain'
 
 export { SYNC_CHANNEL_NAME } from '@/shared/lib/storageKeys'
-/** v2 (phase 11): STATE carries what is on air (`show`) next to the battle. */
-export const PROTOCOL_VERSION = 2
+/** v3 (phase 20): single fades; the show says how long a change of picture lasts. */
+export const PROTOCOL_VERSION = 3
 
 const version = z.literal(PROTOCOL_VERSION)
 const displayId = z.string().min(1)

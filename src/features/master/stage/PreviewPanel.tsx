@@ -10,7 +10,7 @@ import { useBattleActions, useBattleStore, useShowStore } from '@/app/store'
 import {
   DEFAULT_SHOW_DEFAULTS,
   resolveLiveScene,
-  type BattleScene,
+  type Encounter,
   type NarrativeScene as NarrativeSceneData,
   type Scene,
   type Unit,
@@ -60,9 +60,9 @@ function NarrativePreview({ scene }: { scene: NarrativeSceneData }) {
         </ScaledStage>
       </div>
       <SceneFacts scene={scene}>
-        {snapshot.transitionSeconds === 0
+        {snapshot.fadeSeconds === 0
           ? t('stage.preview.cut')
-          : t('stage.preview.transition', { seconds: snapshot.transitionSeconds })}
+          : t('stage.preview.transition', { seconds: snapshot.fadeSeconds })}
       </SceneFacts>
       <Button
         variant="primary"
@@ -82,8 +82,8 @@ function NarrativePreview({ scene }: { scene: NarrativeSceneData }) {
   )
 }
 
-/** A battle scene: its field as it will look once it starts, and the way to prepare it. */
-function BattlePreview({ scene }: { scene: BattleScene }) {
+/** An encounter: its field as it will look once it starts, and the way to prepare it. */
+function BattlePreview({ scene }: { scene: Encounter }) {
   const { t } = useTranslation()
   const party = useUnits('party')
   const bestiary = useUnits('enemy')

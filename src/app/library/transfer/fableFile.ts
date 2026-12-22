@@ -9,13 +9,15 @@ import {
   ShowDefaultsSchema,
   SoundSettingsSchema,
   UnitSchema,
+  upgradeScene,
+  upgradeShowDefaults,
 } from '@/domain'
 
 /** Extension of the files the app exports: a zip with a manifest and the files. */
 export const FABLE_EXTENSION = '.fable'
 export const FABLE_FORMAT = 'fable-screen'
 /** Bumped when the manifest changes in a way older apps cannot read. */
-export const FABLE_VERSION = 1
+export const FABLE_VERSION = 2
 
 const MANIFEST = 'manifest.json'
 const ASSET_DIR = 'assets/'
@@ -66,6 +68,18 @@ export function packFable(
   return zipSync(entries)
 }
 
+/** v1 (phase 16): three music fades and a transition, now one fade each. */
+function upgradeManifest(json: unknown, version: unknown): unknown {
+  if (version !== 1) return json
+  const old = json as { scenes?: unknown; settings?: { show?: unknown } | null }
+  return {
+    ...old,
+    version: FABLE_VERSION,
+    scenes: Array.isArray(old.scenes) ? old.scenes.map(upgradeScene) : old.scenes,
+    settings: old.settings && { ...old.settings, show: upgradeShowDefaults(old.settings.show) },
+  }
+}
+
 export type FableContents = { manifest: FableManifest; files: Map<string, Uint8Array> }
 
 /** Reads and checks a .fable file; throws a FableFileError saying what is wrong with it. */
@@ -90,7 +104,7 @@ export function unpackFable(bytes: Uint8Array): FableContents {
   if (typeof head.version === 'number' && head.version > FABLE_VERSION) {
     throw new FableFileError('newer')
   }
-  const parsed = FableManifestSchema.safeParse(json)
+  const parsed = FableManifestSchema.safeParse(upgradeManifest(json, head.version))
   if (!parsed.success) throw new FableFileError('invalid', parsed.error)
 
   const files = new Map<string, Uint8Array>()

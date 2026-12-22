@@ -20,8 +20,8 @@ import { TextField, Toggle } from '@/shared/ui/fields'
 import { AssetPicker } from '../assets/AssetPicker'
 import { useAutosave } from '../library/useAutosave'
 import { SaveIndicator } from '../library/SaveIndicator'
-import { DeleteSceneButton } from './DeleteSceneButton'
-import { FADE_CHOICES, TRANSITION_CHOICES } from './secondsChoices'
+import { SceneActions } from './SceneActions'
+import { FADE_CHOICES, PICTURE_FADE_CHOICES } from './secondsChoices'
 import { SecondsSelect } from './SecondsSelect'
 import { TextsSection } from './texts/TextsSection'
 import { TextStage } from './texts/TextStage'
@@ -34,7 +34,7 @@ type Props = {
 
 /**
  * A narrative scene: its name, its picture (image, animated GIF or looping video), how it
- * crossfades in, its texts and its music with its fades. Saves by itself; the stage beside it
+ * crossfades in, its texts and its music with its fade. Saves by itself; the stage beside it
  * is what the players would see, and where the texts are placed.
  */
 export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props) {
@@ -43,7 +43,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
   const [draft, setDraft] = useState(() => ({
     name: scene.name,
     media: scene.media,
-    transitionSeconds: scene.transitionSeconds,
+    fadeSeconds: scene.fadeSeconds,
     audio: scene.audio,
     texts: scene.texts,
   }))
@@ -66,7 +66,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
   }
   const isVideo = useAssetMeta(draft.media?.assetId ?? null)?.kind === 'video'
   const videoSound = isVideo && (draft.media?.videoAudio ?? false)
-  // Fades only matter when there is something to hear.
+  // The fade only matters when there is something to hear.
   const audible = draft.audio.assetId !== null || videoSound
 
   const parsed = NarrativeSceneSchema.safeParse({ ...scene, ...draft, updatedAt: 0 })
@@ -116,11 +116,11 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
         <section className="flex flex-col gap-2 border-t border-slate-800 pt-6">
           <SecondsSelect
             label={t('sceneEditor.transition')}
-            value={draft.transitionSeconds}
-            onChange={(transitionSeconds) => set({ transitionSeconds })}
-            choices={TRANSITION_CHOICES}
+            value={draft.fadeSeconds}
+            onChange={(fadeSeconds) => set({ fadeSeconds })}
+            choices={PICTURE_FADE_CHOICES}
             zeroLabel={t('sceneEditor.cut')}
-            defaultSeconds={defaults.transitionSeconds}
+            defaultSeconds={defaults.fadeSeconds}
             className="max-w-xs"
           />
           <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.transitionHint')}</p>
@@ -162,40 +162,23 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
           )}
           {audible && (
             <div className="flex flex-col gap-2">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <SecondsSelect
-                  label={t('sceneEditor.fadeIn')}
-                  value={draft.audio.fadeInSeconds}
-                  onChange={(fadeInSeconds) => setAudio({ fadeInSeconds })}
-                  choices={FADE_CHOICES}
-                  zeroLabel={t('sceneEditor.noFade')}
-                  defaultSeconds={defaults.fadeInSeconds}
-                />
-                <SecondsSelect
-                  label={t('sceneEditor.crossfade')}
-                  value={draft.audio.crossfadeSeconds}
-                  onChange={(crossfadeSeconds) => setAudio({ crossfadeSeconds })}
-                  choices={FADE_CHOICES}
-                  zeroLabel={t('sceneEditor.noCrossfade')}
-                  defaultSeconds={defaults.crossfadeSeconds}
-                />
-                <SecondsSelect
-                  label={t('sceneEditor.fadeOut')}
-                  value={draft.audio.fadeOutSeconds}
-                  onChange={(fadeOutSeconds) => setAudio({ fadeOutSeconds })}
-                  choices={FADE_CHOICES}
-                  zeroLabel={t('sceneEditor.noFade')}
-                  defaultSeconds={defaults.fadeOutSeconds}
-                />
-              </div>
-              <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.fadesHint')}</p>
+              <SecondsSelect
+                label={t('sceneEditor.musicFade')}
+                value={draft.audio.fadeSeconds}
+                onChange={(fadeSeconds) => setAudio({ fadeSeconds })}
+                choices={FADE_CHOICES}
+                zeroLabel={t('sceneEditor.noFade')}
+                defaultSeconds={defaults.musicFadeSeconds}
+                className="max-w-xs"
+              />
+              <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.musicFadeHint')}</p>
             </div>
           )}
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
           <SaveIndicator status={status} />
-          <DeleteSceneButton scene={scene} onDeleted={onDeleted} />
+          <SceneActions scene={scene} onDeleted={onDeleted} />
         </footer>
       </div>
 

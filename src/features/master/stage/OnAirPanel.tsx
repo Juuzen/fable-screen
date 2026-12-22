@@ -20,9 +20,10 @@ function useOnAirStatus(): string {
   const phase = useBattleStore((s) => s.battle.phase)
   if (show.blackout.on) return t('stage.onAir.blackout')
   if (show.mode === 'scene' && show.live) return show.live.name
-  if (phase === 'active') return t('stage.onAir.battle')
-  if (phase === 'ended') return t('stage.onAir.ended')
-  return t('stage.onAir.waiting')
+  if (show.mode === 'battle') {
+    return t(phase === 'ended' ? 'stage.onAir.ended' : 'stage.onAir.battle')
+  }
+  return t('stage.onAir.nothing')
 }
 
 /**
@@ -32,6 +33,7 @@ function useOnAirStatus(): string {
 function ProgramSwitch() {
   const { t } = useTranslation()
   const phase = useBattleStore((s) => s.battle.phase)
+  const fade = useBattleStore((s) => s.battle.fadeSeconds)
   const live = useShowStore((s) => s.show.live)
   const mode = useShowStore((s) => s.show.mode)
   const dispatch = useShowStore((s) => s.dispatch)
@@ -53,7 +55,7 @@ function ProgramSwitch() {
     <div role="group" aria-label={t('stage.onAir.show')} className="flex gap-1.5">
       {option(mode === 'scene', live.name, () => dispatch({ type: 'EXIT_BATTLE' }))}
       {option(mode === 'battle', t('stage.onAir.battleShort'), () =>
-        dispatch({ type: 'ENTER_BATTLE' }),
+        dispatch({ type: 'ENTER_BATTLE', fadeSeconds: fade ?? undefined }),
       )}
     </div>
   )

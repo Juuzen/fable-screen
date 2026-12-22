@@ -2,13 +2,13 @@ import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { loadSceneIntoBattle } from '@/app/library/loadScene'
+import { loadEncounter } from '@/app/library/loadScene'
 import { useBattleStore } from '@/app/store'
-import type { BattleScene } from '@/domain'
+import type { Encounter } from '@/domain'
 import { Button } from '@/shared/ui/Button'
 
 type Props = {
-  scene: BattleScene
+  scene: Encounter
   /** Visible text; defaults to "Carica in Battaglia". */
   label?: string
   /** Primary on the scene's own page; secondary in lists, where many sit side by side. */
@@ -28,7 +28,7 @@ export function LoadSceneButton({ scene, label, variant = 'primary', onLoaded }:
 
   const load = async () => {
     setBusy(true)
-    const { ok, missing } = await loadSceneIntoBattle(scene)
+    const { ok, missing } = await loadEncounter(scene)
     setBusy(false)
     setArmed(false)
     if (ok) onLoaded?.(missing)

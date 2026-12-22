@@ -31,14 +31,13 @@ export function playUpdateSounds(events: BattleEvent[]) {
 
 /**
  * The sound of what is on air: volumes and mute (the battle's audio settings) at once, the
- * music of the program (see programMusic) with its fades, and the blackout taking the music
+ * music of the program (see programMusic) with its fade, and the blackout taking the music
  * with it when the GM asked so. Scene videos with sound join through VideoSoundContext.
  */
 export function useProgramAudio(battle: BattleState | null, show: ShowState | null = null) {
   const audio = battle?.presentation.audio
   const sounds = useLibraryFeed((s) => s.sounds)
-  const { assetId: track, loop, timings } = programMusic(show, battle, sounds)
-  const { fadeIn, fadeOut, crossfade } = timings
+  const { assetId: track, loop, fade } = programMusic(show, battle, sounds)
   const silenced = isSilenced(show)
   const music = audio?.musicVolume
   const sfx = audio?.sfxVolume
@@ -50,8 +49,8 @@ export function useProgramAudio(battle: BattleState | null, show: ShowState | nu
   }, [music, sfx, muted])
 
   useEffect(() => {
-    displayAudio()?.playMusic(track, { loop, fadeIn, fadeOut, crossfade })
-  }, [track, loop, fadeIn, fadeOut, crossfade])
+    displayAudio()?.playMusic(track, { loop, fade })
+  }, [track, loop, fade])
 
   useEffect(() => {
     displayAudio()?.setSilenced(silenced, BLACKOUT_FADE_SECONDS)

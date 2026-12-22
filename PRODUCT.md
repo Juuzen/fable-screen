@@ -33,7 +33,7 @@ Una regia per il tavolo da gioco: scene, musica e testi mandati in onda con un c
 ## Capabilities and Constraints
 
 - Regole tracciate: PV, PM, Crisi (`0 < PV ≤ floor(PV max / 2)`), KO. Status (Lento, Confuso, Debole, Scosso, Furente, Avvelenato) solo visivi. PI e turni non gestiti: il GM sceglie chi agisce.
-- Fasi di battaglia: In preparazione (schermata di attesa, nessun combattente ai giocatori) → In corso → Terminata (banner dell'esito) → Termina scena.
+- Fasi di battaglia: In preparazione (i giocatori vedono ancora la scena in onda) → In corso → Terminata (banner dell'esito) → Termina incontro.
 - Informazioni sui nemici: nome, status, Crisi/KO sempre visibili; PV/PM solo se rivelati dal GM. Finestra nemici manuale o automatica.
 - Azioni coreografate (avanzata, carica, effetto, impatto, ritorno) con effetti integrati (taglio, impatto, fuoco, ghiaccio, tuono, luce, ombra) oppure senza effetto grafico. Ogni bersaglio ha il proprio esito (PV, PM, status aggiunti o tolti). Il GM può agire anche senza attore (trappole, pozioni, correzioni): banner e numeri, nessun movimento.
 - Salvataggio in `localStorage` versionato. Nessun annulla: le operazioni distruttive chiedono conferma e ogni valore si corregge con un'azione del GM.

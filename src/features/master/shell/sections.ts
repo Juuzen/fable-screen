@@ -1,4 +1,5 @@
 import {
+  BookOpenText,
   Clapperboard,
   Film,
   Music,
@@ -11,18 +12,19 @@ import {
 } from 'lucide-react'
 
 export type SectionId =
-  'stage' | 'battle' | 'party' | 'enemies' | 'audio' | 'video' | 'fonts' | 'settings'
+  'stage' | 'battle' | 'encounters' | 'party' | 'enemies' | 'audio' | 'video' | 'fonts' | 'settings'
 export type SectionGroup = 'live' | 'prep' | 'library' | 'system'
 
 export type Section = { id: SectionId; group: SectionGroup; icon: LucideIcon }
 
 /**
- * Sidebar order, which is also the Alt+1…8 order. Split by time: live (the scenes on air, the
+ * Sidebar order, which is also the Alt+1…9 order. Split by time: live (the scenes on air, the
  * battle), preparation, library, and the app's own settings.
  */
 export const SECTIONS: readonly Section[] = [
   { id: 'stage', group: 'live', icon: Clapperboard },
   { id: 'battle', group: 'live', icon: Swords },
+  { id: 'encounters', group: 'prep', icon: BookOpenText },
   { id: 'party', group: 'prep', icon: Users },
   { id: 'enemies', group: 'prep', icon: Skull },
   { id: 'audio', group: 'library', icon: Music },

@@ -9,7 +9,6 @@ import { Button } from '@/shared/ui/Button'
 import { NumberField, Toggle } from '@/shared/ui/fields'
 import { Popover } from '@/shared/ui/Popover'
 
-import { AssetPicker } from '../assets/AssetPicker'
 import { LiveAudio, MuteButton } from './LiveAudio'
 
 /** Seconds field that commits on blur / Enter, so typing doesn't spam the player screen. */
@@ -103,17 +102,6 @@ function ScreenSettings() {
             dispatch({ type: 'SET_PRESENTATION', changes: { revealAllEnemyStats } })
           }
         />
-        <div className="border-t border-slate-800 pt-4">
-          <AssetPicker
-            role="background"
-            size="sm"
-            label={t('master.settings.waitingBackground')}
-            value={presentation.waitingBackgroundAssetId}
-            onChange={(waitingBackgroundAssetId) =>
-              dispatch({ type: 'SET_PRESENTATION', changes: { waitingBackgroundAssetId } })
-            }
-          />
-        </div>
       </div>
     </Popover>
   )

@@ -56,7 +56,7 @@ describe('the screen follows the battle', () => {
     // The outcome banner is part of the battle: the screen stays on it.
     expect(show.getState().show.mode).toBe('battle')
 
-    battle.getState().dispatch({ type: 'END_SCENE' })
+    battle.getState().dispatch({ type: 'END_ENCOUNTER' })
     expect(show.getState().show).toMatchObject({ mode: 'scene', live: { sceneId: 'molo' } })
     stop()
   })

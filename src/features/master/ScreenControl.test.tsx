@@ -196,9 +196,7 @@ describe('Screen Control', () => {
       expect(screen.getByTestId('battle-phase')).toHaveAttribute('data-phase', 'preparation')
       expect(screen.getByText('Nascosti ai giocatori')).toBeInTheDocument()
       const preview = screen.getByRole('region', { name: 'Schermo giocatori' })
-      expect(within(preview).getByTestId('waiting-screen')).toHaveTextContent(
-        'In attesa della battaglia…',
-      )
+      expect(within(preview).getByTestId('program-black')).toBeInTheDocument()
       expect(within(preview).queryByTestId('party-slot-hero')).not.toBeInTheDocument()
 
       await user.click(screen.getByRole('button', { name: 'Inizia battaglia' }))
@@ -338,7 +336,7 @@ describe('Screen Control', () => {
       const user = setup()
       const preview = screen.getByRole('region', { name: 'Schermo giocatori' })
       await user.click(within(preview).getByRole('button', { name: 'Riduci' }))
-      expect(within(preview).queryByTestId('waiting-screen')).not.toBeInTheDocument()
+      expect(within(preview).queryByTestId('program-battle')).not.toBeInTheDocument()
       await user.click(within(preview).getByRole('button', { name: 'Espandi' }))
 
       const bar = within(preview).getByRole('button', { name: "Sposta l'anteprima" })

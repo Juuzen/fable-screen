@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { library } from '@/app/library/library'
 import { battleStore, showStore } from '@/app/store'
 import {
-  createBattleScene,
+  createEncounter,
   createEmptyBattle,
   createEmptyShow,
   createNarrativeScene,
@@ -27,7 +27,7 @@ async function seed() {
   foresta = await library.createArea('Foresta')
   await library.addScene(createNarrativeScene('molo', 'Molo'), porto.id)
   await library.addScene(createNarrativeScene('taverna', 'Taverna'), porto.id)
-  const agguato = createBattleScene('agguato', 'Agguato')
+  const agguato = createEncounter('agguato', 'Agguato')
   if (agguato.kind === 'battle') agguato.enemies = [{ unitId: 'gob', count: 2 }]
   await library.addScene(agguato, porto.id)
   await library.addScene(createNarrativeScene('radura', 'Radura'), foresta.id)
@@ -183,9 +183,39 @@ describe('Regia', () => {
 
     await user.click(within(areas).getByRole('button', { name: 'Modifica Foresta' }))
     await user.click(within(areas).getByRole('button', { name: 'Elimina area' }))
-    await user.click(within(areas).getByRole('button', { name: 'Conferma: elimina' }))
+    await user.click(within(areas).getByRole('button', { name: 'Elimina anche le scene' }))
     await waitFor(async () => expect(await library.listAreas()).toHaveLength(1))
     expect(await library.getScene('radura')).toBeUndefined()
+  })
+
+  it('keeps the scenes of a deleted area under "Senza area"', async () => {
+    const user = userEvent.setup()
+    renderMaster('/master/stage')
+    const areas = await screen.findByRole('navigation', { name: 'Aree' })
+    expect(within(areas).queryByRole('button', { name: /^Senza area/ })).not.toBeInTheDocument()
+    await user.click(await within(areas).findByRole('button', { name: 'Modifica Foresta' }))
+    await user.click(within(areas).getByRole('button', { name: 'Elimina area' }))
+    await user.click(within(areas).getByRole('button', { name: 'Tieni le scene' }))
+    await user.click(await within(areas).findByRole('button', { name: /^Senza area.*1 scena/ }))
+    expect(await card('Radura')).toBeInTheDocument()
+  })
+
+  it('recalls an encounter that is in no area: I, a few letters, Enter, and it is prepared', async () => {
+    await library.moveScene('agguato', null, 0)
+    const user = userEvent.setup()
+    renderMaster('/master/stage')
+    await card('Molo')
+    expect(within(await sceneList()).queryByRole('button', { name: 'Agguato' })).toBeNull()
+
+    await user.keyboard('i')
+    const picker = await screen.findByRole('dialog', { name: 'Richiama incontro' })
+    await user.type(within(picker).getByLabelText('Cerca un incontro'), 'agg{Enter}')
+    await waitFor(() => expect(battleStore.getState().battle.combatants).toHaveLength(2))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    const preview = screen.getByRole('region', { name: 'Anteprima' })
+    await user.click(await within(preview).findByRole('button', { name: 'Inizia battaglia' }))
+    expect(live().mode).toBe('battle')
   })
 
   it('a new scene opens in its editor', async () => {

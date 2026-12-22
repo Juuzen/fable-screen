@@ -22,17 +22,19 @@ import { useAreas, useAreaScenes, useScene, useSceneCounts } from '@/app/library
 import { library } from '@/app/library/library'
 import { goLive } from '@/app/show/liveScene'
 import { showStore, useShowStore } from '@/app/store'
-import { createBattleScene, createNarrativeScene, type Area, type Scene } from '@/domain'
+import { createEncounter, createNarrativeScene, type Scene } from '@/domain'
 import { Button } from '@/shared/ui/Button'
 
 import { scenePath, sectionPath } from '../shell/sections'
 import { AreaColumn } from './AreaColumn'
 import { toggleAllTexts, toggleTextAt } from './liveTexts'
+import { EncounterPicker } from './EncounterPicker'
 import { OnAirPanel } from './OnAirPanel'
 import { PreviewPanel } from './PreviewPanel'
 import {
   areaDragId,
   defaultSelection,
+  NO_AREA,
   planDrop,
   sceneDragId,
   stepInGrid,
@@ -69,13 +71,14 @@ function useGoLive() {
 
 /**
  * Arrows walk the scenes of the open area (up and down by rows), Enter sends the selected one
- * on air, B covers the screen, T and 1–9 show and hide the live scene's texts. Off while
+ * on air, I recalls an encounter, B covers the screen, T and 1–9 show and hide the live scene's texts. Off while
  * typing; a card's own Enter wins.
  */
 function useRegiaShortcuts(
   scenes: Scene[],
   selected: Scene | null,
   gridRef: RefObject<HTMLUListElement | null>,
+  pickerRef: RefObject<HTMLDivElement | null>,
 ) {
   const select = useRegia((s) => s.select)
   const act = useGoLive()
@@ -105,6 +108,9 @@ function useRegiaShortcuts(
       e.preventDefault()
       const { show, dispatch } = showStore.getState()
       dispatch({ type: 'SET_BLACKOUT', on: !show.blackout.on })
+    } else if (e.key.toLowerCase() === 'i' && !e.shiftKey && !e.repeat) {
+      e.preventDefault()
+      pickerRef.current?.querySelector('button')?.click()
     } else if (e.key.toLowerCase() === 't' && !e.shiftKey && !e.repeat) {
       e.preventDefault()
       const { show, dispatch } = showStore.getState()
@@ -125,25 +131,32 @@ function useRegiaShortcuts(
   }, [])
 }
 
-/** The open area: its scenes as cards, and the way to add one. */
+/** What is open: an area, or the scenes in none. */
+type OpenArea = { id: string; name: string }
+
+/** The open area: its scenes and encounters as cards, and the way to add one. */
 function SceneColumn({
   area,
   scenes,
   selectedId,
   liveId,
   gridRef,
+  pickerRef,
 }: {
-  area: Area
+  area: OpenArea
   scenes: Scene[]
   selectedId: string | null
   liveId: string | null
   gridRef: RefObject<HTMLUListElement | null>
+  pickerRef: RefObject<HTMLDivElement | null>
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const select = useRegia((s) => s.select)
   const act = useGoLive()
   const [busy, setBusy] = useState(false)
+  // Encounters in no area live in their own section, not here.
+  const loose = area.id === NO_AREA
 
   const create = async (kind: 'narrative' | 'battle') => {
     setBusy(true)
@@ -151,8 +164,8 @@ function SceneColumn({
     const scene =
       kind === 'narrative'
         ? createNarrativeScene(id, t('stage.scenes.newNarrative'))
-        : createBattleScene(id, t('stage.scenes.newBattle'))
-    await library.addScene(scene, area.id)
+        : createEncounter(id, t('stage.scenes.newBattle'))
+    await library.addScene(scene, loose ? null : area.id)
     select(id)
     void navigate(`${scenePath(id)}?new=1`)
   }
@@ -180,16 +193,19 @@ function SceneColumn({
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t('stage.scenes.addNarrativeShort')}
           </Button>
-          <Button
-            size="sm"
-            disabled={busy}
-            aria-label={t('stage.scenes.addBattle')}
-            title={t('stage.scenes.addBattle')}
-            onClick={() => void create('battle')}
-          >
-            <Swords className="h-4 w-4" aria-hidden="true" />
-            {t('stage.scenes.addBattleShort')}
-          </Button>
+          {!loose && (
+            <Button
+              size="sm"
+              disabled={busy}
+              aria-label={t('stage.scenes.addBattle')}
+              title={t('stage.scenes.addBattle')}
+              onClick={() => void create('battle')}
+            >
+              <Swords className="h-4 w-4" aria-hidden="true" />
+              {t('stage.scenes.addBattleShort')}
+            </Button>
+          )}
+          <EncounterPicker ref={pickerRef} />
         </div>
       </header>
 
@@ -263,17 +279,25 @@ export function RegiaPage() {
   const liveAreaId = useScene(liveId)?.areaId ?? null
   const { areaId, sceneId, openArea } = useRegia()
   const gridRef = useRef<HTMLUListElement>(null)
+  const pickerRef = useRef<HTMLDivElement>(null)
+  const loose = useAreaScenes(null)
+  const picked = useScene(sceneId)
 
-  // The area the GM opened, else the one on air, else the first.
-  const area =
+  // What the GM opened, else the area on air, else the first; the loose scenes when that is all.
+  const looseArea = loose?.length ? { id: NO_AREA, name: t('stage.areas.none') } : null
+  const area: OpenArea | null =
+    (areaId === NO_AREA ? looseArea : null) ??
     areas?.find((a) => a.id === areaId) ??
     areas?.find((a) => a.id === liveAreaId) ??
     areas?.[0] ??
-    null
-  const scenes = useAreaScenes(area?.id ?? null)
-  const selected = scenes?.find((s) => s.id === sceneId) ?? defaultSelection(scenes ?? [], liveId)
+    looseArea
+  const scenes = useAreaScenes(area && area.id !== NO_AREA ? area.id : null)
+  // An encounter recalled from another area is selected too, though its card is not here.
+  const selected =
+    scenes?.find((s) => s.id === sceneId) ??
+    (picked?.kind === 'battle' ? picked : defaultSelection(scenes ?? [], liveId))
 
-  useRegiaShortcuts(scenes ?? [], selected, gridRef)
+  useRegiaShortcuts(scenes ?? [], selected, gridRef, pickerRef)
 
   const sensors = useSensors(
     // A few pixels of travel before a drag starts, so a click still selects.
@@ -289,16 +313,16 @@ export function RegiaPage() {
     })
     if (plan?.type === 'reorderAreas') void library.reorderAreas(plan.ids)
     else if (plan?.type === 'moveScene') {
-      void library.moveScene(plan.sceneId, plan.areaId, plan.index)
+      void library.moveScene(plan.sceneId, plan.areaId === NO_AREA ? null : plan.areaId, plan.index)
     }
   }
 
-  if (areas === undefined) return null
+  if (areas === undefined || loose === undefined) return null
 
   return (
     <div className="flex flex-col gap-4 @5xl:h-[calc(100dvh-7rem)]">
       <h1 className="sr-only">{t('master.nav.stage')}</h1>
-      {areas.length === 0 ? (
+      {areas.length === 0 && loose.length === 0 ? (
         <NoAreas />
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -310,6 +334,7 @@ export function RegiaPage() {
               <AreaColumn
                 areas={areas}
                 counts={counts}
+                looseCount={loose.length}
                 openAreaId={area?.id ?? null}
                 liveAreaId={liveAreaId}
                 onOpen={openArea}
@@ -323,6 +348,7 @@ export function RegiaPage() {
                 selectedId={selected?.id ?? null}
                 liveId={liveId}
                 gridRef={gridRef}
+                pickerRef={pickerRef}
               />
             )}
 

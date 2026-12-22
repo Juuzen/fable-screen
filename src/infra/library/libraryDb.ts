@@ -3,6 +3,8 @@ import { Dexie, type Table } from 'dexie'
 import {
   enemyLayoutKey,
   partyLayoutKey,
+  upgradeScene,
+  upgradeShowDefaults,
   type Area,
   type AssetMeta,
   type CustomEffect,
@@ -103,6 +105,15 @@ export class LibraryDb extends Dexie {
               .map((scene, order) => ({ ...scene, kind: 'battle', areaId, order })),
           )
       })
+    // v5: one fade for the picture and one for the music, in scenes and in the defaults.
+    this.version(5).upgrade(async (tx) => {
+      const scenes: unknown[] = await tx.table('scenes').toArray()
+      await tx.table('scenes').bulkPut(scenes.map(upgradeScene))
+      const defaults: SettingRow | undefined = await tx.table('settings').get('show')
+      if (defaults) {
+        await tx.table('settings').put({ ...defaults, value: upgradeShowDefaults(defaults.value) })
+      }
+    })
   }
 }
 

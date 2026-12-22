@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { library } from '@/app/library/library'
 import { battleStore } from '@/app/store'
-import { createEmptyBattle, createUnit, type BattleScene } from '@/domain'
+import { createEmptyBattle, createUnit, type Encounter } from '@/domain'
 
 import { useActionDraft } from '../action/actionDraft'
 import { usePreviewWindow } from '../preview/previewWindowStore'
@@ -40,9 +40,10 @@ const lyra = createUnit({
 const bastian = createUnit({ id: 'bastian', kind: 'party', name: 'Bastian', maxHp: 60 })
 const goblin = createUnit({ id: 'gob', kind: 'enemy', name: 'Goblin', maxHp: 20 })
 
-const scene: BattleScene = {
+const scene: Encounter = {
   id: 'porto',
   kind: 'battle',
+  fadeSeconds: null,
   areaId: 'area',
   order: 0,
   name: 'Agguato al porto',

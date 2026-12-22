@@ -1,10 +1,10 @@
 import { Dexie } from 'dexie'
 
 import {
-  isBattleScene,
+  isEncounter,
   pruneLayout,
   SceneSchema,
-  type BattleScene,
+  type Encounter,
   type NewScene,
   type Scene,
 } from '@/domain'
@@ -20,8 +20,16 @@ export function createSceneLibrary(
   areas: Pick<AreaLibrary, 'listAreas'>,
 ) {
   return {
-    /** The scenes of an area in the GM's order; without an area, every scene, area by area. */
-    async listScenes(areaId?: string): Promise<Scene[]> {
+    /**
+     * The scenes and encounters of an area in the GM's order; null = those in no area; without
+     * an area, all of them, area by area.
+     */
+    async listScenes(areaId?: string | null): Promise<Scene[]> {
+      if (areaId === null) {
+        // IndexedDB does not index null: these are found by looking at every row.
+        const rows = await db.scenes.filter((s) => s.areaId === null).toArray()
+        return validScenes(rows).sort(byOrder)
+      }
       if (areaId !== undefined) {
         const rows = await db.scenes
           .where('[areaId+order]')
@@ -30,16 +38,16 @@ export function createSceneLibrary(
         return validScenes(rows).sort(byOrder)
       }
       const areaOrder = new Map((await areas.listAreas()).map((a) => [a.id, a.order]))
-      const rank = (s: Scene) => areaOrder.get(s.areaId) ?? Number.MAX_SAFE_INTEGER
+      const rank = (s: Scene) => areaOrder.get(s.areaId ?? '') ?? Number.MAX_SAFE_INTEGER
       return validScenes(await db.scenes.toArray()).sort(
         (a, b) => rank(a) - rank(b) || byOrder(a, b),
       )
     },
 
-    /** Battle scenes only, by name: what can be loaded on the field. */
-    async listBattleScenes(): Promise<BattleScene[]> {
+    /** Every encounter, by name, whatever its area. */
+    async listEncounters(): Promise<Encounter[]> {
       return validScenes(await db.scenes.toArray())
-        .filter(isBattleScene)
+        .filter(isEncounter)
         .sort(byName)
     },
 
@@ -48,22 +56,31 @@ export function createSceneLibrary(
       return row ? validScenes([row])[0] : undefined
     },
 
-    /** Adds a scene at the end of an area. */
-    async addScene(scene: NewScene, areaId: string): Promise<Scene> {
+    /** Adds a scene at the end of an area (null = in no area). */
+    async addScene(scene: NewScene, areaId: string | null): Promise<Scene> {
       return db.transaction('rw', db.scenes, async () => {
-        const last = await db.scenes
-          .where('[areaId+order]')
-          .between([areaId, Dexie.minKey], [areaId, Dexie.maxKey])
-          .last()
+        const last = (await this.listScenes(areaId)).at(-1)
         return this.saveScene({ ...scene, areaId, order: last ? last.order + 1 : 0, updatedAt: 0 })
       })
     },
 
     async saveScene<S extends Scene>(scene: S): Promise<S> {
       const parsed = SceneSchema.parse({ ...scene, updatedAt: now() })
-      if (isBattleScene(parsed)) parsed.layout = pruneLayout(parsed)
+      if (isEncounter(parsed)) parsed.layout = pruneLayout(parsed)
       await db.scenes.put(parsed)
       return parsed as S
+    },
+
+    /** A copy of a scene, right after it. */
+    async duplicateScene(id: string, name: string): Promise<Scene | undefined> {
+      return db.transaction('rw', db.scenes, async () => {
+        const scene = await this.getScene(id)
+        if (!scene) return undefined
+        const copy = await this.addScene({ ...scene, id: crypto.randomUUID(), name }, scene.areaId)
+        const at = (await this.listScenes(scene.areaId)).findIndex((s) => s.id === id)
+        await this.moveScene(copy.id, scene.areaId, at + 1)
+        return copy
+      })
     },
 
     /** How many scenes each area holds, by area id (areas without scenes are missing). */
@@ -84,11 +101,11 @@ export function createSceneLibrary(
      * Moves a scene to a position of an area (its own, to reorder it, or another). Both areas
      * are renumbered from 0, so positions stay dense.
      */
-    async moveScene(id: string, areaId: string, index: number): Promise<void> {
+    async moveScene(id: string, areaId: string | null, index: number): Promise<void> {
       await db.transaction('rw', db.scenes, async () => {
         const scene = await this.getScene(id)
         if (!scene) return
-        const siblings = async (area: string) =>
+        const siblings = async (area: string | null) =>
           (await this.listScenes(area)).filter((s) => s.id !== id)
         const target = await siblings(areaId)
         const at = Math.min(Math.max(Math.round(index), 0), target.length)

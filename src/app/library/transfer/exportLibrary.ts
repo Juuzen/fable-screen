@@ -60,7 +60,9 @@ export async function exportLibrary(
 
   const areas = wantedAreas ? allAreas.filter((a) => wantedAreas.has(a.id)) : allAreas
   const areaIds = new Set(areas.map((a) => a.id))
-  const scenes = allScenes.filter((s) => areaIds.has(s.areaId))
+  const scenes = backup
+    ? allScenes
+    : allScenes.filter((s) => s.areaId !== null && areaIds.has(s.areaId))
 
   const unitIds = new Set(scenes.flatMap(sceneUnits))
   const units = backup ? allUnits : allUnits.filter((u) => unitIds.has(u.id))

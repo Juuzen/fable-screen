@@ -158,10 +158,10 @@ export async function importFable(
       areaIds.set(area.id, id)
       return { ...mapAreaAssets(area, assetIn(ids)), id, order: firstOrder + i, updatedAt: time }
     })
-  const newScenes: Scene[] = manifest.scenes.flatMap((scene) => {
-    const next = remapScene(scene, newId(), ids)
-    return next ? [{ ...next, updatedAt: time }] : []
-  })
+  const newScenes: Scene[] = manifest.scenes.map((scene) => ({
+    ...remapScene(scene, newId(), ids),
+    updatedAt: time,
+  }))
 
   const applySettings = withSettings && manifest.settings !== null
   await db.transaction(

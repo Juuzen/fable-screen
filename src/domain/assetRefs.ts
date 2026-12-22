@@ -1,6 +1,6 @@
 import type { Area } from './area'
 import type { AssetId, CustomEffect, SoundSettings } from './asset'
-import { isBattleScene, type Scene } from './scene'
+import { isEncounter, type Scene } from './scene'
 import { DEFAULT_FONT_ID, fontAssetId, fontAssetRef } from './text'
 import type { Unit } from './unit'
 
@@ -33,7 +33,7 @@ export function mapAreaAssets(area: Area, map: MapAsset): Area {
 
 export function mapSceneAssets(scene: Scene, map: MapAsset): Scene {
   const { ref, result } = tracked(map)
-  if (isBattleScene(scene)) {
+  if (isEncounter(scene)) {
     return result<Scene>(scene, {
       ...scene,
       backgroundAssetId: ref(scene.backgroundAssetId),

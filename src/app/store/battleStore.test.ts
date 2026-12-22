@@ -142,14 +142,18 @@ describe('battle store', () => {
       expect(createBattleStore({ storage }).getState().battle.phase).toBe('active')
     })
 
-    it('upgrades a v3 save with the default waiting background', () => {
-      const v3 = structuredClone(createEmptyBattle()) as BattleState
-      delete (v3.presentation as Partial<BattleState['presentation']>).waitingBackgroundAssetId
+    it('upgrades a v8 save: no fade of its own, and no waiting background any more', () => {
+      const { fadeSeconds: _dropped, ...v8 } = createEmptyBattle()
+      const presentation = { ...v8.presentation, waitingBackgroundAssetId: 'tavern' }
       const storage = memoryStorage({
-        [BATTLE_STORAGE_KEY]: JSON.stringify({ state: { battle: v3 }, version: 3 }),
+        [BATTLE_STORAGE_KEY]: JSON.stringify({
+          state: { battle: { ...v8, name: 'Agguato', presentation } },
+          version: 8,
+        }),
       })
-      const presentation = createBattleStore({ storage }).getState().battle.presentation
-      expect(presentation.waitingBackgroundAssetId).toBeNull()
+      const { battle } = createBattleStore({ storage }).getState()
+      expect(battle).toMatchObject({ name: 'Agguato', fadeSeconds: null })
+      expect(battle.presentation).not.toHaveProperty('waitingBackgroundAssetId')
     })
 
     it('upgrades a v4 save: combatants come from no library sheet', () => {

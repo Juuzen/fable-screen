@@ -50,12 +50,7 @@ export function withDemoPictures(source: AssetSource): AssetSource {
   }
 }
 
-function demoScene(
-  id: string,
-  name: string,
-  picture: string,
-  transitionSeconds: number,
-): LiveScene {
+function demoScene(id: string, name: string, picture: string, fadeSeconds: number): LiveScene {
   const scene: NarrativeScene = {
     id,
     kind: 'narrative',
@@ -65,8 +60,8 @@ function demoScene(
     updatedAt: 0,
     media: { assetId: picture, videoAudio: false },
     texts: [],
-    audio: { assetId: null, fadeInSeconds: null, fadeOutSeconds: null, crossfadeSeconds: null },
-    transitionSeconds,
+    audio: { assetId: null, fadeSeconds: null },
+    fadeSeconds,
   }
   return resolveLiveScene(scene, DEFAULT_SHOW_DEFAULTS)
 }

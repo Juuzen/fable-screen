@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 
 import { isDesktop } from '@/app/platform/desktop'
 import { AssetSourceContext } from '@/app/assets/assetResolver'
+import { createEmptyShow } from '@/domain'
 
 import { displayAudio, useProgramAudio } from './audio/displayAudio'
 import { VideoSoundContext } from './audio/videoSound'
@@ -12,7 +13,6 @@ import { advanceDemoShow, DEMO_STEP_MS, demoShowStart, withDemoPictures } from '
 import { FxContext } from './fx/fxContext'
 import { useFxStore } from './fx/fxStore'
 import { ProgramScreen } from './program/ProgramScreen'
-import { WaitingScreen } from './scene/WaitingScreen'
 import { Stage } from './stage/Stage'
 import { useDisplayStore } from './state/displayStore'
 import { useLibraryFeedSync } from './state/libraryFeed'
@@ -53,6 +53,7 @@ export function DisplayPage() {
   const battle = useDisplayStore((s) => s.battle)
   const show = useDisplayStore((s) => s.show)
   const showBattle = useDisplayStore((s) => s.showBattle)
+  const setShow = useDisplayStore((s) => s.setShow)
   const fxItems = useFxStore((s) => s.items)
   const removeFx = useFxStore((s) => s.remove)
   const assets = useContext(AssetSourceContext)
@@ -64,8 +65,10 @@ export function DisplayPage() {
   useSceneDemo(isSceneDemo)
 
   useEffect(() => {
-    if (isDemo) showBattle(demoBattle)
-  }, [isDemo, showBattle])
+    if (!isDemo) return
+    showBattle(demoBattle)
+    if (demo === '1') setShow({ ...createEmptyShow(), mode: 'battle' })
+  }, [isDemo, demo, showBattle, setShow])
 
   useEffect(() => {
     if (isDesktop()) displayAudio()?.unlock()
@@ -81,8 +84,12 @@ export function DisplayPage() {
             </VideoSoundContext>
           </FxContext>
         ) : (
-          // No dashboard yet: same waiting screen, plus a discreet hint for the GM.
-          <WaitingScreen backgroundAssetId={null} note={t('display.masterOffline')} />
+          // No dashboard yet: a black screen, with a discreet hint for the GM.
+          <div className="absolute inset-0 bg-black" data-testid="no-master">
+            <p className="absolute right-8 bottom-6 text-lg text-slate-400/80">
+              {t('display.masterOffline')}
+            </p>
+          </div>
         )}
 
         {!started && (

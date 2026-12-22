@@ -1,4 +1,4 @@
-import { AreaSchema, type Area, type AssetId } from '@/domain'
+import { AreaSchema, isEncounter, type Area, type AssetId, type Scene } from '@/domain'
 import type { LibraryDb } from '@/infra/library/libraryDb'
 
 import { validAreas, byOrder } from './rows'
@@ -39,11 +39,17 @@ export function createAreaLibrary(db: LibraryDb, now: () => number) {
       return parsed
     },
 
-    /** Deletes an area together with its scenes. */
-    async deleteArea(id: string): Promise<void> {
+    /**
+     * Deletes an area. Its scenes go with it, or stay without an area; its encounters always
+     * stay: they have a section of their own.
+     */
+    async deleteArea(id: string, scenes: 'delete' | 'keep'): Promise<void> {
       await db.transaction('rw', db.areas, db.scenes, async () => {
         await db.areas.delete(id)
-        await db.scenes.where('areaId').equals(id).delete()
+        const inArea = await db.scenes.where('areaId').equals(id).toArray()
+        const goes = (s: Scene) => scenes === 'delete' && !isEncounter(s)
+        await db.scenes.bulkDelete(inArea.filter(goes).map((s) => s.id))
+        await db.scenes.bulkPut(inArea.filter((s) => !goes(s)).map((s) => ({ ...s, areaId: null })))
       })
     },
 

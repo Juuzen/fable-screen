@@ -19,7 +19,7 @@ async function snapshotOf(sceneId: string, library: Library): Promise<LiveScene 
 
 /**
  * "Manda in onda": the scene replaces what the players see, with a crossfade. Battle scenes
- * go on the field instead (see loadSceneIntoBattle). Returns whether the scene went live.
+ * go on the field instead (see loadEncounter). Returns whether the scene went live.
  */
 export async function goLive(
   sceneId: string,

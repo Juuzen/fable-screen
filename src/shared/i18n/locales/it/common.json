@@ -175,7 +175,8 @@
       "settings": "Impostazioni",
       "shortcut": "Alt+{{n}}",
       "live": "In corso",
-      "fonts": "Font"
+      "fonts": "Font",
+      "encounters": "Incontri"
     },
     "strip": {
       "label": "Comandi della battaglia",
@@ -201,7 +202,8 @@
         "help": "Mostra o nascondi questo elenco",
         "fullscreen": "Schermo intero, nella finestra del Display",
         "texts": "Mostra o nasconde i testi della scena in onda",
-        "text": "Mostra o nasconde un testo della scena in onda"
+        "text": "Mostra o nasconde un testo della scena in onda",
+        "encounter": "Richiama un incontro"
       }
     },
     "ability": {
@@ -236,8 +238,7 @@
       "flipHint": "Vale per questa battaglia; il verso salvato nella scena non cambia."
     },
     "settings": {
-      "title": "Impostazioni schermo",
-      "waitingBackground": "Sfondo dell'attesa"
+      "title": "Impostazioni schermo"
     },
     "screen": {
       "untitled": "Battaglia senza nome"
@@ -307,7 +308,6 @@
     }
   },
   "display": {
-    "waiting": "In attesa della battaglia…",
     "start": "Premi per iniziare",
     "startHint": "Serve un clic per attivare l'audio sullo schermo dei giocatori.",
     "party": "Party",
@@ -433,7 +433,7 @@
   "scenes": {
     "newName": "Nuova scena",
     "fields": {
-      "name": "Nome della battaglia",
+      "name": "Nome dell'incontro",
       "namePlaceholder": "Es. Agguato al porto"
     },
     "sections": {
@@ -545,7 +545,9 @@
     "errors": {
       "name": "Serve un nome."
     },
-    "deleteAction": "Elimina scena"
+    "deleteAction": "Elimina scena",
+    "copyName": "{{name}} (copia)",
+    "duplicate": "Duplica"
   },
   "deploy": {
     "title": "Schiera",
@@ -637,7 +639,7 @@
   },
   "stage": {
     "kind": {
-      "battle": "battaglia",
+      "battle": "incontro",
       "none": "nessuna immagine",
       "video": "video",
       "image": "immagine"
@@ -658,8 +660,7 @@
       "cover": "Copertina",
       "coverHint": "La vedi solo tu, qui nella Regia: ai giocatori non arriva.",
       "delete": "Elimina area",
-      "deleteWarning": "L'area sparisce con le sue scene ({{count}}). Se una è in onda, resta sullo schermo.",
-      "deleteConfirm": "Conferma: elimina",
+      "deleteWarning": "Cosa fai delle sue scene ({{count}})? Puoi tenerle senza area o eliminarle. Gli incontri restano comunque nella loro sezione.",
       "count_one": "{{count}} scena",
       "count_other": "{{count}} scene",
       "onAir": "Qui c’è la scena in onda",
@@ -668,17 +669,20 @@
       "empty": "Un'area è un luogo della campagna (un porto, una foresta, una città) e raccoglie le sue scene. Crea la prima per cominciare.",
       "firstName": "Prima area",
       "createFirst": "Crea la prima area",
-      "importInstead": "Hai un file .fable? Importalo"
+      "importInstead": "Hai un file .fable? Importalo",
+      "none": "Senza area",
+      "deleteKeep": "Tieni le scene",
+      "deleteAll": "Elimina anche le scene"
     },
     "scenes": {
       "newNarrative": "Nuova scena",
-      "newBattle": "Nuova battaglia",
+      "newBattle": "Nuovo incontro",
       "addNarrative": "Nuova scena",
-      "addBattle": "Nuova battaglia",
-      "empty": "Nessuna scena in quest'area. Aggiungi una scena (un'immagine, una GIF o un video a tutto schermo) o una battaglia.",
+      "addBattle": "Nuovo incontro",
+      "empty": "Nessuna scena in quest'area. Aggiungi una scena (un'immagine, una GIF o un video a tutto schermo) o un incontro.",
       "label": "Scene di {{area}}",
       "addNarrativeShort": "Scena",
-      "addBattleShort": "Battaglia"
+      "addBattleShort": "Incontro"
     },
     "preview": {
       "title": "Anteprima",
@@ -697,7 +701,6 @@
       "blackout": "Schermo nero",
       "battle": "Battaglia in corso",
       "ended": "Battaglia terminata",
-      "waiting": "In attesa della battaglia",
       "show": "Cosa mostrare",
       "battleShort": "Battaglia",
       "music": "Musica",
@@ -705,13 +708,14 @@
       "videoSound": "Suono del video",
       "volumes": "Volumi",
       "blackoutAudio": "Anche la musica",
-      "blackoutAudioHint": "Con lo schermo nero sfuma anche la musica; gli effetti restano."
+      "blackoutAudioHint": "Con lo schermo nero sfuma anche la musica; gli effetti restano.",
+      "nothing": "Niente in onda"
     }
   },
   "sceneEditor": {
     "back": "Torna alla Regia",
     "titleNarrative": "Scena",
-    "titleBattle": "Battaglia",
+    "titleBattle": "Incontro",
     "area": "Area",
     "missing": "Questa scena non esiste più.",
     "name": "Nome della scena",
@@ -721,7 +725,7 @@
     "transition": "Dissolvenza in entrata",
     "cut": "Cambio netto",
     "seconds": "{{seconds}} s",
-    "transitionHint": "Quanto dura il passaggio a questa scena, dalla scena precedente o dalla battaglia.",
+    "transitionHint": "Quanto dura il passaggio quando questa va in onda, qualunque cosa ci fosse prima.",
     "liveHint": "Le modifiche arrivano subito sullo schermo dei giocatori.",
     "default": "Predefinita ({{value}})",
     "audio": "Musica",
@@ -729,12 +733,9 @@
     "musicHint": "Gira in loop finché la scena è in onda. Se la scena dopo ha la stessa traccia, continua senza interruzioni; se non ne ha, sfuma.",
     "videoSound": "Suono del video",
     "videoSoundHint": "Il video suona insieme alla musica, con gli stessi volumi e le stesse dissolvenze.",
-    "fadeIn": "Entrata",
-    "crossfade": "Incrocio",
-    "fadeOut": "Uscita",
-    "fadesHint": "Entrata: dal silenzio. Incrocio: quanto questa traccia si sovrappone a quella di prima; senza, la prima sfuma e poi parte questa. Uscita: verso il silenzio, se la scena dopo non ha musica.",
     "noFade": "Nessuna",
-    "noCrossfade": "Nessuno: una dopo l'altra"
+    "musicFade": "Dissolvenza della musica",
+    "musicFadeHint": "Quanto dura il passaggio dalla musica di prima a questa. Se la scena dopo non ha musica, questa sfuma nello stesso tempo."
   },
   "settings": {
     "intro": "Valori predefiniti di immagini e musica delle scene, backup e trasferimento della libreria e, nell'app desktop, il monitor dello schermo giocatori.",
@@ -743,11 +744,9 @@
     "transition": "Dissolvenza tra le scene",
     "display": "Schermo giocatori",
     "displayHint": "Il monitor su cui si apre lo schermo giocatori, a tutto schermo.",
-    "crossfade": "Incrocio tra due tracce",
-    "fadeIn": "Entrata della musica",
-    "fadeOut": "Uscita della musica",
     "music": "Musica delle scene",
-    "musicHint": "Valgono per ogni scena che non ne indica di proprie. L'incrocio è quanto due tracce si sovrappongono; senza, una sfuma e poi parte l'altra."
+    "musicHint": "Vale per ogni scena che non ne indica una propria.",
+    "musicFade": "Dissolvenza della musica"
   },
   "texts": {
     "untitled": "Testo senza parole",
@@ -869,5 +868,17 @@
       "settings": "Suoni e tempi ora sono quelli del backup.",
       "open": "Apri nella Regia"
     }
+  },
+  "encounters": {
+    "intro": "Le battaglie pronte. Un incontro può appartenere a un'area, e allora lo trovi anche nella Regia tra le sue scene, oppure stare da solo: lo richiami dalla Regia con il tasto I.",
+    "empty": "Nessun incontro. Creane uno: scegli chi combatte, lo sfondo e la musica.",
+    "none": "Nessun incontro pronto.",
+    "goCreate": "Creane uno",
+    "search": "Cerca un incontro",
+    "noMatch": "Nessun incontro con questo nome.",
+    "recall": "Richiama incontro",
+    "recallHint": "Richiama un incontro (tasto I)",
+    "back": "Torna agli incontri",
+    "delete": "Elimina incontro"
   }
 }

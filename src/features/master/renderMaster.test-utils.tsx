@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 
 import { AudioLibraryPage } from './assets/AudioLibraryPage'
 import { VideoLibraryPage } from './assets/VideoLibraryPage'
+import { EncountersPage } from './encounters/EncountersPage'
 import { FontLibraryPage } from './fonts/FontLibraryPage'
 import { UnitLibraryPage } from './library/UnitLibraryPage'
 import { SceneEditorPage } from './scenes/SceneEditorPage'
@@ -21,6 +22,7 @@ export function renderMaster(path = '/master/battle') {
         children: [
           { path: 'stage', element: <RegiaPage /> },
           { path: 'battle', element: <ScreenControlPage /> },
+          { path: 'encounters', element: <EncountersPage /> },
           { path: 'party', element: <UnitLibraryPage kind="party" /> },
           { path: 'enemies', element: <UnitLibraryPage kind="enemy" /> },
           { path: 'scenes/:sceneId', element: <SceneEditorPage /> },

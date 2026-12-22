@@ -1,32 +1,24 @@
 import { z } from 'zod'
 
-/** Longest crossfade between two scenes on the player screen. */
-export const MAX_TRANSITION_SECONDS = 10
-/** Longest fade of a scene's music. */
+/** Longest crossfade between two pictures on the player screen. */
+export const MAX_PICTURE_FADE_SECONDS = 10
+/** Longest fade of the music. */
 export const MAX_FADE_SECONDS = 30
 
-export const TransitionSecondsSchema = z.number().min(0).max(MAX_TRANSITION_SECONDS)
+export const PictureFadeSchema = z.number().min(0).max(MAX_PICTURE_FADE_SECONDS)
 export const FadeSecondsSchema = z.number().min(0).max(MAX_FADE_SECONDS)
 
 /**
- * Timings every scene uses unless it sets its own. 0 means "no fade": a cut, or music that
- * starts and stops at once.
+ * The fades used by whatever sets none of its own. Everything has one fade: when it takes the
+ * place of something else the change lasts as long as its fade; when it leaves and nothing
+ * follows, it leaves with its own. 0 means a cut.
  */
 export const ShowDefaultsSchema = z.object({
-  /** Crossfade of the picture when a scene goes live. */
-  transitionSeconds: TransitionSecondsSchema,
-  /** Music of a scene rising from silence. */
-  fadeInSeconds: FadeSecondsSchema,
-  /** Music sinking into silence (the next scene has none). */
-  fadeOutSeconds: FadeSecondsSchema,
-  /** One track giving way to another. */
-  crossfadeSeconds: FadeSecondsSchema,
+  /** Scenes and encounters taking the screen. */
+  fadeSeconds: PictureFadeSchema,
+  /** Music. */
+  musicFadeSeconds: FadeSecondsSchema,
 })
 export type ShowDefaults = z.infer<typeof ShowDefaultsSchema>
 
-export const DEFAULT_SHOW_DEFAULTS: ShowDefaults = {
-  transitionSeconds: 1,
-  fadeInSeconds: 2,
-  fadeOutSeconds: 2,
-  crossfadeSeconds: 2,
-}
+export const DEFAULT_SHOW_DEFAULTS: ShowDefaults = { fadeSeconds: 1, musicFadeSeconds: 2 }

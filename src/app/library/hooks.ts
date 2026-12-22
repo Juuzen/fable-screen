@@ -2,9 +2,10 @@ import { useEffect } from 'react'
 
 import { battleStore } from '@/app/store'
 import {
+  isNarrativeScene,
   partyLeavingField,
   type Area,
-  type BattleScene,
+  type Encounter,
   type Scene,
   type ShowDefaults,
   type Unit,
@@ -26,9 +27,9 @@ export function useUnit(id: string | null): Unit | undefined {
   )
 }
 
-/** Battle scenes by name, whatever their area: what can be loaded on the field. */
-export function useBattleScenes(): BattleScene[] | undefined {
-  return useLiveQuery(() => library.listBattleScenes(), 'scenes:battle')
+/** Every encounter by name, whatever its area. */
+export function useEncounters(): Encounter[] | undefined {
+  return useLiveQuery(() => library.listEncounters(), 'scenes:battle')
 }
 
 /** The areas, in the GM's order. */
@@ -36,10 +37,13 @@ export function useAreas(): Area[] | undefined {
   return useLiveQuery(() => library.listAreas(), 'areas')
 }
 
-/** The scenes of an area in the GM's order (null = none). */
+/** The scenes and encounters of an area in the GM's order; null = the scenes in no area. */
 export function useAreaScenes(areaId: string | null): Scene[] | undefined {
   return useLiveQuery(
-    async () => (areaId ? library.listScenes(areaId) : []),
+    async () => {
+      const scenes = await library.listScenes(areaId)
+      return areaId === null ? scenes.filter(isNarrativeScene) : scenes
+    },
     `scenes:area:${areaId ?? ''}`,
   )
 }

@@ -119,7 +119,8 @@ export function Popover({
           role="dialog"
           aria-label={label}
           tabIndex={-1}
-          style={{ position: 'fixed', ...(place ?? { visibility: 'hidden' }) }}
+          // Transparent, not hidden, until placed: a hidden element cannot take the focus.
+          style={{ position: 'fixed', ...(place ?? { opacity: 0 }) }}
           className={`z-50 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-4 shadow-[0_10px_30px_rgba(0,0,0,0.55)] focus:outline-none ${panelClassName}`}
         >
           {typeof children === 'function' ? children(close) : children}

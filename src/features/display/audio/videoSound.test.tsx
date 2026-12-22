@@ -32,7 +32,7 @@ function videoScene(id: string, videoAudio: boolean) {
       order: 0,
       updatedAt: 0,
       media: { assetId: `${id}.mp4`, videoAudio },
-      audio: { ...base.audio, fadeInSeconds: 3, fadeOutSeconds: 5 },
+      audio: { ...base.audio, fadeSeconds: 3 },
     },
     DEFAULT_SHOW_DEFAULTS,
   )
@@ -73,7 +73,7 @@ describe('scene video sound', () => {
     act(() =>
       update(applyShowCommand(onAir, { type: 'GO_LIVE', scene: videoScene('bosco', false) })),
     )
-    expect(release).toHaveBeenCalledWith(5)
+    expect(release).toHaveBeenCalledWith(3)
   })
 
   it('stays muted when the scene does not ask for it, and in the Master previews', () => {

@@ -19,7 +19,7 @@ import { AssetResolverProvider } from '@/app/assets/AssetResolverProvider'
 import type { ResolvedAsset } from '@/app/assets/assetResolver'
 
 import { demoBattle } from '../demo/demoBattle'
-import { programOf, transitionSecondsOf } from './program'
+import { fadeSecondsOf, programOf } from './program'
 import { ProgramScreen, READY_TIMEOUT_MS } from './ProgramScreen'
 
 function scene(id: string, patch: Partial<NarrativeScene> = {}): LiveScene {
@@ -53,16 +53,16 @@ afterEach(() => {
 })
 
 describe('programOf', () => {
-  it('shows the battle screen until a scene goes on air, and while a battle holds the screen', () => {
-    expect(programOf(null).kind).toBe('battle')
-    expect(programOf(createEmptyShow()).kind).toBe('battle')
+  it('is black until something goes on air, then the scene or the battle', () => {
+    expect(programOf(null).kind).toBe('black')
+    expect(programOf(createEmptyShow()).kind).toBe('black')
     expect(programOf(play({ type: 'GO_LIVE', scene: scene('molo') }))).toMatchObject({
       kind: 'scene',
       key: 'scene:1',
     })
     expect(
       programOf(play({ type: 'GO_LIVE', scene: scene('molo') }, { type: 'ENTER_BATTLE' })),
-    ).toEqual({ kind: 'battle', key: 'battle' })
+    ).toEqual({ kind: 'battle', key: 'battle:2' })
   })
 
   it('gives every cue its own key, so the same scene sent again crossfades too', () => {
@@ -72,21 +72,20 @@ describe('programOf', () => {
   })
 })
 
-describe('transitionSecondsOf', () => {
-  it("uses the live scene's transition, kept short with reduced motion", () => {
-    const show = play({ type: 'GO_LIVE', scene: scene('molo', { transitionSeconds: 4 }) })
-    expect(transitionSecondsOf(show, false)).toBe(4)
-    expect(transitionSecondsOf(show, true)).toBe(0.2)
-    expect(transitionSecondsOf(null, false)).toBe(0)
+describe('fadeSecondsOf', () => {
+  it('is the fade of what came in, kept short with reduced motion', () => {
+    const show = play({ type: 'GO_LIVE', scene: scene('molo', { fadeSeconds: 4 }) })
+    expect(fadeSecondsOf(show, false)).toBe(4)
+    expect(fadeSecondsOf(show, true)).toBe(0.2)
+    expect(fadeSecondsOf(null, false)).toBe(0)
   })
 })
 
 describe('ProgramScreen', () => {
-  it('shows the battle screen as before while no scene was ever on air', () => {
-    renderProgram(createEmptyShow())
-    expect(screen.getByTestId('program-battle')).toBeInTheDocument()
-    expect(screen.getByTestId('waiting-screen')).toBeInTheDocument()
-    expect(screen.queryByTestId('narrative-scene')).not.toBeInTheDocument()
+  it('is black while nothing is on air, whatever the battle holds', () => {
+    renderProgram(createEmptyShow(), demoBattle)
+    expect(screen.getByTestId('program-black')).toBeEmptyDOMElement()
+    expect(screen.queryByTestId('program-battle')).not.toBeInTheDocument()
   })
 
   it('shows the picture of the scene on air once it has loaded', () => {
@@ -142,11 +141,9 @@ describe('ProgramScreen', () => {
   })
 
   it('the outgoing picture leaves once the crossfade is over', async () => {
-    const first = play({ type: 'GO_LIVE', scene: scene('molo', { transitionSeconds: 0 }) })
+    const first = play({ type: 'GO_LIVE', scene: scene('molo', { fadeSeconds: 0 }) })
     const { update } = renderProgram(first)
-    update(
-      applyShowCommand(first, { type: 'GO_LIVE', scene: scene('faro', { transitionSeconds: 0 }) }),
-    )
+    update(applyShowCommand(first, { type: 'GO_LIVE', scene: scene('faro', { fadeSeconds: 0 }) }))
     await waitFor(() => expect(screen.getAllByTestId('program-scene')).toHaveLength(1), {
       timeout: READY_TIMEOUT_MS + 1000,
     })
@@ -159,7 +156,7 @@ describe('ProgramScreen', () => {
     const fighting = applyShowCommand(onAir, { type: 'ENTER_BATTLE' })
     update(fighting, demoBattle)
     expect(screen.getByTestId('program-battle')).toBeInTheDocument()
-    expect(screen.getByTestId('screen-battle')).toBeInTheDocument()
+    expect(screen.getAllByTestId(/^nameplate-/).length).toBeGreaterThan(0)
 
     update(applyShowCommand(fighting, { type: 'EXIT_BATTLE' }), demoBattle)
     const scenes = screen.getAllByTestId('program-scene')
