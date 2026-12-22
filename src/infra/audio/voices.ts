@@ -11,8 +11,11 @@ export type VoiceSettings = {
 
 /** One background sound, silent or not: volume and fades are the caller's gain. */
 export type Voice = {
-  /** `offset`: where it starts, as a fraction of the track. */
-  start: (offset: number) => void
+  /**
+   * `offset`: where it starts, as a fraction of the track. `at`: when, in the context's clock;
+   * now if left out or past.
+   */
+  start: (offset: number, at?: number) => void
   update: (settings: VoiceSettings) => void
   stop: () => void
 }
@@ -43,7 +46,7 @@ export type LoopRegion = { start: number; end: number }
 export type Deck = {
   duration: number
   /** Starts a pass from a position; `onEnded` when it gets to the end by itself. */
-  play: (seconds: number, onEnded: () => void) => void
+  play: (seconds: number, onEnded: () => void, at?: number) => void
   /** null = the pass ends at the end of the file. */
   setLoop: (region: LoopRegion | null) => void
   stop: () => void
@@ -58,21 +61,22 @@ export function createVoice(deck: Deck, initial: VoiceSettings, random: () => nu
     deck.setLoop(
       settings.loop && settings.pauses === null ? loopRegion(settings, deck.duration) : null,
     )
-  const pass = (seconds: number) => {
+  const pass = (seconds: number, at?: number) => {
     pause = null
     applyLoop()
-    deck.play(seconds, () => {
+    const onEnded = () => {
       if (settings.pauses) wait(pauseMs(settings.pauses, random))
-    })
+    }
+    deck.play(seconds, onEnded, at)
   }
   const wait = (ms: number) => {
     pause = setTimeout(() => pass(0), ms)
   }
 
   return {
-    start(offset) {
+    start(offset, at) {
       if (settings.pauses && offset > 0) wait(offset * settings.pauses.max * 1000)
-      else pass(offset * loopRegion(settings, deck.duration).end)
+      else pass(offset * loopRegion(settings, deck.duration).end, at)
     },
     update(next) {
       settings = next
@@ -101,7 +105,7 @@ export function bufferDeck(context: AudioContext, buffer: AudioBuffer, output: A
   }
   return {
     duration: buffer.duration,
-    play(seconds, onEnded) {
+    play(seconds, onEnded, at = 0) {
       const node = context.createBufferSource()
       source = node
       node.buffer = buffer
@@ -112,7 +116,7 @@ export function bufferDeck(context: AudioContext, buffer: AudioBuffer, output: A
         source = null
         onEnded()
       }
-      node.start(0, seconds)
+      node.start(at, seconds)
     },
     setLoop(next) {
       region = next
@@ -130,10 +134,11 @@ export function bufferDeck(context: AudioContext, buffer: AudioBuffer, output: A
 const LOOP_CHECK_MS = 50
 
 /** Streamed from the file, for tracks too long to hold in memory; its loops may have a tiny gap. */
-export function streamDeck(element: HTMLAudioElement, duration: number): Deck {
+export function streamDeck(element: HTMLAudioElement, duration: number, now: () => number): Deck {
   let region: LoopRegion | null = null
   let ended: () => void = () => {}
   const play = () => void Promise.resolve(element.play()).catch(() => {}) // until unlocked
+  let waiting: ReturnType<typeof setTimeout> | null = null
   const timer = setInterval(() => {
     if (region && region.end < duration && element.currentTime >= region.end) {
       element.currentTime = region.start
@@ -146,16 +151,19 @@ export function streamDeck(element: HTMLAudioElement, duration: number): Deck {
   })
   return {
     duration,
-    play(seconds, onEnded) {
+    play(seconds, onEnded, at = 0) {
       ended = onEnded
       element.currentTime = seconds
-      play()
+      const wait = at - now()
+      if (wait > 0) waiting = setTimeout(play, wait * 1000)
+      else play()
     },
     setLoop(next) {
       region = next
     },
     stop() {
       clearInterval(timer)
+      if (waiting !== null) clearTimeout(waiting)
       element.pause()
       element.removeAttribute('src')
     },

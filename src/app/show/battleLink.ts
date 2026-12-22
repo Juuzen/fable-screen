@@ -20,6 +20,8 @@ export const enterBattle = (battle: BattleState): ShowCommand => ({
   type: 'ENTER_BATTLE',
   fadeSeconds: battle.fadeSeconds ?? undefined,
   audio: battle.audio,
+  // Back from the scene in the middle of a fight, the intro does not play again.
+  intro: battle.phase === 'intro' ? battle.intro : null,
   effects: battle.effects,
   transition: battle.transition,
 })
@@ -60,6 +62,8 @@ export function linkBattleToShow({
     if (now === 'preparation') dispatch({ type: 'EXIT_BATTLE' })
     else if (before === 'preparation') {
       dispatch(enterBattle(state.battle))
+    } else if (before === 'intro') {
+      dispatch({ type: 'END_INTRO' })
     } else if (now === 'ended') {
       void playOutcome(state.battle, showStore, library)
     } else {

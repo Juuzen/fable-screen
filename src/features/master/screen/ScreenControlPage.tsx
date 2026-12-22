@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
+import { useBattleStore } from '@/app/store'
+
 import { DetailPane } from '../detail/DetailPane'
 import { FieldPane } from '../field/FieldPane'
 import { ScreenToolbar } from './ScreenToolbar'
@@ -43,14 +45,28 @@ function SceneLoadedNotice() {
 /**
  * Live cockpit, master/detail: the field on the left (who is there, how they stand), the
  * detail on the right (what the selected combatant can do, or the GM's own action).
+ * While an intro plays nothing can be done: the fighters are not on the screen yet.
  * In two-column mode the page fits the viewport and each pane scrolls on its own.
  */
 export function ScreenControlPage() {
+  const { t } = useTranslation()
+  const intro = useBattleStore((s) => s.battle.phase === 'intro')
   return (
     <div className="flex flex-col gap-4 @5xl:h-[calc(100dvh-7rem)]">
       <SceneLoadedNotice />
       <ScreenToolbar />
-      <div className="grid min-h-0 flex-1 items-stretch gap-4 @5xl:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
+      {intro && (
+        <p
+          role="status"
+          className="rounded-lg border border-amber-700/60 bg-amber-950/40 px-4 py-3 text-sm text-amber-100"
+        >
+          {t('master.battle.introLocked')}
+        </p>
+      )}
+      <div
+        inert={intro}
+        className={`grid min-h-0 flex-1 items-stretch gap-4 @5xl:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)] ${intro ? 'opacity-50' : ''}`}
+      >
         <FieldPane />
         <DetailPane />
       </div>

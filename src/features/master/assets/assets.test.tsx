@@ -108,6 +108,7 @@ describe('asset library', () => {
       enemies: [],
       backgroundAssetId: null,
       audio: singleTrack(theme.id),
+      intro: null,
       effects: [],
       transition: null,
       layout: {},

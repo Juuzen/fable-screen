@@ -438,6 +438,14 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 - **Transizioni**: solo entrando in un incontro (dell'incontro, o predefinita nelle Impostazioni). Il contenuto cambia quando lo schermo è coperto, a un tempo misurato per ognuna (`TRANSITION_COVERED_AT`).
 - Lo scaffale `overlay` contiene i WEBM con trasparenza del GM. "Salva nella scena" salva anche gli effetti.
 
+## Intro degli incontri (fase 24)
+
+- **Fase `intro`** della battaglia, tra preparazione e combattimento: esiste solo se l'incontro ha una traccia di intro di durata nota. La proiezione non manda combattenti e il dominio rifiuta ogni comando tranne fine dell'intro, volumi e "Termina incontro" (`INTRO_PLAYING`).
+- **Chi decide la fine** è il Master (`app/show/introTimer`), dalla durata del file: riprende dal punto giusto dopo un ricaricamento e non dipende dal Display.
+- **Suono**: `LiveAudio.intro` suona, `LiveAudio.music` è ciò che la seguirà. Il motore programma la musica sull'orologio di Web Audio per l'istante esatto in cui l'intro finisce, senza dissolvenza; una musica scelta nel frattempo prende il suo posto. La musica di prima svanisce nel tempo indicato dall'intro.
+- Durante la preparazione il Display decodifica in anticipo intro e musica (`preload`), così partono subito.
+- L'intro comincia insieme alla transizione d'ingresso. Il suono di "Inizio battaglia" si sente quando entrano i combattenti.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -465,3 +473,4 @@ Le sezioni sopra che parlano di schermata di attesa, `LOAD_SCENE`/`END_SCENE` e 
 | 21   | Inquadratura dell'immagine con editor a tutta finestra, blocco titolo e sottotitolo con posizione, stile, ritardo e permanenza                                                   | ✅    |
 | 22   | Più musiche per scena, suoni ambientali con copie e pause casuali, punti di loop, mixer a quattro canali, "Salva nella scena"                                                    | ✅    |
 | 23   | Effetti d'ambiente in pixel art su scene e incontri, WEBM propri, transizioni d'ingresso negli incontri                                                                          | ✅    |
+| 24   | Traccia di intro degli incontri: campo vuoto e azioni bloccate finché suona, passaggio alla musica senza stacchi                                                                 | ✅    |

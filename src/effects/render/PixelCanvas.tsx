@@ -9,7 +9,7 @@ import {
   type EffectModule,
 } from '../pixelfx/core/index.js'
 
-/** Longest step after a stall (a hidden tab, a slow frame): the effect goes on, not ahead. */
+/** Longest step of a loop after a stall (a hidden tab): it goes on, not ahead. */
 const MAX_STEP = 0.1
 /** With reduced motion a loop stands still at a moment when its picture is full. */
 const STILL_AT = 2
@@ -64,7 +64,8 @@ export function PixelCanvas({ load, fps, options, onDone }: Props) {
         // A little early is fine: waiting for the next frame would halve the rate.
         if (elapsed < 1 / fps - 0.004) return
         last = now
-        paint(Math.min(elapsed, Math.max(MAX_STEP, 1 / fps)))
+        // A transition keeps to the clock, as what changes behind it does.
+        paint(module.meta.loop ? Math.min(elapsed, Math.max(MAX_STEP, 1 / fps)) : elapsed)
         if (fx.done()) {
           cancelAnimationFrame(request)
           done()

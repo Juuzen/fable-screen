@@ -18,6 +18,7 @@ import { TextField } from '@/shared/ui/fields'
 import { SELECT } from '../action/pickers'
 import { AssetPicker } from '../assets/AssetPicker'
 import { AudioSection } from '../audio/AudioSection'
+import { IntroField } from '../audio/IntroField'
 import { EffectsPicker } from '../effects/EffectsPicker'
 import { useAutosave } from '../library/useAutosave'
 import { SaveIndicator } from '../library/SaveIndicator'
@@ -63,6 +64,7 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
     enemies: scene.enemies,
     backgroundAssetId: scene.backgroundAssetId,
     audio: scene.audio,
+    intro: scene.intro,
     effects: scene.effects,
     transition: scene.transition,
     layout: scene.layout,
@@ -197,6 +199,11 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
       </Section>
 
       <Section title={t('audio.title')}>
+        <IntroField
+          intro={draft.intro}
+          defaultFade={defaults.musicFadeSeconds}
+          onChange={(intro) => set({ intro })}
+        />
         <AudioSection
           audio={draft.audio}
           defaultFade={defaults.musicFadeSeconds}

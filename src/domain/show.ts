@@ -24,6 +24,7 @@ import {
   type AmbientTrack,
   type AudioEnv,
   type AudioPlan,
+  type Intro,
   type LiveAudio,
   type Pauses,
   type Track,
@@ -141,9 +142,12 @@ export type ShowCommand =
       type: 'ENTER_BATTLE'
       fadeSeconds?: number
       audio?: AudioPlan
+      intro?: Intro | null
       effects?: SceneEffect[]
       transition?: Transition | null
     }
+  /** The intro track is over: what comes after it goes on alone. */
+  | { type: 'END_INTRO' }
   /** Back to the narrative scene that was on before the battle. */
   | { type: 'EXIT_BATTLE' }
   /** Puts an effect on, changes its opacity (1–100), or takes it off (null). */
@@ -156,7 +160,7 @@ export type ShowCommand =
   | { type: 'SET_AMBIENT'; id: string; changes: Partial<TrackSettings & { pauses: Pauses | null }> }
   | { type: 'STOP_AMBIENT'; id: string }
 
-const REAL_ENV: AudioEnv = { random: Math.random, now: Date.now }
+const REAL_ENV: AudioEnv = { random: () => Math.random(), now: () => Date.now() }
 
 /** What appears on its own when a scene goes live (the heading after its delay). */
 function initialVisibility(scene: LiveScene): Record<string, boolean> {
@@ -256,7 +260,9 @@ export function applyShowCommand(
         transition: command.transition ?? null,
         effects: command.effects ?? [],
         effectsFadeSeconds: fadeSeconds,
-        audio: enterPlan(state.audio, command.audio ?? SILENT_PLAN, `${state.cue + 1}`, env),
+        audio: enterPlan(state.audio, command.audio ?? SILENT_PLAN, `${state.cue + 1}`, env, {
+          intro: command.intro,
+        }),
       }
     }
 
@@ -282,6 +288,9 @@ export function applyShowCommand(
       const effects = setEffect(state.effects, command.effect, command.opacity)
       return { ...state, effects, effectsFadeSeconds: MANUAL_EFFECT_FADE_SECONDS }
     }
+
+    case 'END_INTRO':
+      return state.audio.intro ? sounding({ ...state.audio, intro: null }) : state
 
     case 'PLAY_MUSIC':
       return sounding(startMusic(state.audio, command.track, false, env))

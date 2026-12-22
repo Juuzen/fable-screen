@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { AssetIdSchema } from './asset'
 import { SceneEffectsSchema, TransitionSchema } from './ambience'
-import { NO_AUDIO, SceneAudioSchema } from './audio'
+import { IntroLinkSchema, NO_AUDIO, SceneAudioSchema } from './audio'
 import type { BattleState } from './battle'
 import type { NewCombatant, Side } from './combatant'
 import { DEFAULT_FRAMING, FramingSchema } from './framing'
@@ -73,6 +73,8 @@ export const EncounterSchema = z
     /** Asset library reference; null = the default backdrop. */
     backgroundAssetId: z.string().min(1).nullable(),
     audio: SceneAudioSchema,
+    /** Heard before the music, while the fighters wait to come in. Older encounters have none. */
+    intro: IntroLinkSchema.nullable().default(null),
     /** Rain, fog… over the field. Older encounters have none. */
     effects: SceneEffectsSchema.default([]),
     /** How it takes the screen: `none` = its crossfade; null = the default of the settings. */
@@ -156,6 +158,7 @@ export function createEncounter(id: string, name: string): NewScene {
     enemies: [],
     backgroundAssetId: null,
     audio: NO_AUDIO,
+    intro: null,
     effects: [],
     transition: null,
     layout: {},

@@ -1,7 +1,7 @@
 import type { Area } from './area'
 import type { AssetId, CustomEffect, SoundSettings } from './asset'
 import { ambientAssetId, ambientAssetRef, type SceneEffect } from './ambience'
-import type { MusicLink, SceneAudio } from './audio'
+import type { IntroLink, MusicLink, SceneAudio } from './audio'
 import { isEncounter, type Scene } from './scene'
 import type { ShowDefaults } from './showDefaults'
 import { DEFAULT_FONT_ID, fontAssetId, fontAssetRef, type FontId } from './text'
@@ -24,6 +24,10 @@ function tracked(map: MapAsset) {
       const next = map(id)
       if (next !== id) changed = true
       return next
+    },
+    intro(intro: IntroLink | null): IntroLink | null {
+      const assetId = this.ref(intro?.assetId)
+      return intro && assetId ? { ...intro, assetId } : null
     },
     /** An effect whose video is dropped goes with it. */
     effects(effects: readonly SceneEffect[]): SceneEffect[] {
@@ -73,6 +77,7 @@ export function mapSceneAssets(scene: Scene, map: MapAsset): Scene {
       ...scene,
       backgroundAssetId: ref(scene.backgroundAssetId),
       audio: refs.audio(scene.audio),
+      intro: refs.intro(scene.intro),
       effects: refs.effects(scene.effects),
     })
   }

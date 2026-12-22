@@ -64,6 +64,15 @@ export const singleTrack = (
   defaultMusicId: 'music',
 })
 
+/** Played once, whole, before an encounter's music. Its fade is how the music before it leaves. */
+export const IntroLinkSchema = z.object({
+  assetId: AssetIdSchema,
+  volume: z.int().min(0).max(MAX_VOLUME),
+  /** null = as the track in the library, or the default. */
+  fadeSeconds: FadeSecondsSchema.nullable(),
+})
+export type IntroLink = z.infer<typeof IntroLinkSchema>
+
 // ── Ready to play: nothing left to look up in the library ────────────────────
 
 export const TrackSchema = TrackSettingsSchema.extend({
@@ -129,6 +138,30 @@ export function resolveAudio(
   }
 }
 
+export const IntroSchema = z.object({
+  assetId: AssetIdSchema,
+  volume: z.int().min(0).max(MAX_VOLUME),
+  fadeSeconds: FadeSecondsSchema,
+  /** Known, or there is no telling when the fighters come in. */
+  durationSeconds: z.number().positive(),
+})
+export type Intro = z.infer<typeof IntroSchema>
+
+/** null when the file is gone, or its length is unknown. */
+export function resolveIntro(
+  link: IntroLink | null,
+  source: TrackSource | undefined,
+  defaultFade: number,
+): Intro | null {
+  if (!link || !source?.durationMs) return null
+  return {
+    assetId: link.assetId,
+    volume: link.volume,
+    fadeSeconds: link.fadeSeconds ?? source.track.fadeSeconds ?? defaultFade,
+    durationSeconds: source.durationMs / 1000,
+  }
+}
+
 export const defaultTrack = (plan: AudioPlan): Track | null =>
   plan.music.find((m) => m.linkId === plan.defaultMusicId) ?? null
 
@@ -143,6 +176,12 @@ export const PlayingMusicSchema = TrackSchema.extend({
 })
 export type PlayingMusic = z.infer<typeof PlayingMusicSchema>
 
+export const PlayingIntroSchema = IntroSchema.extend({
+  run: z.int().min(0),
+  startedAt: z.number(),
+})
+export type PlayingIntro = z.infer<typeof PlayingIntroSchema>
+
 export const AmbientInstanceSchema = AmbientTrackSchema.extend({
   id: z.string().min(1),
   /** Where it starts, as a fraction of the track: copies of one sound never overlap. */
@@ -154,19 +193,25 @@ export type AmbientInstance = z.infer<typeof AmbientInstanceSchema>
 
 /** Authoritative: the Display plays exactly this. */
 export const LiveAudioSchema = z.object({
+  /** While it plays, `music` is what comes after it. */
+  intro: PlayingIntroSchema.nullable().default(null),
   music: PlayingMusicSchema.nullable(),
   ambient: z.array(AmbientInstanceSchema),
   /** Counts the starts of music so far. */
   runs: z.int().min(0),
 })
 export type LiveAudio = z.infer<typeof LiveAudioSchema>
-export const SILENCE: LiveAudio = { music: null, ambient: [], runs: 0 }
+export const SILENCE: LiveAudio = { intro: null, music: null, ambient: [], runs: 0 }
 
 /** Chance and time come from outside, so the rules stay testable. */
 export type AudioEnv = { random: () => number; now: () => number }
 
 export const isFinished = (m: PlayingMusic, now: number): boolean =>
   !m.loop && m.durationSeconds !== null && now - m.startedAt > m.durationSeconds * 1000
+
+/** When the intro ends, in the clock of `startedAt`; 0 when there is none. */
+export const introEndsAt = (intro: PlayingIntro | null): number =>
+  intro ? intro.startedAt + intro.durationSeconds * 1000 : 0
 
 export function startMusic(
   audio: LiveAudio,
@@ -176,7 +221,8 @@ export function startMusic(
 ): LiveAudio {
   if (!track) return audio.music ? { ...audio, music: null } : audio
   const run = audio.runs + 1
-  return { ...audio, runs: run, music: { ...track, run, byDefault, startedAt: env.now() } }
+  const startedAt = Math.max(env.now(), introEndsAt(audio.intro))
+  return { ...audio, runs: run, music: { ...track, run, byDefault, startedAt } }
 }
 
 /** Inside the widest gap between the copies already playing, never close to either end of it. */
@@ -204,6 +250,12 @@ export function addAmbient(
   return { ...audio, ambient: [...audio.ambient, { ...track, id, offset, seed }] }
 }
 
+function withIntro(audio: LiveAudio, intro: Intro | null, env: AudioEnv): LiveAudio {
+  if (!intro) return { ...audio, intro: null }
+  const run = audio.runs + 1
+  return { ...audio, runs: run, intro: { ...intro, run, startedAt: env.now() } }
+}
+
 /**
  * A scene or an encounter takes the screen. Only what is playing and belongs to both goes on:
  * the music when it is the default of both, each ambient sound tied to both (counting copies).
@@ -214,7 +266,7 @@ export function enterPlan(
   plan: AudioPlan,
   idPrefix: string,
   env: AudioEnv,
-  { restartMusic = false } = {},
+  { restartMusic = false, intro = null }: { restartMusic?: boolean; intro?: Intro | null } = {},
 ): LiveAudio {
   const wanted = defaultTrack(plan)
   const playing = current.music
@@ -222,12 +274,13 @@ export function enterPlan(
     wanted !== null &&
     playing !== null &&
     !restartMusic &&
+    !intro &&
     playing.byDefault &&
     playing.assetId === wanted.assetId &&
     !isFinished(playing, env.now())
   const withMusic = common
-    ? { ...current, music: { ...playing, ...wanted } }
-    : startMusic(current, wanted, true, env)
+    ? { ...current, intro: null, music: { ...playing, ...wanted } }
+    : startMusic(withIntro(current, intro, env), wanted, true, env)
 
   const tied = current.ambient.filter((a) => a.linkId !== null)
   const matched = plan.ambient.map((track) => {

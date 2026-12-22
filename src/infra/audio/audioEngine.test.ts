@@ -216,6 +216,47 @@ describe('music', () => {
   })
 })
 
+describe('the intro of an encounter', () => {
+  const intro = (run: number) => ({
+    assetId: 'horn',
+    volume: 100,
+    fadeSeconds: 2,
+    durationSeconds: 8,
+    run,
+    startedAt: Date.now(),
+  })
+
+  it('starts in full while the music before it fades, and hands over without a gap', async () => {
+    const { engine, sources, gain } = setup()
+    engine.setMusic(music(1, 'a'))
+    await flush()
+    engine.setIntro(intro(2))
+    engine.setMusic(music(3, 'war'))
+    await flush()
+    expect(sources.map((s) => s.buffer?.id)).toEqual(['a', 'horn', 'war'])
+    expect(gain(0).lastRamp).toEqual(['ramp', 0, 12])
+    expect(gain(1).events.at(-1)).toEqual(['set', 1, 10])
+    expect(sources[1]).toMatchObject({ loop: false })
+    // Scheduled for the instant the intro ends, in full.
+    expect(sources[2]!.start).toHaveBeenCalledWith(18, 0)
+    engine.setIntro(null)
+    engine.setMusic(music(3, 'war'))
+    expect(sources).toHaveLength(3)
+  })
+
+  it('music picked meanwhile takes the place of the one waiting', async () => {
+    const { engine, sources } = setup()
+    engine.setIntro(intro(1))
+    engine.setMusic(music(2, 'war'))
+    await flush()
+    engine.setMusic(music(3, 'doom'))
+    await vi.advanceTimersByTimeAsync(200)
+    const [, war, doom] = sources
+    expect(war!.stop).toHaveBeenCalled()
+    expect(doom!.start).toHaveBeenCalledWith(18, 0)
+  })
+})
+
 describe('ambient sounds', () => {
   it('play together, copies sharing the file and starting apart', async () => {
     const { engine, context, sources, gain } = setup()

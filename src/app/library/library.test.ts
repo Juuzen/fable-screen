@@ -24,6 +24,7 @@ const scene: Encounter = {
   enemies: [{ unitId: 'gob', count: 3 }],
   backgroundAssetId: null,
   audio: NO_AUDIO,
+  intro: null,
   effects: [],
   transition: null,
   layout: {},

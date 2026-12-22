@@ -102,7 +102,10 @@
       "suggestHint": {
         "victory": "Every enemy is KO: show the victory.",
         "defeat": "The whole party is KO: show the defeat."
-      }
+      },
+      "intro": "Intro playing",
+      "introHint": "The fighters come in when it ends.",
+      "introLocked": "The intro is playing: the players only see the background. When it ends the fighters come in and you can act."
     },
     "errors": {
       "dismiss": "Dismiss",
@@ -117,7 +120,8 @@
       "UNIT_ALREADY_DEPLOYED": "This character is already on the field.",
       "BATTLE_NOT_ACTIVE": "Only a battle in progress can end.",
       "BATTLE_NOT_ENDED": "The battle has not ended.",
-      "INVALID_OUTCOME": "Write the banner text (40 characters at most)."
+      "INVALID_OUTCOME": "Write the banner text (40 characters at most).",
+      "INTRO_PLAYING": "Wait for the intro to end."
     },
     "connected": "Player screen connected",
     "notConnected": "Player screen not connected",
@@ -968,7 +972,13 @@
     "tags": "Tags",
     "tagsPlaceholder": "E.g. harbour, night, tension",
     "ambientShelf": "Ambient sounds",
-    "ambientShelfHint": "Backgrounds of the scenes, several at once. A track can be both here and in the music: choose it in its settings."
+    "ambientShelfHint": "Backgrounds of the scenes, several at once. A track can be both here and in the music: choose it in its settings.",
+    "intro": "Intro track",
+    "introHint": "Plays once, whole, before the music. Until it ends only the background and the effects show: then the fighters come in.",
+    "introNoLength": "The length of this file is unknown: the encounter will start without the intro. Try uploading it again.",
+    "introVolume": "Intro volume",
+    "introFade": "The music before it fades in",
+    "introPlaying": "Intro playing: {{name}}. The music below starts as soon as it ends."
   },
   "ambience": {
     "title": "Ambient effects",

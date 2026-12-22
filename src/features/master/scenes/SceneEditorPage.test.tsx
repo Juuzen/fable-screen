@@ -86,6 +86,7 @@ describe('Battle scene editor', () => {
       enemies: [{ unitId: 'gob', count: 3 }],
       backgroundAssetId: null,
       audio: NO_AUDIO,
+      intro: null,
       effects: [],
       transition: null,
       layout: {},
@@ -109,6 +110,7 @@ describe('Battle scene editor', () => {
       enemies: [{ unitId: 'gob', count: 2 }],
       backgroundAssetId: null,
       audio: NO_AUDIO,
+      intro: null,
       effects: [],
       transition: null,
       layout: {},
@@ -178,6 +180,7 @@ describe('Battle scene editor', () => {
       enemies: [{ unitId: 'gob', count: 1 }],
       backgroundAssetId: null,
       audio: NO_AUDIO,
+      intro: null,
       effects: [],
       transition: null,
       layout: {

@@ -8,6 +8,7 @@ import {
   isFinished,
   MAX_AMBIENT,
   resolveAudio,
+  resolveIntro,
   resolveTrack,
   SILENCE,
   SILENT_PLAN,
@@ -115,6 +116,33 @@ describe('changing scene', () => {
     const extra = addAmbient(SILENCE, 'live', sound('rain', null), env)
     const next = enter(extra, plan({ ambient: [sound('rain', 'a')] }))
     expect(next.ambient.map((a) => a.id)).toEqual(['2:a'])
+  })
+})
+
+describe('the intro of an encounter', () => {
+  const intro = { assetId: 'horn', volume: 100, fadeSeconds: 2, durationSeconds: 8 }
+
+  it('is dropped without a file or a known length', () => {
+    const link = { assetId: 'horn', volume: 80, fadeSeconds: null }
+    expect(resolveIntro(link, { ...source, durationMs: 8000 }, 3)).toEqual({
+      ...intro,
+      volume: 80,
+      fadeSeconds: 3,
+    })
+    expect(resolveIntro(link, { ...source, durationMs: null }, 3)).toBeNull()
+    expect(resolveIntro(link, undefined, 3)).toBeNull()
+  })
+
+  it('comes first, even when the music is the same as before', () => {
+    const scene = enter(SILENCE, withDefault(music('sea')))
+    const battle = enterPlan(scene, withDefault(music('sea')), '2', env, { intro })
+    expect(battle.intro).toMatchObject({ assetId: 'horn', run: 2, startedAt: 1000 })
+    expect(battle.music).toMatchObject({ assetId: 'sea', run: 3, startedAt: 9000 })
+    // Picked meanwhile: it takes the place of the music that was waiting.
+    const picked = startMusic(battle, music('war', null), false, env)
+    expect(picked).toMatchObject({ intro: { run: 2 }, music: { assetId: 'war', startedAt: 9000 } })
+    // The scene comes back: no intro.
+    expect(enter(picked, withDefault(music('sea')), '3', true).intro).toBeNull()
   })
 })
 

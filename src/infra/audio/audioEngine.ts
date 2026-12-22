@@ -1,4 +1,4 @@
-import type { AmbientInstance, AssetId, PlayingMusic } from '@/domain'
+import type { AmbientInstance, AssetId, PlayingIntro, PlayingMusic } from '@/domain'
 
 import {
   bufferDeck,
@@ -13,6 +13,10 @@ import {
 export const MAX_DECODED_SECONDS = 300
 /** A volume changed on something playing gets there over this time, without a jump. */
 export const VOLUME_RAMP_SECONDS = 0.3
+
+/** How fast an intro stops when the GM gives the encounter up. */
+const CUT_SECONDS = 0.5
+const PLAY_ONCE = { loop: false, loopStart: 0, loopEnd: null, pauses: null }
 
 export type AudioLevels = {
   /** 0–100, as in the battle's audio settings. */
@@ -35,6 +39,14 @@ export type AudioEngine = {
    * once its file is ready; the same run only takes on its new settings.
    */
   setMusic: (music: PlayingMusic | null) => void
+  /**
+   * The intro of an encounter: it starts at once and in full, while what was playing leaves over
+   * its fade. The music set meanwhile starts, in full, the instant it ends. Call it before
+   * setMusic. null: no intro, or it is over.
+   */
+  setIntro: (intro: PlayingIntro | null) => void
+  /** Decodes tracks about to be needed, so they start on time. Replaces the previous ones. */
+  preload: (assetIds: readonly string[]) => void
   /** The ambient sounds that should be playing: each comes and goes with its own fade. */
   setAmbient: (instances: readonly AmbientInstance[]) => void
   /**
@@ -128,6 +140,18 @@ export function createAudioEngine({
         return null
       })
 
+  /** A decoded track, kept until everyone who holds it lets go. */
+  const hold = (assetId: string) => {
+    const entry = tracks.get(assetId) ?? { buffer: decode(assetId), users: 0 }
+    tracks.set(assetId, entry)
+    entry.users += 1
+    const close = () => {
+      entry.users -= 1
+      if (entry.users === 0) tracks.delete(assetId)
+    }
+    return { entry, close }
+  }
+
   /** Opens a track, in memory or streamed; null when its file is gone or unreadable. */
   const open = async (
     sound: PlayingMusic | AmbientInstance,
@@ -142,7 +166,11 @@ export function createAudioEngine({
       const element = createElement(url)
       streams.add(element)
       context.createMediaElementSource(element).connect(output)
-      const voice = createVoice(streamDeck(element, durationSeconds), settingsOf(sound), random)
+      const voice = createVoice(
+        streamDeck(element, durationSeconds, () => context.currentTime),
+        settingsOf(sound),
+        random,
+      )
       return {
         voice,
         close: () => {
@@ -151,13 +179,7 @@ export function createAudioEngine({
         },
       }
     }
-    const entry = tracks.get(assetId) ?? { buffer: decode(assetId), users: 0 }
-    tracks.set(assetId, entry)
-    entry.users += 1
-    const close = () => {
-      entry.users -= 1
-      if (entry.users === 0) tracks.delete(assetId)
-    }
+    const { entry, close } = hold(assetId)
     const buffer = await entry.buffer
     if (!buffer) {
       close()
@@ -169,11 +191,15 @@ export function createAudioEngine({
     }
   }
 
-  /** Loads a sound and fades it in; `onReady` when it starts, or turns out to be unplayable. */
+  /**
+   * Loads a sound and starts it; `onReady` then, or when it turns out to be unplayable. It fades
+   * in, unless `at` says when it must be heard, in full.
+   */
   const start = (
     first: PlayingMusic | AmbientInstance,
     channel: AudioNode,
-    onReady: () => void = () => {},
+    onReady: (playable: boolean) => void = () => {},
+    at?: number,
   ): Player => {
     let sound = first
     let left = false
@@ -192,10 +218,10 @@ export function createAudioEngine({
       opened = result
       if (opened) {
         opened.voice.update(settingsOf(sound))
-        opened.voice.start(offset)
-        ramp(gain.gain, toGain(sound.volume), sound.fadeSeconds)
+        opened.voice.start(offset, at)
+        ramp(gain.gain, toGain(sound.volume), at === undefined ? sound.fadeSeconds : 0)
       }
-      onReady()
+      onReady(opened !== null)
     })
 
     return {
@@ -226,6 +252,40 @@ export function createAudioEngine({
   /** Tracks still heard while the one that replaces them loads. */
   let replaced: Player[] = []
   const ambient = new Map<string, { fade: number; player: Player }>()
+  let intro: { run: number; endsAt: Promise<number | undefined>; player: Player } | null = null
+  let preloaded: (() => void)[] = []
+
+  /** Everything still heard leaves, once what takes over is ready. */
+  const dismiss = (fade: number) => {
+    for (const old of replaced.splice(0)) old.leave(fade)
+  }
+
+  /** The music after the intro: nobody hears it before, so what it replaces just goes. */
+  const queue = (next: PlayingMusic, { endsAt }: NonNullable<typeof intro>) => {
+    music?.player.leave(0)
+    let player: Player | null = null
+    let latest = next
+    let left: number | null = null
+    void endsAt.then((at) => {
+      if (left !== null || disposed) return
+      player = start(latest, musicChannel, undefined, at ?? context.currentTime)
+    })
+    music = {
+      run: next.run,
+      fade: next.fadeSeconds,
+      ready: true,
+      player: {
+        update(sound) {
+          latest = sound as PlayingMusic
+          player?.update(sound)
+        },
+        leave(seconds) {
+          left = seconds
+          player?.leave(seconds)
+        },
+      },
+    }
+  }
 
   return {
     unlock() {
@@ -244,6 +304,42 @@ export function createAudioEngine({
       set(master, levels.muted ? 0 : toGain(levels.master))
     },
 
+    setIntro(next) {
+      if (next?.run === intro?.run) return
+      if (!next) {
+        // Over (it has already stopped by itself), or cut short with the encounter.
+        intro?.player.leave(CUT_SECONDS)
+        intro = null
+        return
+      }
+      intro?.player.leave(0)
+      if (music?.ready) replaced.push(music.player)
+      else music?.player.leave(0)
+      music = null
+      let settle: (at: number | undefined) => void = () => {}
+      const endsAt = new Promise<number | undefined>((resolve) => (settle = resolve))
+      // A screen opened halfway joins in where the intro is.
+      const late = (Date.now() - next.startedAt) / 1000
+      const offset = late > 1 ? Math.min(late / next.durationSeconds, 1) : 0
+      const sound = { ...next, ...PLAY_ONCE, linkId: null, id: '', offset, seed: 0 }
+      const player = start(
+        sound,
+        musicChannel,
+        (playable) => {
+          dismiss(next.fadeSeconds)
+          settle(playable ? context.currentTime + next.durationSeconds * (1 - offset) : undefined)
+        },
+        0,
+      )
+      intro = { run: next.run, endsAt, player }
+    },
+
+    preload(assetIds) {
+      const next = assetIds.map((id) => hold(id).close)
+      for (const close of preloaded) close()
+      preloaded = next
+    },
+
     setMusic(next) {
       if (next && music?.run === next.run) {
         music.fade = next.fadeSeconds
@@ -256,10 +352,11 @@ export function createAudioEngine({
         replaced = []
         return
       }
+      if (intro) return queue(next, intro)
       if (music?.ready) replaced.push(music.player)
       else music?.player.leave(0) // changed again while loading: never heard
       const player = start(next, musicChannel, () => {
-        for (const old of replaced.splice(0)) old.leave(next.fadeSeconds)
+        dismiss(next.fadeSeconds)
         if (music?.run === next.run) music.ready = true
       })
       music = { run: next.run, fade: next.fadeSeconds, player, ready: false }

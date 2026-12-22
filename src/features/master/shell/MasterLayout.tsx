@@ -2,6 +2,7 @@ import { Outlet, useMatch } from 'react-router'
 
 import { usePartyWriteBack } from '@/app/library/hooks'
 import { useBattleShowLink } from '@/app/show/battleLink'
+import { useIntroTimer } from '@/app/show/introTimer'
 import { useLiveSceneRefresh } from '@/app/show/liveScene'
 import { useTextAutoHide } from '@/app/show/textAutoHide'
 
@@ -21,6 +22,8 @@ export function MasterLayout() {
   usePartyWriteBack()
   useLiveSceneRefresh()
   useBattleShowLink()
+  // After the link: it reads the intro that the link has just put on air.
+  useIntroTimer()
   useTextAutoHide()
   // The Regia has its own on-air monitor; the floating one would cover it.
   const onStage = useMatch('/master/stage') !== null

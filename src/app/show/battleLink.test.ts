@@ -13,6 +13,7 @@ import {
 
 import { LibraryDb } from '@/infra/library/libraryDb'
 
+import { startIntroTimer } from './introTimer'
 import { linkBattleToShow, useBattleShowLink } from './battleLink'
 
 let battle: BattleStore
@@ -115,5 +116,37 @@ describe('the screen follows the battle', () => {
     expect(heard()).toBeNull()
     stop()
     await library.db.delete()
+  })
+
+  it('with an intro, the fighters come in when it ends, after a reload too', () => {
+    vi.useFakeTimers()
+    const links = [linkBattleToShow({ battleStore: battle, showStore: show })]
+    links.push(startIntroTimer({ battleStore: battle, showStore: show }))
+    battle.getState().dispatch({
+      type: 'LOAD_ENCOUNTER',
+      name: 'Agguato',
+      backgroundAssetId: null,
+      audio: upgradeAudioPlan('war', 3),
+      intro: { assetId: 'horn', volume: 100, fadeSeconds: 2, durationSeconds: 8 },
+      fadeSeconds: null,
+      combatants: [],
+    })
+    battle.getState().dispatch({ type: 'START_BATTLE' })
+    expect(show.getState().show).toMatchObject({
+      mode: 'battle',
+      audio: { intro: { assetId: 'horn' }, music: { assetId: 'war' } },
+    })
+    const { run } = show.getState().show.audio.music!
+    vi.advanceTimersByTime(5000)
+    links.pop()!()
+    links.push(startIntroTimer({ battleStore: battle, showStore: show }))
+    vi.advanceTimersByTime(2999)
+    expect(battle.getState().battle.phase).toBe('intro')
+    vi.advanceTimersByTime(1)
+    expect(battle.getState().battle.phase).toBe('active')
+    // The music goes on by itself: nothing starts again.
+    expect(show.getState().show.audio).toMatchObject({ intro: null, music: { run } })
+    for (const stop of links) stop()
+    vi.useRealTimers()
   })
 })

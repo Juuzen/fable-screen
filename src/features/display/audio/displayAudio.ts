@@ -1,7 +1,13 @@
 import { useEffect } from 'react'
 
 import { library } from '@/app/library/library'
-import { soundCues, type BattleEvent, type BattleState, type ShowState } from '@/domain'
+import {
+  defaultTrack,
+  soundCues,
+  type BattleEvent,
+  type BattleState,
+  type ShowState,
+} from '@/domain'
 import { createAudioEngine, type AudioEngine } from '@/infra/audio/audioEngine'
 
 import { BLACKOUT_FADE_SECONDS } from '../program/ProgramScreen'
@@ -54,9 +60,21 @@ export function useProgramAudio(battle: BattleState | null, show: ShowState | nu
   // plays changes nothing.
   useEffect(() => {
     if (!audio) return
+    displayAudio()?.setIntro(audio.intro)
     displayAudio()?.setMusic(audio.music)
     displayAudio()?.setAmbient(audio.ambient)
   }, [audio])
+
+  // While the GM prepares a battle its first tracks are decoded, to start with it.
+  const ahead =
+    battle?.phase === 'preparation'
+      ? [battle.intro?.assetId, defaultTrack(battle.audio)?.assetId]
+          .filter((id) => id != null)
+          .join()
+      : ''
+  useEffect(() => {
+    displayAudio()?.preload(ahead ? ahead.split(',') : [])
+  }, [ahead])
 
   useEffect(() => {
     displayAudio()?.setSilenced(silenced, BLACKOUT_FADE_SECONDS)

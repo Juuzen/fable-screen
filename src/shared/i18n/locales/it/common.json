@@ -102,7 +102,10 @@
       "suggestHint": {
         "victory": "Tutti i nemici sono KO: mostra la vittoria.",
         "defeat": "Tutto il party è KO: mostra la sconfitta."
-      }
+      },
+      "intro": "Intro in corso",
+      "introHint": "I combattenti entrano quando finisce.",
+      "introLocked": "Suona l'intro: i giocatori vedono solo lo sfondo. Quando finisce entrano i combattenti e puoi agire."
     },
     "errors": {
       "dismiss": "Chiudi",
@@ -117,7 +120,8 @@
       "UNIT_ALREADY_DEPLOYED": "Questo personaggio è già in campo.",
       "BATTLE_NOT_ACTIVE": "Si può terminare solo una battaglia in corso.",
       "BATTLE_NOT_ENDED": "La battaglia non è terminata.",
-      "INVALID_OUTCOME": "Scrivi il testo del banner (al massimo 40 caratteri)."
+      "INVALID_OUTCOME": "Scrivi il testo del banner (al massimo 40 caratteri).",
+      "INTRO_PLAYING": "Aspetta la fine dell'intro."
     },
     "connected": "Schermo giocatori collegato",
     "notConnected": "Schermo giocatori non collegato",
@@ -968,7 +972,13 @@
     "tags": "Etichette",
     "tagsPlaceholder": "Es. porto, notte, tensione",
     "ambientShelf": "Suoni ambientali",
-    "ambientShelfHint": "Sottofondi delle scene, anche più d'uno insieme. Una traccia può stare sia qui sia nella musica: lo scegli nelle sue impostazioni."
+    "ambientShelfHint": "Sottofondi delle scene, anche più d'uno insieme. Una traccia può stare sia qui sia nella musica: lo scegli nelle sue impostazioni.",
+    "intro": "Traccia di intro",
+    "introHint": "Suona una volta, per intero, prima della musica. Finché suona si vedono solo lo sfondo e gli effetti: i combattenti entrano quando finisce.",
+    "introNoLength": "Di questo file non si conosce la durata: l'incontro partirà senza intro. Prova a ricaricarlo.",
+    "introVolume": "Volume dell'intro",
+    "introFade": "La musica di prima svanisce in",
+    "introPlaying": "Intro in corso: {{name}}. La musica qui sotto parte appena finisce."
   },
   "ambience": {
     "title": "Effetti d'ambiente",

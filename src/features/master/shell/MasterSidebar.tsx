@@ -75,7 +75,9 @@ function SidebarItem({ section, index, live }: { section: Section; index: number
  */
 export function MasterSidebar() {
   const { t } = useTranslation()
-  const battleActive = useBattleStore((s) => s.battle.phase === 'active')
+  const battleActive = useBattleStore(
+    (s) => s.battle.phase === 'active' || s.battle.phase === 'intro',
+  )
 
   return (
     <div className="sticky top-0 flex h-screen shrink-0 p-3 pr-0">

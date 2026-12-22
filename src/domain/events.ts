@@ -29,6 +29,9 @@ export type BattleEvent =
   | { type: 'BACKGROUND_CHANGED'; assetId: string | null }
   | { type: 'BATTLE_RENAMED'; name: string }
   | { type: 'BATTLE_LOADED'; state: BattleState }
+  /** The battle takes the screen, its field still empty. */
+  | { type: 'INTRO_STARTED' }
+  /** The fighters are on the screen. */
   | { type: 'BATTLE_STARTED' }
   /**
    * Opens an action's sequence. The events that follow (MP spent, damage, statuses…) are its

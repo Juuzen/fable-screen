@@ -60,13 +60,18 @@ function MusicNow({ byId, defaultFade }: Library) {
   const { mode, live, audio } = useShowStore((s) => s.show)
   const encounter = useBattleStore((s) => s.battle.audio)
   const dispatch = useShowStore((s) => s.dispatch)
-  const { music } = audio
+  const { music, intro } = audio
   const offered = (mode === 'battle' ? encounter : live?.audio)?.music ?? []
   const nameOf = (id: AssetId) => byId.get(id)?.name ?? t('assets.missing')
 
   return (
     <section aria-label={t('audio.music')} className="flex flex-col gap-2.5">
       <h3 className={TITLE}>{t('audio.music')}</h3>
+      {intro && (
+        <p className="text-sm text-amber-200">
+          {t('audio.introPlaying', { name: nameOf(intro.assetId) })}
+        </p>
+      )}
       {offered.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {offered.map((track) => {

@@ -13,6 +13,7 @@ import {
 } from '@/domain'
 import { Button } from '@/shared/ui/Button'
 import { Popover } from '@/shared/ui/Popover'
+import { IntroStatus } from './IntroStatus'
 
 const OUTCOME_ICONS: Record<OutcomeKind, LucideIcon> = {
   victory: Trophy,
@@ -202,7 +203,8 @@ function EndedControls() {
 }
 
 /**
- * The battle's lifecycle. Preparation → "Start battle" reveals the enemies; Active → "End
+ * The battle's lifecycle. Preparation → "Start battle" reveals the enemies, after the intro
+ * if there is one; Active → "End
  * battle" puts the outcome banner up (the screen stays as it is); Ended → "End scene" clears
  * the field and gives the screen back to the scene, or "Resume" goes back to fighting.
  */
@@ -227,6 +229,12 @@ export function BattlePhaseControls() {
           <Swords className="h-4 w-4" aria-hidden="true" />
           {t('master.battle.start')}
         </Button>
+      )}
+      {phase === 'intro' && (
+        <>
+          <IntroStatus />
+          <EndSceneButton />
+        </>
       )}
       {phase === 'active' && (
         <>

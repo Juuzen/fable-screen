@@ -38,7 +38,8 @@ function ProgramSwitch() {
   const live = useShowStore((s) => s.show.live)
   const mode = useShowStore((s) => s.show.mode)
   const dispatch = useShowStore((s) => s.dispatch)
-  if (phase === 'preparation' || !live) return null
+  // An intro always plays to its end: no going back to the scene before that.
+  if (phase === 'preparation' || phase === 'intro' || !live) return null
 
   const option = (on: boolean, label: string, onClick: () => void) => (
     <button
@@ -67,7 +68,7 @@ function NowPlaying() {
   const { t } = useTranslation()
   const show = useShowStore((s) => s.show)
   const muted = useBattleStore((s) => s.battle.presentation.audio.muted)
-  const track = useAssetMeta(show.audio.music?.assetId ?? null)
+  const track = useAssetMeta((show.audio.intro ?? show.audio.music)?.assetId ?? null)
   const ambient = show.audio.ambient.length
   const videoSound = show.mode === 'scene' && (show.live?.media?.videoAudio ?? false)
   const playing = [

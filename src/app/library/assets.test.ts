@@ -104,6 +104,7 @@ describe('library files', () => {
       enemies: [],
       backgroundAssetId: null,
       audio: singleTrack(music.id),
+      intro: null,
       effects: [],
       transition: null,
       layout: {},

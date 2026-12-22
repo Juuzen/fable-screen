@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { SILENT_PLAN } from './audio'
 import { createEmptyBattle, type BattleState } from './battle'
 import { createCombatant } from './combatant'
+import { projectForPlayers } from './projection'
 import { applyCommand, type BattleCommand, type CommandResult } from './commands'
 
 function battleWith(): BattleState {
@@ -427,5 +429,48 @@ describe('applyCommand', () => {
     expect(events).toEqual([
       { type: 'ENCOUNTER_ENDED', removedIds: ['hero', 'mage', 'gob1', 'gob2'] },
     ])
+  })
+})
+
+describe('an encounter with an intro', () => {
+  const intro = { assetId: 'horn', volume: 100, fadeSeconds: 2, durationSeconds: 8 }
+  const after = (state: BattleState, command: BattleCommand) => run(state, command).state
+  const goblin = createCombatant({ id: 'g', name: 'Goblin', side: 'enemy', maxHp: 10 })
+  const loaded = after(createEmptyBattle(), {
+    type: 'LOAD_ENCOUNTER',
+    name: 'Agguato',
+    backgroundAssetId: null,
+    audio: SILENT_PLAN,
+    intro,
+    fadeSeconds: null,
+    combatants: [goblin],
+  })
+  const playing = after(loaded, { type: 'START_BATTLE' })
+
+  it('keeps the field empty and refuses to act until it ends', () => {
+    expect(playing.phase).toBe('intro')
+    expect(projectForPlayers(playing).combatants).toEqual([])
+    expect(applyCommand(playing, { type: 'DAMAGE', id: 'g', amount: 3 })).toMatchObject({
+      ok: false,
+      error: { code: 'INTRO_PLAYING' },
+    })
+    const ended = applyCommand(playing, { type: 'END_INTRO' })
+    expect(ended).toMatchObject({
+      ok: true,
+      state: { phase: 'active' },
+      events: [{ type: 'BATTLE_STARTED' }],
+    })
+    expect(ended.ok && projectForPlayers(ended.state).combatants).toHaveLength(1)
+  })
+
+  it('can be given up, and the sound turned down', () => {
+    expect(
+      after(playing, { type: 'SET_PRESENTATION', changes: { audio: { muted: true } } }).phase,
+    ).toBe('intro')
+    expect(after(playing, { type: 'END_ENCOUNTER' })).toMatchObject({
+      phase: 'preparation',
+      intro: null,
+      combatants: [],
+    })
   })
 })

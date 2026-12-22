@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { SceneEffectsSchema, TransitionSchema } from './ambience'
-import { AudioPlanSchema, MAX_VOLUME, SILENT_PLAN } from './audio'
+import { AudioPlanSchema, IntroSchema, MAX_VOLUME, SILENT_PLAN } from './audio'
 import { CombatantSchema, type Combatant, type CombatantId, type Side } from './combatant'
 import { OutcomeSchema } from './outcome'
 import { PictureFadeSchema } from './fades'
@@ -46,10 +46,11 @@ export const PresentationSchema = z.object({
 })
 export type Presentation = z.infer<typeof PresentationSchema>
 
-export const BATTLE_PHASES = ['preparation', 'active', 'ended'] as const
+export const BATTLE_PHASES = ['preparation', 'intro', 'active', 'ended'] as const
 export const BattlePhaseSchema = z.enum(BATTLE_PHASES)
 /**
- * preparation: enemies are being set up and stay hidden from the players. active: fighting.
+ * preparation: enemies are being set up and stay hidden from the players. intro: the battle
+ * has the screen but its field is empty, until the intro track ends. active: fighting.
  * ended: the battle is over and its banner is up; the screen stays as it is until the GM
  * ends the encounter (back to preparation, and to the scene that was on air).
  */
@@ -66,6 +67,8 @@ export const BattleStateSchema = z
     presentation: PresentationSchema,
     /** The encounter's music and ambient sounds, heard once the battle takes the screen. */
     audio: AudioPlanSchema,
+    /** Played first, if any: the fighters come in when it ends. */
+    intro: IntroSchema.nullable().default(null),
     /** The encounter's effects over the field, and how it takes the screen (null: a crossfade). */
     effects: SceneEffectsSchema.default([]),
     transition: TransitionSchema.nullable().default(null),
@@ -103,6 +106,7 @@ export function createEmptyBattle(name = ''): BattleState {
     outcome: null,
     fadeSeconds: null,
     audio: SILENT_PLAN,
+    intro: null,
     effects: [],
     transition: null,
   }

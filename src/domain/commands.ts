@@ -1,6 +1,6 @@
 import { ActionSchema, type Action } from './action'
 import type { SceneEffect, Transition } from './ambience'
-import { MAX_VOLUME, SILENT_PLAN, type AudioPlan } from './audio'
+import { MAX_VOLUME, SILENT_PLAN, type AudioPlan, type Intro } from './audio'
 import {
   BattleStateSchema,
   findCombatant,
@@ -54,6 +54,7 @@ export type BattleCommand =
       backgroundAssetId: string | null
       /** The encounter's music, played from the start of the battle; null = silence. */
       audio: AudioPlan
+      intro?: Intro | null
       effects?: SceneEffect[]
       transition?: Transition | null
       fadeSeconds: number | null
@@ -88,6 +89,8 @@ export type BattleCommand =
   | { type: 'LOAD_BATTLE'; state: BattleState }
   /** Reveals the prepared enemies to the players. */
   | { type: 'START_BATTLE' }
+  /** The intro track is over: the fighters come in and the battle begins. */
+  | { type: 'END_INTRO' }
   /** A choreographed action (attack, spell…) on one or more targets: one undo step. */
   | { type: 'PERFORM_ACTION'; action: Action }
   /** The battle is over: its banner goes up and the screen stays as it is. */
@@ -306,11 +309,22 @@ function performAction(state: BattleState, input: Action): CommandResult {
   return ok(current, events)
 }
 
+/** What the GM can still do while the intro plays: wait, turn the sound down, or give up. */
+const DURING_INTRO: ReadonlySet<BattleCommand['type']> = new Set([
+  'END_INTRO',
+  'END_ENCOUNTER',
+  'SET_PRESENTATION',
+  'LOAD_BATTLE',
+])
+
 /**
  * Pure reducer: applies a command and returns the new state plus the events it produced.
  * Never mutates its input. Invalid commands return `{ ok: false }` and leave state untouched.
  */
 export function applyCommand(state: BattleState, command: BattleCommand): CommandResult {
+  if (state.phase === 'intro' && !DURING_INTRO.has(command.type)) {
+    return fail(domainError('INTRO_PLAYING', 'The fighters come in when the intro ends'))
+  }
   switch (command.type) {
     case 'ADD_COMBATANT':
       return addCombatants(state, [command.combatant])
@@ -328,6 +342,7 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
         backgroundAssetId: command.backgroundAssetId,
         fadeSeconds: command.fadeSeconds,
         audio: command.audio,
+        intro: command.intro ?? null,
         effects: command.effects ?? [],
         transition: command.transition ?? null,
         combatants: [],
@@ -465,6 +480,11 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
     case 'START_BATTLE':
       // An ended battle goes on with RESUME_BATTLE, not by starting again.
       if (state.phase !== 'preparation') return ok(state, [])
+      if (state.intro) return ok({ ...state, phase: 'intro' }, [{ type: 'INTRO_STARTED' }])
+      return ok({ ...state, phase: 'active' }, [{ type: 'BATTLE_STARTED' }])
+
+    case 'END_INTRO':
+      if (state.phase !== 'intro') return ok(state, [])
       return ok({ ...state, phase: 'active' }, [{ type: 'BATTLE_STARTED' }])
 
     case 'END_BATTLE': {
@@ -495,6 +515,7 @@ export function applyCommand(state: BattleState, command: BattleCommand): Comman
           backgroundAssetId: null,
           fadeSeconds: null,
           audio: SILENT_PLAN,
+          intro: null,
           effects: [],
           transition: null,
           combatants: [],
