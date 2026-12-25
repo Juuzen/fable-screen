@@ -9,13 +9,7 @@ import {
 import { mapEffectAssets } from '@/effects'
 import { library as defaultLibrary, type Library } from '@/app/library/library'
 
-import {
-  FABLE_EXTENSION,
-  FABLE_FORMAT,
-  FABLE_VERSION,
-  packFable,
-  type FableManifest,
-} from './fableFile'
+import { LEAF_EXTENSION, LEAF_FORMAT, LEAF_VERSION, packLeaf, type LeafManifest } from './leafFile'
 import { sceneUnits, unitEffects } from './references'
 
 /** Some areas (with their scenes and all they use), some effects, or the whole library. */
@@ -24,7 +18,7 @@ export type ExportScope =
   | { kind: 'effects'; effectIds: readonly string[] }
   | { kind: 'backup' }
 
-export type ExportedFile = { bytes: Uint8Array; fileName: string; manifest: FableManifest }
+export type ExportedFile = { bytes: Uint8Array; fileName: string; manifest: LeafManifest }
 
 type Deps = { library?: Library; now?: () => number }
 
@@ -93,9 +87,9 @@ export async function exportLibrary(
   }
 
   const exportedAt = now()
-  const manifest: FableManifest = {
-    format: FABLE_FORMAT,
-    version: FABLE_VERSION,
+  const manifest: LeafManifest = {
+    format: LEAF_FORMAT,
+    version: LEAF_VERSION,
     scope: scope.kind,
     exportedAt,
     areas,
@@ -106,12 +100,12 @@ export async function exportLibrary(
     assets: assets.filter((a) => files.has(a.id)),
     settings,
   }
-  const fileName = `${fileNameOf(manifest)}${FABLE_EXTENSION}`
-  return { bytes: packFable(manifest, files), fileName, manifest }
+  const fileName = `${fileNameOf(manifest)}${LEAF_EXTENSION}`
+  return { bytes: packLeaf(manifest, files), fileName, manifest }
 }
 
 /** One area or one effect gives its name to the file; anything more, the day. */
-function fileNameOf({ scope, areas, effects, exportedAt }: FableManifest): string {
+function fileNameOf({ scope, areas, effects, exportedAt }: LeafManifest): string {
   if (scope === 'backup') return `leaf-screen-backup-${day(exportedAt)}`
   const [only, ...others] = scope === 'areas' ? areas : effects
   if (only && others.length === 0) return slugify(only.name)

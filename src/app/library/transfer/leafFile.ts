@@ -12,10 +12,10 @@ import {
 import { StudioEffectSchema } from '@/effects'
 
 /** Extension of the files the app exports: a zip with a manifest and the files. */
-export const FABLE_EXTENSION = '.leaf'
-export const FABLE_FORMAT = 'leaf-screen'
+export const LEAF_EXTENSION = '.leaf'
+export const LEAF_FORMAT = 'leaf-screen'
 /** Bumped when the manifest changes in a way older apps cannot read. */
-export const FABLE_VERSION = 1
+export const LEAF_VERSION = 1
 
 const MANIFEST = 'manifest.json'
 const ASSET_DIR = 'assets/'
@@ -24,9 +24,9 @@ const ASSET_DIR = 'assets/'
  * What a .leaf file holds. `areas`: some areas with their scenes and what those use (sheets,
  * effects, files). `effects`: some effects with their files. `backup`: the whole library, with its sound settings and timings.
  */
-export const FableManifestSchema = z.object({
-  format: z.literal(FABLE_FORMAT),
-  version: z.literal(FABLE_VERSION),
+export const LeafManifestSchema = z.object({
+  format: z.literal(LEAF_FORMAT),
+  version: z.literal(LEAF_VERSION),
   scope: z.enum(['areas', 'effects', 'backup']),
   exportedAt: z.number(),
   areas: z.array(AreaSchema),
@@ -36,26 +36,26 @@ export const FableManifestSchema = z.object({
   assets: z.array(AssetMetaSchema),
   settings: z.object({ sounds: SoundSettingsSchema, show: ShowDefaultsSchema }).nullable(),
 })
-export type FableManifest = z.infer<typeof FableManifestSchema>
+export type LeafManifest = z.infer<typeof LeafManifestSchema>
 
 /**
- * Why a file cannot be imported. notFable: not a zip, or a zip without a manifest. newer: made
+ * Why a file cannot be imported. notLeaf: not a zip, or a zip without a manifest. newer: made
  * by a newer version of the app. invalid: the manifest does not hold together. missingFile: a
  * file the manifest lists is not in the zip.
  */
-export type FableProblem = 'notFable' | 'newer' | 'invalid' | 'missingFile'
+export type LeafProblem = 'notLeaf' | 'newer' | 'invalid' | 'missingFile'
 
-export class FableFileError extends Error {
-  readonly problem: FableProblem
-  constructor(problem: FableProblem, detail?: unknown) {
+export class LeafFileError extends Error {
+  readonly problem: LeafProblem
+  constructor(problem: LeafProblem, detail?: unknown) {
     super(`Cannot read .leaf file: ${problem}`, { cause: detail })
     this.problem = problem
   }
 }
 
 /** The bytes of a .leaf file. Pictures and sounds are stored as they are (already compressed). */
-export function packFable(
-  manifest: FableManifest,
+export function packLeaf(
+  manifest: LeafManifest,
   files: ReadonlyMap<string, Uint8Array>,
 ): Uint8Array {
   const entries: Zippable = { [MANIFEST]: [strToU8(JSON.stringify(manifest)), { level: 6 }] }
@@ -66,37 +66,37 @@ export function packFable(
   return zipSync(entries)
 }
 
-export type FableContents = { manifest: FableManifest; files: Map<string, Uint8Array> }
+export type LeafContents = { manifest: LeafManifest; files: Map<string, Uint8Array> }
 
-/** Reads and checks a .leaf file; throws a FableFileError saying what is wrong with it. */
-export function unpackFable(bytes: Uint8Array): FableContents {
+/** Reads and checks a .leaf file; throws a LeafFileError saying what is wrong with it. */
+export function unpackLeaf(bytes: Uint8Array): LeafContents {
   let entries: Record<string, Uint8Array>
   try {
     entries = unzipSync(bytes)
   } catch (error) {
-    throw new FableFileError('notFable', error)
+    throw new LeafFileError('notLeaf', error)
   }
   const raw = entries[MANIFEST]
-  if (!raw) throw new FableFileError('notFable')
+  if (!raw) throw new LeafFileError('notLeaf')
 
   let json: unknown
   try {
     json = JSON.parse(strFromU8(raw))
   } catch (error) {
-    throw new FableFileError('invalid', error)
+    throw new LeafFileError('invalid', error)
   }
   const head = json as { format?: unknown; version?: unknown } | null
-  if (head?.format !== FABLE_FORMAT) throw new FableFileError('notFable')
-  if (typeof head.version === 'number' && head.version > FABLE_VERSION) {
-    throw new FableFileError('newer')
+  if (head?.format !== LEAF_FORMAT) throw new LeafFileError('notLeaf')
+  if (typeof head.version === 'number' && head.version > LEAF_VERSION) {
+    throw new LeafFileError('newer')
   }
-  const parsed = FableManifestSchema.safeParse(json)
-  if (!parsed.success) throw new FableFileError('invalid', parsed.error)
+  const parsed = LeafManifestSchema.safeParse(json)
+  if (!parsed.success) throw new LeafFileError('invalid', parsed.error)
 
   const files = new Map<string, Uint8Array>()
   for (const asset of parsed.data.assets) {
     const data = entries[`${ASSET_DIR}${asset.id}`]
-    if (!data) throw new FableFileError('missingFile', asset.id)
+    if (!data) throw new LeafFileError('missingFile', asset.id)
     files.set(asset.id, data)
   }
   return { manifest: parsed.data, files }

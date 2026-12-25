@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { formatBytes } from '../assets/uploadAsset'
-import type { ExportStatus } from './useFableExport'
+import type { ExportStatus } from './useLeafExport'
 
 /** What happened to the last export, in one line. */
 export function ExportStatusLine({ status }: { status: ExportStatus }) {

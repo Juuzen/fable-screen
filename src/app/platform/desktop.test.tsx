@@ -6,13 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesktopControls, MonitorPicker } from '@/features/master/shell/DesktopControls'
 
 import { routes } from '../router/routes'
-import type { DisplayInfo, FableScreenBridge, UpdateStatus } from './desktop'
+import type { DisplayInfo, LeafScreenBridge, UpdateStatus } from './desktop'
 import { openPlayerScreen } from './displayWindow'
 
 const laptop: DisplayInfo = { id: 1, label: 'Laptop', width: 1920, height: 1080, primary: true }
 const tv: DisplayInfo = { id: 2, label: 'TV', width: 3840, height: 2160, primary: false }
 
-/** A desktop bridge with spies, installed as window.fableScreen. */
+/** A desktop bridge with spies, installed as window.leafScreen. */
 function installBridge(
   displays: DisplayInfo[] = [laptop, tv],
   update: UpdateStatus = { state: 'idle' },
@@ -20,28 +20,28 @@ function installBridge(
   let listener: ((status: UpdateStatus) => void) | null = null
   const bridge = {
     isDesktop: true,
-    getVersion: vi.fn<FableScreenBridge['getVersion']>(async () => '1.0.0'),
-    listDisplays: vi.fn<FableScreenBridge['listDisplays']>(async () => displays),
-    getDisplayPreference: vi.fn<FableScreenBridge['getDisplayPreference']>(async () => null),
-    setDisplayPreference: vi.fn<FableScreenBridge['setDisplayPreference']>(async () => {}),
-    openDisplay: vi.fn<FableScreenBridge['openDisplay']>(async () => {}),
-    closeDisplay: vi.fn<FableScreenBridge['closeDisplay']>(async () => {}),
-    getUpdateStatus: vi.fn<FableScreenBridge['getUpdateStatus']>(async () => update),
-    installUpdate: vi.fn<FableScreenBridge['installUpdate']>(async () => {}),
-    saveFableFile: vi.fn<FableScreenBridge['saveFableFile']>(async () => true),
-    onUpdateStatus: vi.fn<FableScreenBridge['onUpdateStatus']>((cb) => {
+    getVersion: vi.fn<LeafScreenBridge['getVersion']>(async () => '1.0.0'),
+    listDisplays: vi.fn<LeafScreenBridge['listDisplays']>(async () => displays),
+    getDisplayPreference: vi.fn<LeafScreenBridge['getDisplayPreference']>(async () => null),
+    setDisplayPreference: vi.fn<LeafScreenBridge['setDisplayPreference']>(async () => {}),
+    openDisplay: vi.fn<LeafScreenBridge['openDisplay']>(async () => {}),
+    closeDisplay: vi.fn<LeafScreenBridge['closeDisplay']>(async () => {}),
+    getUpdateStatus: vi.fn<LeafScreenBridge['getUpdateStatus']>(async () => update),
+    installUpdate: vi.fn<LeafScreenBridge['installUpdate']>(async () => {}),
+    saveLeafFile: vi.fn<LeafScreenBridge['saveLeafFile']>(async () => true),
+    onUpdateStatus: vi.fn<LeafScreenBridge['onUpdateStatus']>((cb) => {
       listener = cb
       return () => {
         listener = null
       }
     }),
-  } satisfies FableScreenBridge
-  window.fableScreen = bridge
+  } satisfies LeafScreenBridge
+  window.leafScreen = bridge
   return { bridge, emit: (status: UpdateStatus) => listener?.(status) }
 }
 
 afterEach(() => {
-  delete window.fableScreen
+  delete window.leafScreen
   vi.restoreAllMocks()
 })
 

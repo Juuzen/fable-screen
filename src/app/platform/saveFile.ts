@@ -4,9 +4,9 @@ import { desktopBridge } from './desktop'
  * Hands an exported .leaf file to the GM: the desktop app asks where to save it (native
  * dialog), the browser downloads it. Resolves false when the GM cancels the dialog.
  */
-export async function saveFableFile(name: string, bytes: Uint8Array): Promise<boolean> {
+export async function saveLeafFile(name: string, bytes: Uint8Array): Promise<boolean> {
   const desktop = desktopBridge()
-  if (desktop) return desktop.saveFableFile(name, bytes)
+  if (desktop) return desktop.saveLeafFile(name, bytes)
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/zip' }))
   const link = document.createElement('a')
   link.href = url

@@ -196,11 +196,11 @@ function registerIpc(): void {
   handle('display:close', () => displayWindow?.close())
   handle('update:get-status', () => updateStatus)
   handle('update:install', () => installUpdate())
-  handle('file:save-fable', (name, data) => saveFableFile(name, data))
+  handle('file:save-leaf', (name, data) => saveLeafFile(name, data))
 }
 
 /** Saves an exported .leaf file where the GM chooses; false when they cancel. */
-async function saveFableFile(name: unknown, data: unknown): Promise<boolean> {
+async function saveLeafFile(name: unknown, data: unknown): Promise<boolean> {
   if (typeof name !== 'string' || !(data instanceof Uint8Array)) throw new Error('Bad file')
   const options: Electron.SaveDialogOptions = {
     defaultPath: path.join(app.getPath('documents'), path.basename(name)),

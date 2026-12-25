@@ -12,12 +12,12 @@ import {
 } from '@/domain'
 import { mapEffectAssets, type StudioEffect } from '@/effects'
 
-import type { FableContents } from './fableFile'
+import type { LeafContents } from './leafFile'
 import { assetIn, remapScene, remapUnit, type IdMaps } from './references'
 
 /** What a file would bring, shown before the GM confirms. */
 export type ImportPreview = {
-  scope: FableContents['manifest']['scope']
+  scope: LeafContents['manifest']['scope']
   areas: string[]
   scenes: number
   units: number
@@ -27,7 +27,7 @@ export type ImportPreview = {
   hasSettings: boolean
 }
 
-export function previewImport({ manifest }: FableContents): ImportPreview {
+export function previewImport({ manifest }: LeafContents): ImportPreview {
   return {
     scope: manifest.scope,
     areas: [...manifest.areas].sort((a, b) => a.order - b.order).map((a) => a.name),
@@ -67,8 +67,8 @@ const sameContent = (value: { id: string; updatedAt: number }) =>
  * sheet or a custom effect identical to one already there. The imported areas go after the
  * existing ones. A backup's sound settings and timings replace these only with `settings`.
  */
-export async function importFable(
-  { manifest, files }: FableContents,
+export async function importLeaf(
+  { manifest, files }: LeafContents,
   { settings: withSettings = false }: { settings?: boolean } = {},
   { library = defaultLibrary, now = Date.now, newId = () => crypto.randomUUID() }: Deps = {},
 ): Promise<ImportResult> {

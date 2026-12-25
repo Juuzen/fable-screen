@@ -13,7 +13,7 @@ import { TextField } from '@/shared/ui/fields'
 import { AssetPicker } from '../assets/AssetPicker'
 import { AssetThumb } from '../assets/AssetThumb'
 import { ExportStatusLine } from '../transfer/ExportStatusLine'
-import { useFableExport } from '../transfer/useFableExport'
+import { useLeafExport } from '../transfer/useLeafExport'
 import { dragHandle } from './dragHandle'
 import { areaDragId, NO_AREA } from './regiaModel'
 
@@ -66,7 +66,7 @@ function AreaNameForm({
 function AreaEditor({ area, count, onDone }: { area: Area; count: number; onDone: () => void }) {
   const { t } = useTranslation()
   const [armed, setArmed] = useState(false)
-  const exporter = useFableExport()
+  const exporter = useLeafExport()
   return (
     <div className="flex flex-col gap-4 rounded-lg bg-slate-900 p-3 ring-1 ring-indigo-500/60">
       <AreaNameForm

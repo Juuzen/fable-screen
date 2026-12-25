@@ -23,8 +23,8 @@ import { LibraryDb } from '@/infra/library/libraryDb'
 
 import { createLibrary, type Library } from '../library'
 import { exportLibrary, slugify } from './exportLibrary'
-import { FableFileError, unpackFable } from './fableFile'
-import { importFable, previewImport } from './importLibrary'
+import { LeafFileError, unpackLeaf } from './leafFile'
+import { importLeaf, previewImport } from './importLibrary'
 
 let dbCount = 0
 const open = () => createLibrary(new LibraryDb(`test-transfer-${++dbCount}`), () => 5000)
@@ -161,7 +161,7 @@ describe('export', () => {
     ])
     expect(manifest.assets.some((a) => a.id === unused.id)).toBe(false)
     expect(manifest.settings).toBeNull()
-    expect(unpackFable(bytes).files.size).toBe(6)
+    expect(unpackLeaf(bytes).files.size).toBe(6)
   })
 
   it('a backup brings everything, with the settings', async () => {
@@ -193,7 +193,7 @@ describe('import', () => {
       { library: source },
     )
     const existing = await target.createArea('Già qui')
-    const contents = unpackFable(bytes)
+    const contents = unpackLeaf(bytes)
     expect(previewImport(contents)).toMatchObject({
       scope: 'areas',
       areas: ['Porto di Nerea'],
@@ -203,7 +203,7 @@ describe('import', () => {
       hasSettings: false,
     })
 
-    const result = await importFable(contents, {}, { library: target })
+    const result = await importLeaf(contents, {}, { library: target })
     expect(result).toMatchObject({
       scenes: 2,
       units: { added: 2, reused: 0 },
@@ -250,8 +250,8 @@ describe('import', () => {
       { kind: 'areas', areaIds: [seeded.porto.id] },
       { library: source },
     )
-    await importFable(unpackFable(bytes), {}, { library: target })
-    const again = await importFable(unpackFable(bytes), {}, { library: target })
+    await importLeaf(unpackLeaf(bytes), {}, { library: target })
+    const again = await importLeaf(unpackLeaf(bytes), {}, { library: target })
 
     expect(again).toMatchObject({
       units: { added: 0, reused: 2 },
@@ -272,7 +272,7 @@ describe('import', () => {
       { library: source },
     )
     expect(fileName).toBe('fiamma-nera.leaf')
-    const result = await importFable(unpackFable(bytes), {}, { library: target })
+    const result = await importLeaf(unpackLeaf(bytes), {}, { library: target })
     expect(result).toMatchObject({
       areaIds: [],
       scenes: 0,
@@ -296,7 +296,7 @@ describe('import', () => {
       { kind: 'areas', areaIds: [seeded.porto.id] },
       { library: source },
     )
-    const result = await importFable(unpackFable(bytes), {}, { library: target })
+    const result = await importLeaf(unpackLeaf(bytes), {}, { library: target })
     expect(result.assets).toEqual({ added: 5, reused: 1 })
     const [area] = await target.listAreas()
     const molo = (await target.listScenes(area!.id)).find(
@@ -317,10 +317,10 @@ describe('import', () => {
     await source.saveShowDefaults({ ...DEFAULT_SHOW_DEFAULTS, fadeSeconds: 4 })
     const { bytes } = await exportLibrary({ kind: 'backup' }, { library: source })
 
-    await importFable(unpackFable(bytes), {}, { library: target })
+    await importLeaf(unpackLeaf(bytes), {}, { library: target })
     expect((await target.getShowDefaults()).fadeSeconds).toBe(DEFAULT_SHOW_DEFAULTS.fadeSeconds)
 
-    const result = await importFable(unpackFable(bytes), { settings: true }, { library: target })
+    const result = await importLeaf(unpackLeaf(bytes), { settings: true }, { library: target })
     expect(result.settings).toBe(true)
     expect((await target.getShowDefaults()).fadeSeconds).toBe(4)
     const victory = (await target.getSoundSettings()).outcomes.victory.assetId
@@ -332,14 +332,14 @@ describe('reading a .leaf file', () => {
   it('refuses what is not one', () => {
     const problem = (bytes: Uint8Array) => {
       try {
-        unpackFable(bytes)
+        unpackLeaf(bytes)
       } catch (error) {
-        return error instanceof FableFileError ? error.problem : 'other'
+        return error instanceof LeafFileError ? error.problem : 'other'
       }
       return null
     }
-    expect(problem(strToU8('not a zip at all'))).toBe('notFable')
-    expect(problem(zipSync({ 'readme.txt': strToU8('hi') }))).toBe('notFable')
+    expect(problem(strToU8('not a zip at all'))).toBe('notLeaf')
+    expect(problem(zipSync({ 'readme.txt': strToU8('hi') }))).toBe('notLeaf')
     expect(problem(zipSync({ 'manifest.json': strToU8('{oops') }))).toBe('invalid')
     const manifest = (patch: object) =>
       zipSync({
@@ -360,7 +360,7 @@ describe('reading a .leaf file', () => {
         ),
       })
     expect(problem(manifest({}))).toBeNull()
-    expect(problem(manifest({ format: 'fable-screen' }))).toBe('notFable')
+    expect(problem(manifest({ format: 'fable-screen' }))).toBe('notLeaf')
     expect(problem(manifest({ version: 99 }))).toBe('newer')
     expect(problem(manifest({ areas: [{ id: 'x' }] }))).toBe('invalid')
     expect(

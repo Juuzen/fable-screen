@@ -846,7 +846,7 @@
     "import": "Importa",
     "importing": "Importo…",
     "problems": {
-      "notFable": "Questo non è un file .leaf di Leaf Screen.",
+      "notLeaf": "Questo non è un file .leaf di Leaf Screen.",
       "newer": "Il file viene da una versione più recente di Leaf Screen: aggiorna l’app per importarlo.",
       "invalid": "Il file è danneggiato e non si può importare.",
       "missingFile": "Al file manca parte del contenuto: esportalo di nuovo.",

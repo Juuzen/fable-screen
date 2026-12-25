@@ -4,8 +4,8 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
-import { FableFileError, unpackFable, type FableContents } from '@/app/library/transfer/fableFile'
-import { importFable, previewImport, type ImportResult } from '@/app/library/transfer/importLibrary'
+import { LeafFileError, unpackLeaf, type LeafContents } from '@/app/library/transfer/leafFile'
+import { importLeaf, previewImport, type ImportResult } from '@/app/library/transfer/importLibrary'
 import { Button } from '@/shared/ui/Button'
 import { Toggle } from '@/shared/ui/fields'
 
@@ -14,16 +14,16 @@ import { formatBytes } from '../assets/uploadAsset'
 import { sectionPath } from '../shell/sections'
 import { useRegia } from '../stage/regiaStore'
 import { ExportStatusLine } from './ExportStatusLine'
-import { useFableExport } from './useFableExport'
+import { useLeafExport } from './useLeafExport'
 
-type Picked = { fileName: string; contents: FableContents }
+type Picked = { fileName: string; contents: LeafContents }
 type ImportState =
   | { state: 'idle' }
   | { state: 'reading' }
   | { state: 'review'; picked: Picked }
   | { state: 'importing'; picked: Picked }
   | { state: 'done'; result: ImportResult }
-  | { state: 'refused'; problem: FableFileError['problem'] | 'unknown' }
+  | { state: 'refused'; problem: LeafFileError['problem'] | 'unknown' }
 
 /** What a file holds, before the GM says yes. */
 function Review({
@@ -141,27 +141,27 @@ export function TransferBlock() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const input = useRef<HTMLInputElement>(null)
-  const { status, run } = useFableExport()
+  const { status, run } = useLeafExport()
   const [incoming, setIncoming] = useState<ImportState>({ state: 'idle' })
 
   const read = async (file: File | undefined) => {
     if (!file) return
     setIncoming({ state: 'reading' })
     try {
-      const contents = unpackFable(new Uint8Array(await file.arrayBuffer()))
+      const contents = unpackLeaf(new Uint8Array(await file.arrayBuffer()))
       setIncoming({ state: 'review', picked: { fileName: file.name, contents } })
     } catch (error) {
-      if (!(error instanceof FableFileError)) console.error('Could not read file', error)
+      if (!(error instanceof LeafFileError)) console.error('Could not read file', error)
       setIncoming({
         state: 'refused',
-        problem: error instanceof FableFileError ? error.problem : 'unknown',
+        problem: error instanceof LeafFileError ? error.problem : 'unknown',
       })
     }
   }
   const apply = async (picked: Picked, settings: boolean) => {
     setIncoming({ state: 'importing', picked })
     try {
-      const result = await importFable(picked.contents, { settings })
+      const result = await importLeaf(picked.contents, { settings })
       setIncoming({ state: 'done', result })
     } catch (error) {
       console.error('Import failed', error)

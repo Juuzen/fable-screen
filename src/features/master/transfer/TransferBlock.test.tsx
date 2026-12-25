@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { library } from '@/app/library/library'
 import { exportLibrary } from '@/app/library/transfer/exportLibrary'
-import { unpackFable } from '@/app/library/transfer/fableFile'
-import type { FableScreenBridge } from '@/app/platform/desktop'
+import { unpackLeaf } from '@/app/library/transfer/leafFile'
+import type { LeafScreenBridge } from '@/app/platform/desktop'
 import { createNarrativeScene } from '@/domain'
 
 import { renderMaster } from '../renderMaster.test-utils'
@@ -38,7 +38,7 @@ async function portoFile(): Promise<File> {
 describe('backup and transfer', () => {
   beforeEach(reset)
   afterEach(() => {
-    delete window.fableScreen
+    delete window.leafScreen
   })
 
   it('shows what a file holds, imports it and opens it in the Regia', async () => {
@@ -82,8 +82,8 @@ describe('backup and transfer', () => {
   })
 
   it('the desktop app saves an area where the GM chooses', async () => {
-    const saveFableFile = vi.fn<FableScreenBridge['saveFableFile']>(async () => true)
-    window.fableScreen = {
+    const saveLeafFile = vi.fn<LeafScreenBridge['saveLeafFile']>(async () => true)
+    window.leafScreen = {
       isDesktop: true,
       getVersion: async () => '1.0.0',
       listDisplays: async () => [],
@@ -94,7 +94,7 @@ describe('backup and transfer', () => {
       onUpdateStatus: () => () => {},
       getUpdateStatus: async () => ({ state: 'idle' }),
       installUpdate: async () => {},
-      saveFableFile,
+      saveLeafFile,
     }
     const porto = await library.createArea('Porto di Nerea')
     await library.addScene(createNarrativeScene('molo', 'Molo'), porto.id)
@@ -108,8 +108,8 @@ describe('backup and transfer', () => {
     expect(await within(areas).findByRole('status')).toHaveTextContent(
       /Salvato porto-di-nerea\.leaf/,
     )
-    const [name, bytes] = saveFableFile.mock.calls[0]!
+    const [name, bytes] = saveLeafFile.mock.calls[0]!
     expect(name).toBe('porto-di-nerea.leaf')
-    expect(unpackFable(bytes).manifest.scenes.map((s) => s.name)).toEqual(['Molo'])
+    expect(unpackLeaf(bytes).manifest.scenes.map((s) => s.name)).toEqual(['Molo'])
   })
 })

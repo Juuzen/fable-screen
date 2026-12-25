@@ -17,7 +17,7 @@ import { Menu } from '@/shared/ui/Menu'
 
 import { effectPath } from '../shell/sections'
 import { ExportStatusLine } from '../transfer/ExportStatusLine'
-import { useFableExport } from '../transfer/useFableExport'
+import { useLeafExport } from '../transfer/useLeafExport'
 
 const HEADING = 'font-display text-lg font-semibold tracking-wide text-slate-100'
 
@@ -26,7 +26,7 @@ export function EffectsPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const effects = useCustomEffects()
-  const { status, run } = useFableExport()
+  const { status, run } = useLeafExport()
   const [type, setType] = useState<EffectType | null>(null)
   if (!effects) return null
 

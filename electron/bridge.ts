@@ -22,7 +22,7 @@ export type UpdateStatus =
   | { state: 'ready'; version: string }
   | { state: 'error'; message: string }
 
-export type FableScreenBridge = {
+export type LeafScreenBridge = {
   isDesktop: true
   /** Version of the installed app (package.json). */
   getVersion: () => Promise<string>
@@ -47,7 +47,7 @@ export type FableScreenBridge = {
    * Asks where to save an exported .leaf file (native dialog) and writes it there.
    * Resolves false when the GM cancels.
    */
-  saveFableFile: (suggestedName: string, data: Uint8Array) => Promise<boolean>
+  saveLeafFile: (suggestedName: string, data: Uint8Array) => Promise<boolean>
 }
 
 /** IPC channels between preload and main. */
@@ -61,4 +61,4 @@ export type IpcChannel =
   | 'update:status'
   | 'update:get-status'
   | 'update:install'
-  | 'file:save-fable'
+  | 'file:save-leaf'
