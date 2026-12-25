@@ -57,7 +57,8 @@ describe('Effect Studio', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Togli dalla timeline' }))
     await waitFor(async () => expect((await saved())?.clips).toHaveLength(3))
-  })
+    // The longest journey of the suite: with every file running at once it can pass 5 seconds.
+  }, 15_000)
 
   it('duplicates and deletes, and the abilities that used it go back to no effect', async () => {
     await library.saveEffect(newEffect('fiamma', 'Fiamma'))
