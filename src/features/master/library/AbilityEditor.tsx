@@ -34,8 +34,8 @@ export function AbilityEditor({ ability, index, invalid, onChange, onRemove }: P
   return (
     <li
       aria-label={label}
-      className={`flex flex-col gap-4 rounded-lg border bg-slate-950/60 p-4 ${
-        invalid ? 'border-rose-700' : 'border-slate-800'
+      className={`flex flex-col gap-4 rounded-lg border bg-sunken/60 p-4 ${
+        invalid ? 'border-danger' : 'border-line'
       }`}
     >
       <div className="flex items-end gap-3">
@@ -51,7 +51,7 @@ export function AbilityEditor({ ability, index, invalid, onChange, onRemove }: P
           variant="ghost"
           aria-label={`${t('library.ability.remove')}: ${label}`}
           onClick={onRemove}
-          className="hover:text-rose-300"
+          className="hover:text-danger-ink"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
         </Button>
@@ -124,7 +124,7 @@ export function AbilityEditor({ ability, index, invalid, onChange, onRemove }: P
       />
 
       {invalid && ability.name.trim() === '' && (
-        <p className="text-xs text-rose-300">{t('library.errors.abilityName')}</p>
+        <p className="text-xs text-danger-ink">{t('library.errors.abilityName')}</p>
       )}
     </li>
   )

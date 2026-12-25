@@ -35,19 +35,19 @@ export const SYMBOLS: Record<SymbolId, GameSymbolStyle> = {
   dark: coloured('d', 'text-element-dark'),
   physical: coloured('p', 'text-element-physical'),
   nonElemental: coloured('w', 'text-element-none'),
-  heal: coloured(HeartPlus, 'text-green-400'),
+  heal: coloured(HeartPlus, 'text-symbol-heal'),
   melee: plain('m'),
   ranged: plain('r'),
   spell: plain('c'),
   offensiveSpell: {
     marks: [
       { draw: 'c', colour: '' },
-      { draw: 'o', colour: 'text-red-400' },
+      { draw: 'o', colour: 'text-symbol-offense' },
     ],
   },
   other: plain('s'),
-  hp: plain(Heart, 'text-red-400'),
-  mp: plain(Droplet, 'text-sky-400'),
+  hp: plain(Heart, 'text-symbol-hp'),
+  mp: plain(Droplet, 'text-symbol-mp'),
 }
 
 /** What each kind of change is about: its symbol. */

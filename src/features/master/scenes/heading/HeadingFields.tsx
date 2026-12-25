@@ -6,7 +6,7 @@ import { Slider } from '@/shared/ui/fields'
 
 import { FontSelect } from '../../fonts/FontSelect'
 
-const LABEL = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
+const LABEL = 'text-xs font-medium tracking-wide text-muted uppercase'
 const SIZE_RANGE = { min: 24, max: 240 }
 
 /** The nine ready-made spots, laid out as on the screen. None is on when placed freely. */
@@ -27,7 +27,7 @@ export function PlaceGrid({
       <div
         role="group"
         aria-labelledby={id}
-        className="grid w-40 grid-cols-3 gap-1 rounded-md bg-slate-950 p-1.5 ring-1 ring-slate-700"
+        className="grid w-40 grid-cols-3 gap-1 rounded-md bg-field p-1.5 ring-1 ring-edge"
       >
         {TEXT_ANCHORS.map((anchor) => {
           const on = value.position === null && value.anchor === anchor
@@ -39,13 +39,13 @@ export function PlaceGrid({
               aria-label={t(`heading.anchors.${anchor}`)}
               title={t(`heading.anchors.${anchor}`)}
               onClick={() => onChange({ anchor, position: null })}
-              className={`flex h-7 items-center justify-center rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400 ${
-                on ? 'bg-indigo-500' : 'bg-slate-800 hover:bg-slate-700'
+              className={`flex h-7 items-center justify-center rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-focus ${
+                on ? 'bg-accent' : 'bg-raised hover:bg-hover'
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`h-0.5 w-4 rounded-full ${on ? 'bg-white' : 'bg-slate-500'}`}
+                className={`h-0.5 w-4 rounded-full ${on ? 'bg-on-command' : 'bg-faint'}`}
               />
             </button>
           )
@@ -91,7 +91,7 @@ export function HeadingStyleFields({
           type="color"
           value={value.color}
           onChange={(e) => onChange({ color: e.target.value })}
-          className="h-10 w-12 cursor-pointer rounded-md border border-slate-600 bg-slate-950 p-1"
+          className="h-10 w-12 cursor-pointer rounded-md border border-stroke bg-field p-1"
         />
       </div>
     </div>

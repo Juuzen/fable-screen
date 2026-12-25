@@ -75,7 +75,7 @@ export function SceneCard({ scene, selected, onAir, onSelect, onGoLive }: Props)
       style={{ transform: CSS.Translate.toString(transform), transition }}
       onPointerDown={dragHandle(listeners).onPointerDown}
       className={`group relative rounded-lg p-1.5 transition-colors ${
-        selected ? 'bg-indigo-600/20 ring-2 ring-indigo-500' : 'hover:bg-slate-800/60'
+        selected ? 'bg-command/20 ring-2 ring-accent' : 'hover:bg-raised/60'
       } ${isDragging ? 'z-10 opacity-80 shadow-[0_10px_30px_rgba(0,0,0,0.55)]' : ''}`}
     >
       <button
@@ -92,22 +92,22 @@ export function SceneCard({ scene, selected, onAir, onSelect, onGoLive }: Props)
           onSelect()
           onGoLive()
         }}
-        className="flex w-full flex-col gap-1.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
+        className="flex w-full flex-col gap-1.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
       >
         <span
-          className={`relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-md bg-slate-950 ${
-            onAir ? 'ring-3 ring-rose-500' : 'ring-1 ring-white/10'
+          className={`relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-md bg-well ${
+            onAir ? 'ring-3 ring-tally' : 'ring-1 ring-white/10'
           }`}
         >
           {picture ? (
             <AssetThumb assetId={picture} fit="cover" />
           ) : (
-            <NoPicture className="h-7 w-7 text-slate-600" aria-hidden="true" />
+            <NoPicture className="h-7 w-7 text-dim" aria-hidden="true" />
           )}
           {onAir && (
             <span
               id={ids.onAir}
-              className="absolute top-1.5 left-1.5 rounded-sm bg-rose-600 px-1.5 py-0.5 text-xs font-bold tracking-wider text-white"
+              className="absolute top-1.5 left-1.5 rounded-sm bg-tally-tag px-1.5 py-0.5 text-xs font-bold tracking-wider text-on-signal"
             >
               {t('stage.onAirTag')}
             </span>
@@ -115,7 +115,7 @@ export function SceneCard({ scene, selected, onAir, onSelect, onGoLive }: Props)
           {kind && KindIcon && (
             <span
               id={ids.kind}
-              className="absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded-sm bg-slate-950/80 px-1.5 py-0.5 text-xs text-slate-200"
+              className="absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded-sm bg-scrim/80 px-1.5 py-0.5 text-xs text-scrim-ink"
             >
               <KindIcon className="h-3 w-3" aria-hidden="true" />
               {kind.label}
@@ -123,13 +123,13 @@ export function SceneCard({ scene, selected, onAir, onSelect, onGoLive }: Props)
           )}
         </span>
         <span className="flex min-w-0 items-center gap-1.5 px-0.5 pb-0.5">
-          <span id={ids.name} className="truncate text-sm font-medium text-slate-100">
+          <span id={ids.name} className="truncate text-sm font-medium text-ink">
             {scene.name}
           </span>
           {music && (
             <Music
               id={ids.music}
-              className="h-3.5 w-3.5 shrink-0 text-slate-400"
+              className="h-3.5 w-3.5 shrink-0 text-muted"
               aria-label={t('stage.hasMusic')}
             />
           )}
@@ -143,7 +143,7 @@ export function SceneCard({ scene, selected, onAir, onSelect, onGoLive }: Props)
         onKeyDown={dragHandle(listeners).onKeyDown}
         aria-label={t('stage.dragScene', { name: scene.name })}
         title={t('stage.dragHint')}
-        className="absolute top-3 right-3 inline-flex h-7 w-7 items-center justify-center rounded-md bg-slate-950/80 text-slate-300 opacity-0 transition-opacity group-hover:opacity-100 hover:text-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-indigo-400"
+        className="absolute top-3 right-3 inline-flex h-7 w-7 items-center justify-center rounded-md bg-scrim/80 text-scrim-soft opacity-0 transition-opacity group-hover:opacity-100 hover:text-scrim-strong focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
       >
         <GripVertical className="h-4 w-4" aria-hidden="true" />
       </button>

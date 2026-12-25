@@ -13,14 +13,14 @@ export function ErrorBanner() {
   return (
     <div
       role="alert"
-      className="flex items-center justify-between gap-3 rounded-lg border border-rose-800 bg-rose-950/80 px-4 py-2 text-sm text-rose-100"
+      className="flex items-center justify-between gap-3 rounded-lg border border-danger-line bg-danger-soft/80 px-4 py-2 text-sm text-danger-text"
     >
       <span>{t(`master.errors.${error.code}`)}</span>
       <button
         type="button"
         onClick={clearError}
         aria-label={t('master.errors.dismiss')}
-        className="rounded p-1 hover:bg-rose-900"
+        className="rounded p-1 hover:bg-danger-soft-hover"
       >
         <X className="h-4 w-4" />
       </button>

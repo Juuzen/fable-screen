@@ -42,12 +42,12 @@ export function HeadingSection({ sceneId, heading, defaults, onChange }: Props) 
   return (
     <section
       aria-labelledby={`heading-${sceneId}`}
-      className="flex flex-col gap-4 border-t border-slate-800 pt-6"
+      className="flex flex-col gap-4 border-t border-line pt-6"
     >
       <h3 id={`heading-${sceneId}`} className="font-heading text-lg font-semibold tracking-wide">
         {t('heading.title')}
       </h3>
-      <p className="max-w-prose text-sm text-slate-400">{t('heading.hint')}</p>
+      <p className="max-w-prose text-sm text-muted">{t('heading.hint')}</p>
       <TextField
         label={t('heading.name')}
         placeholder={t('heading.namePlaceholder')}
@@ -76,7 +76,7 @@ export function HeadingSection({ sceneId, heading, defaults, onChange }: Props) 
                   {t('heading.defaultPlace')}
                 </Button>
               )}
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted">
                 {heading.place?.position ? t('heading.free') : t('heading.freeHint')}
               </p>
             </div>
@@ -84,7 +84,7 @@ export function HeadingSection({ sceneId, heading, defaults, onChange }: Props) 
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor={stayId}
-                  className="text-xs font-medium tracking-wide text-slate-400 uppercase"
+                  className="text-xs font-medium tracking-wide text-muted uppercase"
                 >
                   {t('heading.stay')}
                 </label>

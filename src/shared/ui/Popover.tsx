@@ -28,7 +28,7 @@ type Props = {
 }
 
 const TRIGGER =
-  'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md bg-slate-800 px-4 text-sm font-medium text-slate-100 ring-1 ring-slate-600 transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-expanded:bg-slate-700'
+  'control inline-flex h-10 shrink-0 items-center justify-center gap-1.5 bg-raised px-4 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover'
 
 const GAP = 8
 const MARGIN = 8
@@ -125,7 +125,7 @@ export function Popover({
           tabIndex={-1}
           // Transparent, not hidden, until placed: a hidden element cannot take the focus.
           style={{ position: 'fixed', ...(place ?? { opacity: 0 }) }}
-          className={`z-50 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-4 shadow-[0_10px_30px_rgba(0,0,0,0.55)] focus:outline-none ${panelClassName}`}
+          className={`floating z-50 overflow-y-auto p-4 focus:outline-none ${panelClassName}`}
         >
           {typeof children === 'function' ? children(close) : children}
         </div>

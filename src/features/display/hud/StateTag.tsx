@@ -16,7 +16,7 @@ export function StateTag({ combatant, size = 'md' }: Props) {
   if (condition === 'ko') {
     return (
       <span
-        className={`shrink-0 rounded-sm bg-red-600 font-bold tracking-widest text-white uppercase ${sizing}`}
+        className={`shrink-0 rounded-sm bg-ko-tag font-bold tracking-widest text-on-signal uppercase ${sizing}`}
       >
         {t('display.ko')}
       </span>
@@ -25,7 +25,7 @@ export function StateTag({ combatant, size = 'md' }: Props) {
   if (condition === 'crisis') {
     return (
       <span
-        className={`shrink-0 animate-pulse rounded-sm bg-amber-400 font-bold tracking-widest text-amber-950 uppercase ${sizing}`}
+        className={`shrink-0 animate-pulse rounded-sm bg-crisis-tag font-bold tracking-widest text-on-crisis uppercase ${sizing}`}
       >
         {t('display.crisis')}
       </span>

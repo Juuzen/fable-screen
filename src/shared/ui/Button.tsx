@@ -4,12 +4,11 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'success' | 'ghost'
 type Size = 'sm' | 'md'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-500 focus-visible:outline-indigo-400',
-  secondary:
-    'bg-slate-800 text-slate-100 ring-1 ring-slate-600 hover:bg-slate-700 focus-visible:outline-slate-400',
-  danger: 'bg-rose-700 text-white hover:bg-rose-600 focus-visible:outline-rose-400',
-  success: 'bg-emerald-700 text-white hover:bg-emerald-600 focus-visible:outline-emerald-400',
-  ghost: 'text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline-slate-400',
+  primary: 'bg-command text-on-command hover:bg-command-hover focus-visible:outline-focus',
+  secondary: 'bg-raised text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted',
+  danger: 'bg-danger text-on-signal hover:bg-danger-hover focus-visible:outline-danger-focus',
+  success: 'bg-success text-on-signal hover:bg-success-hover focus-visible:outline-success-focus',
+  ghost: 'text-soft hover:bg-raised hover:text-ink-strong focus-visible:outline-muted',
 }
 
 const SIZES: Record<Size, string> = {
@@ -33,7 +32,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`control inline-flex shrink-0 items-center justify-center gap-1.5 font-medium disabled:cursor-not-allowed disabled:opacity-40 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       {...rest}
     />
   )

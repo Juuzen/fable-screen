@@ -17,13 +17,13 @@ import { LoadSceneButton } from '../scenes/LoadSceneButton'
 const TABS = ['scene', 'party', 'enemies', 'quick'] as const
 type Tab = (typeof TABS)[number]
 
-const ROW = 'flex items-center gap-3 rounded-md bg-slate-950/60 px-3 py-2 ring-1 ring-slate-800'
+const ROW = 'card flex items-center gap-3 rounded-md px-3 py-2'
 
 function GoTo({ to, label }: { to: string; label: string }) {
   return (
     <Link
       to={to}
-      className="text-sm font-medium text-indigo-300 underline-offset-4 hover:text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-400"
+      className="text-sm font-medium text-accent-ink underline-offset-4 hover:text-accent-ink-strong hover:underline focus-visible:outline-2 focus-visible:outline-focus"
     >
       {label}
     </Link>
@@ -32,7 +32,7 @@ function GoTo({ to, label }: { to: string; label: string }) {
 
 function Empty({ text, to, label }: { text: string; to: string; label: string }) {
   return (
-    <p className="flex flex-wrap items-center gap-x-2 text-sm text-slate-400">
+    <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
       {text} <GoTo to={to} label={label} />
     </p>
   )
@@ -52,10 +52,10 @@ function SceneTab() {
       {scenes.map((scene) => (
         <li key={scene.id} className={ROW}>
           <span className="min-w-0 flex-1">
-            <span className="font-display block truncate font-semibold tracking-wide text-slate-100">
+            <span className="block truncate font-display font-semibold tracking-wide text-ink">
               {scene.name}
             </span>
-            <span className="text-sm text-slate-400 tabular-nums">
+            <span className="text-sm text-muted tabular-nums">
               {t('scenes.summary', {
                 party: scene.partyUnitIds.length,
                 enemies: scene.enemies.reduce((sum, e) => sum + e.count, 0),
@@ -99,10 +99,10 @@ function PartyTab() {
           return (
             <li key={unit.id} className={ROW}>
               <span className="min-w-0 flex-1">
-                <span className="font-display block truncate font-semibold tracking-wide text-slate-100">
+                <span className="block truncate font-display font-semibold tracking-wide text-ink">
                   {unit.name}
                 </span>
-                <span className="text-sm text-slate-400 tabular-nums">
+                <span className="text-sm text-muted tabular-nums">
                   <GameTerm id="hp">
                     {t('display.hp')} {unit.hp}/{unit.maxHp}
                   </GameTerm>
@@ -117,7 +117,7 @@ function PartyTab() {
                 </span>
               </span>
               {deployed ? (
-                <span className="inline-flex items-center gap-1.5 text-sm text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 text-sm text-success-ink">
                   <Check className="h-4 w-4" aria-hidden="true" />
                   {t('deploy.party.onField')}
                 </span>
@@ -164,10 +164,10 @@ function EnemyDeployRow({ unit }: { unit: Unit }) {
   return (
     <li className={ROW}>
       <span className="min-w-0 flex-1">
-        <span className="font-display block truncate font-semibold tracking-wide text-slate-100">
+        <span className="block truncate font-display font-semibold tracking-wide text-ink">
           {unit.name}
         </span>
-        <span className="text-sm text-slate-400 tabular-nums">
+        <span className="text-sm text-muted tabular-nums">
           <GameTerm id="hp">
             {t('display.hp')} {unit.maxHp}
           </GameTerm>
@@ -188,7 +188,7 @@ function EnemyDeployRow({ unit }: { unit: Unit }) {
         >
           <Minus className="h-4 w-4" aria-hidden="true" />
         </Button>
-        <span className="w-6 text-center font-semibold text-slate-100 tabular-nums">{count}</span>
+        <span className="w-6 text-center font-semibold text-ink tabular-nums">{count}</span>
         <Button
           size="sm"
           variant="ghost"
@@ -237,11 +237,11 @@ function QuickTab() {
   const [side, setSide] = useState<Side>('enemy')
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-slate-400">{t('deploy.quick.hint')}</p>
+      <p className="text-sm text-muted">{t('deploy.quick.hint')}</p>
       <div
         role="radiogroup"
         aria-label={t('deploy.quick.side')}
-        className="inline-flex self-start rounded-md bg-slate-950 p-1 ring-1 ring-slate-700"
+        className="inline-flex self-start rounded-md bg-field p-1 ring-1 ring-edge"
       >
         {(['ally', 'enemy'] as const).map((s) => (
           <button
@@ -250,8 +250,8 @@ function QuickTab() {
             role="radio"
             aria-checked={side === s}
             onClick={() => setSide(s)}
-            className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400 ${
-              side === s ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'
+            className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-focus ${
+              side === s ? 'bg-command text-on-command' : 'text-soft hover:text-ink-strong'
             }`}
           >
             {t(s === 'ally' ? 'master.party' : 'master.enemies')}
@@ -289,7 +289,7 @@ export function DeployTabs() {
         role="tablist"
         aria-label={t('deploy.title')}
         onKeyDown={onTabKey}
-        className="flex gap-1 border-b border-slate-800"
+        className="flex gap-1 border-b border-line"
       >
         {TABS.map((key) => (
           <button
@@ -304,10 +304,10 @@ export function DeployTabs() {
             aria-controls={`${id}-panel`}
             tabIndex={tab === key ? 0 : -1}
             onClick={() => setTab(key)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-400 ${
+            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
               tab === key
-                ? 'border-indigo-400 text-white'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-focus text-ink-strong'
+                : 'border-transparent text-muted hover:text-ink-soft'
             }`}
           >
             {t(`deploy.tabs.${key}`)}

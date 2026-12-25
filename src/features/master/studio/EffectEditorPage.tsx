@@ -16,8 +16,8 @@ export function EffectEditorPage() {
   if (effect) return <EffectEditor key={effect.id} saved={effect} />
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="text-slate-300">{t('studio.missing')}</p>
-      <Link to={sectionPath('effects')} className="text-indigo-300 underline underline-offset-4">
+      <p className="text-soft">{t('studio.missing')}</p>
+      <Link to={sectionPath('effects')} className="text-accent-ink underline underline-offset-4">
         {t('studio.back')}
       </Link>
     </div>

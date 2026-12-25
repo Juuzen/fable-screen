@@ -26,10 +26,9 @@ import {
 
 import { useEffectName } from './effectName'
 
-export const SELECT =
-  'h-10 w-full rounded-md border border-slate-600 bg-slate-950 px-3 text-slate-100 focus:border-indigo-400 focus:outline-none disabled:opacity-40'
+export const SELECT = 'field h-10 w-full px-3 disabled:opacity-40'
 
-const LABEL = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
+const LABEL = 'text-xs font-medium tracking-wide text-muted uppercase'
 
 /** `<select>` can't hold null: the "no effect" option uses this value. */
 const NONE = ''
@@ -202,7 +201,7 @@ function Segments<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex flex-wrap self-start rounded-md bg-slate-950 p-1 ring-1 ring-slate-700"
+      className="inline-flex flex-wrap self-start rounded-md bg-field p-1 ring-1 ring-edge"
     >
       {options.map((option) => (
         <button
@@ -212,11 +211,11 @@ function Segments<T extends string>({
           aria-checked={value === option.value}
           disabled={disabled}
           onClick={() => onChange(option.value)}
-          className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:opacity-40 ${
+          className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-40 ${
             value === option.value
               ? // The symbols' own colours don't read on indigo.
-                'bg-indigo-600 text-white [&_*]:text-white!'
-              : 'text-slate-300 hover:text-white'
+                'bg-command text-on-command [&_*]:text-on-command!'
+              : 'text-soft hover:text-ink-strong'
           }`}
         >
           {option.label}
@@ -336,10 +335,10 @@ export function StatusPicker({ value, onToggle, disabled }: StatusPickerProps) {
               aria-pressed={on}
               disabled={disabled}
               onClick={() => onToggle(status)}
-              className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-sm transition focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:opacity-20 ${
+              className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-sm transition focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-20 ${
                 on
-                  ? `bg-slate-800 ${STATUS_VISUALS[status].textColour}`
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? `bg-raised ${STATUS_VISUALS[status].textColour}`
+                  : 'text-muted hover:text-ink-soft'
               }`}
             >
               <span aria-hidden="true" className={on ? 'flex' : 'flex opacity-50 grayscale'}>

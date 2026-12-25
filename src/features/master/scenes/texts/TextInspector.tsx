@@ -20,7 +20,7 @@ import { FontSelect } from '../../fonts/FontSelect'
 import { sectionPath } from '../../shell/sections'
 import { AUTO_HIDE_CHOICES } from './textPlacement'
 
-const LABEL = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
+const LABEL = 'text-xs font-medium tracking-wide text-muted uppercase'
 const ALIGN_ICONS = { left: AlignLeft, center: AlignCenter, right: AlignRight } as const
 /** The slider's range: the schema allows more, typed values outside it stay as they are. */
 const SIZE_RANGE = { min: Math.max(MIN_TEXT_SIZE, 16), max: Math.min(MAX_TEXT_SIZE, 240) }
@@ -43,7 +43,7 @@ export function TextInspector({ text, number, onChange, onDelete }: Props) {
   return (
     <section
       aria-label={t('texts.editor.inspector', { number })}
-      className="flex flex-col gap-5 rounded-lg bg-slate-900/60 p-4 ring-1 ring-slate-800"
+      className="flex flex-col gap-5 rounded-lg bg-panel/60 p-4 ring-1 ring-line"
     >
       <div className="flex flex-col gap-1">
         <label htmlFor={ids.text} className={LABEL}>
@@ -56,7 +56,7 @@ export function TextInspector({ text, number, onChange, onDelete }: Props) {
           value={text.text}
           placeholder={t('texts.editor.placeholder')}
           onChange={(e) => onChange({ ...text, text: e.target.value })}
-          className="w-full resize-y rounded-md border border-slate-600 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none"
+          className="field w-full resize-y px-3 py-2"
         />
       </div>
 
@@ -69,7 +69,7 @@ export function TextInspector({ text, number, onChange, onDelete }: Props) {
           />
           <Link
             to={sectionPath('fonts')}
-            className="self-start text-xs text-indigo-300 underline-offset-2 hover:underline"
+            className="self-start text-xs text-accent-ink underline-offset-2 hover:underline"
           >
             {t('texts.editor.manageFonts')}
           </Link>
@@ -96,9 +96,9 @@ export function TextInspector({ text, number, onChange, onDelete }: Props) {
               type="color"
               value={text.style.color}
               onChange={(e) => setStyle({ color: e.target.value })}
-              className="h-10 w-12 cursor-pointer rounded-md border border-slate-600 bg-slate-950 p-1"
+              className="h-10 w-12 cursor-pointer rounded-md border border-stroke bg-field p-1"
             />
-            <span className="font-mono text-xs text-slate-400 uppercase">{text.style.color}</span>
+            <span className="font-mono text-xs text-muted uppercase">{text.style.color}</span>
           </div>
         </div>
         <div className="flex flex-col gap-1">
@@ -123,10 +123,10 @@ export function TextInspector({ text, number, onChange, onDelete }: Props) {
                       anchor: anchorForAlign(text.anchor, align),
                     })
                   }
-                  className={`inline-flex h-10 w-10 items-center justify-center rounded-md ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 ${
+                  className={`control inline-flex h-10 w-10 items-center justify-center ring-1 focus-visible:outline-focus ${
                     on
-                      ? 'bg-indigo-500/20 text-white ring-indigo-400'
-                      : 'bg-slate-950 text-slate-300 ring-slate-700 hover:bg-slate-800'
+                      ? 'bg-accent/20 text-ink-strong ring-focus'
+                      : 'bg-field text-soft ring-edge hover:bg-raised'
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function TextInspector({ text, number, onChange, onDelete }: Props) {
         </div>
       </div>
 
-      <div className="grid items-start gap-4 border-t border-slate-800 pt-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 border-t border-line pt-4 sm:grid-cols-2">
         <Toggle
           label={t('texts.editor.autoShow')}
           description={t('texts.editor.autoShowHint')}
@@ -186,7 +186,7 @@ export function TextInspector({ text, number, onChange, onDelete }: Props) {
       <Button
         variant="ghost"
         size="sm"
-        className="self-start hover:text-rose-300"
+        className="self-start hover:text-danger-ink"
         onClick={onDelete}
       >
         <Trash2 className="h-4 w-4" aria-hidden="true" />

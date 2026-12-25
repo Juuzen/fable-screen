@@ -12,7 +12,7 @@ import { useAudioPreview } from './audioPreview'
 import { ACCEPT, uploadAsset, type UploadProblem } from './uploadAsset'
 import { useUploadMessage } from './uploadMessage'
 
-const LABEL = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
+const LABEL = 'text-xs font-medium tracking-wide text-muted uppercase'
 
 /** ▶ / ❚❚ for a track or sound, on the GM's own speakers. */
 export function PreviewButton({ asset }: { asset: Pick<AssetMeta, 'id' | 'name'> }) {
@@ -64,22 +64,22 @@ export function LibraryChooser({
   return (
     <div className="flex flex-col gap-3">
       {assets.length > 6 && (
-        <label className="flex items-center gap-2 rounded-md bg-slate-950 px-3 ring-1 ring-slate-700 focus-within:ring-indigo-400">
-          <Search className="h-4 w-4 text-slate-400" aria-hidden="true" />
+        <label className="flex items-center gap-2 rounded-md bg-field px-3 ring-1 ring-edge focus-within:ring-focus">
+          <Search className="h-4 w-4 text-muted" aria-hidden="true" />
           <input
             type="search"
             aria-label={t('assets.search')}
             placeholder={t('assets.search')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-9 w-full bg-transparent text-sm text-slate-100 focus:outline-none"
+            className="h-9 w-full bg-transparent text-sm text-ink focus:outline-none"
           />
         </label>
       )}
       {assets.length === 0 ? (
-        <p className="text-sm text-slate-400">{t('assets.emptyShelf')}</p>
+        <p className="text-sm text-muted">{t('assets.emptyShelf')}</p>
       ) : shown.length === 0 ? (
-        <p className="text-sm text-slate-400">{t('assets.noMatch')}</p>
+        <p className="text-sm text-muted">{t('assets.noMatch')}</p>
       ) : (
         <ul
           className={`grid max-h-72 gap-2 overflow-y-auto pr-1 ${visual ? 'grid-cols-3' : 'grid-cols-1'}`}
@@ -92,16 +92,16 @@ export function LibraryChooser({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onPick(asset.id)}
-                  className={`flex w-full min-w-0 items-center gap-2 rounded-md p-1.5 text-left text-sm ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+                  className={`flex w-full min-w-0 items-center gap-2 rounded-md p-1.5 text-left text-sm ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-focus ${
                     visual ? 'flex-col' : ''
-                  } ${selected ? 'bg-indigo-600/20 ring-indigo-500' : 'ring-slate-700 hover:bg-slate-800'}`}
+                  } ${selected ? 'bg-command/20 ring-accent' : 'ring-edge hover:bg-raised'}`}
                 >
                   {visual && (
-                    <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded bg-slate-950">
+                    <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded bg-well">
                       <AssetThumb assetId={asset.id} fallback={asset.kind} />
                     </span>
                   )}
-                  <span className="w-full truncate text-slate-200">{asset.name}</span>
+                  <span className="w-full truncate text-ink-soft">{asset.name}</span>
                 </button>
                 {!visual && <PreviewButton asset={asset} />}
               </li>
@@ -171,7 +171,7 @@ export function AssetPicker({
         {label}
       </span>
       <div
-        className={`flex items-center gap-3 rounded-lg transition-colors ${dragging ? 'bg-indigo-600/15 ring-2 ring-indigo-400' : ''}`}
+        className={`flex items-center gap-3 rounded-lg transition-colors ${dragging ? 'bg-command/15 ring-2 ring-focus' : ''}`}
         onDragOver={(e) => {
           e.preventDefault()
           setDragging(true)
@@ -181,8 +181,8 @@ export function AssetPicker({
       >
         {!audio && (
           <div
-            className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-950/60 ${
-              value ? 'ring-1 ring-slate-700' : 'border border-dashed border-slate-700'
+            className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-well/60 ${
+              value ? 'ring-1 ring-edge' : 'border border-dashed border-edge'
             } ${small ? 'h-12 w-12' : 'h-28 w-28'}`}
           >
             <AssetThumb assetId={value} fallback={ROLE_KINDS[role][0]} />
@@ -190,7 +190,7 @@ export function AssetPicker({
         )}
         <div className="flex min-w-0 flex-col gap-1.5">
           <span
-            className={`truncate text-sm ${value ? 'text-slate-100' : 'text-slate-400'}`}
+            className={`truncate text-sm ${value ? 'text-ink' : 'text-muted'}`}
             data-testid="asset-name"
           >
             {busy ? t('assets.uploading') : name}
@@ -217,7 +217,7 @@ export function AssetPicker({
               title={t('assets.choose')}
               align="start"
               panelClassName="w-[min(24rem,calc(100vw-2rem))]"
-              triggerClassName="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md bg-slate-800 px-2.5 text-sm font-medium text-slate-100 ring-1 ring-slate-600 transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-expanded:bg-slate-700"
+              triggerClassName="control inline-flex h-8 shrink-0 items-center justify-center gap-1.5 bg-raised px-2.5 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover"
               trigger={
                 <>
                   <Library className="h-4 w-4" aria-hidden="true" />
@@ -252,7 +252,7 @@ export function AssetPicker({
         </div>
       </div>
       {problem && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-danger-ink">
           {message(problem, role)}
         </p>
       )}

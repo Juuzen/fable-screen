@@ -20,14 +20,14 @@ export function LiveEffectsButton() {
       align="start"
       triggerClassName={`${WINDOW_BUTTON} w-9 px-0! ${
         effects.length > 0
-          ? 'bg-[#eef1ff] text-[#16226a]'
-          : 'bg-black/25 text-indigo-50 hover:bg-black/40'
+          ? 'bg-window-frame text-window-mid'
+          : 'bg-black/25 text-window-ink hover:bg-black/40'
       }`}
       panelClassName="w-[min(28rem,calc(100vw-2rem))]"
       trigger={<CloudRain className="h-4 w-4" aria-hidden="true" />}
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-slate-400">{t('ambience.liveHint')}</p>
+        <p className="text-sm text-muted">{t('ambience.liveHint')}</p>
         <EffectsPicker
           effects={effects}
           onSet={(effect, opacity) => dispatch({ type: 'SET_EFFECT', effect, opacity })}

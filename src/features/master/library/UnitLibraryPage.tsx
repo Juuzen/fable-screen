@@ -19,7 +19,7 @@ function RestButton({ disabled }: { disabled: boolean }) {
   return (
     <div className="flex items-center gap-3">
       {done && (
-        <p role="status" className="text-sm text-emerald-300">
+        <p role="status" className="text-sm text-success-ink">
           {t('library.rest.done')}
         </p>
       )}
@@ -71,7 +71,7 @@ export function UnitLibraryPage({ kind }: { kind: UnitKind }) {
           <h2 id="library-title" className="font-heading text-3xl font-bold tracking-wide">
             {title}
           </h2>
-          {units && <span className="text-sm text-slate-400 tabular-nums">{units.length}</span>}
+          {units && <span className="text-sm text-muted tabular-nums">{units.length}</span>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {kind === 'party' && <RestButton disabled={fighting || !units?.length} />}
@@ -83,7 +83,7 @@ export function UnitLibraryPage({ kind }: { kind: UnitKind }) {
       </header>
 
       {units === undefined ? null : units.length === 0 ? (
-        <p className="max-w-prose text-base text-slate-300">{t(`library.empty.${kind}`)}</p>
+        <p className="max-w-prose text-base text-soft">{t(`library.empty.${kind}`)}</p>
       ) : (
         <div className="grid items-start gap-8 @4xl:grid-cols-[18rem_minmax(0,1fr)]">
           <div className="@4xl:sticky @4xl:top-22">
@@ -102,7 +102,7 @@ export function UnitLibraryPage({ kind }: { kind: UnitKind }) {
               onDeleted={() => select(null)}
             />
           ) : (
-            <p className="text-slate-400">{t('library.select')}</p>
+            <p className="text-muted">{t('library.select')}</p>
           )}
         </div>
       )}

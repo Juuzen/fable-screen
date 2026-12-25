@@ -23,7 +23,7 @@ import { shiftHue } from './color'
 import { useClipName } from './effectNames'
 import { clampLength } from './studioModel'
 
-const LABEL = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
+const LABEL = 'text-xs font-medium tracking-wide text-muted uppercase'
 const percent = (v: number) => `${v}%`
 
 type Patch = Partial<Omit<VisualClip, 'id' | 'kind'>> & { volume?: number; assetId?: string }
@@ -40,11 +40,11 @@ type Props = {
 export function ClipInspector({ clip, onPatch, onReplace, onDuplicate, onRemove }: Props) {
   const { t } = useTranslation()
   const nameOf = useClipName()
-  if (!clip) return <p className="text-sm text-slate-400">{t('studio.clip.none')}</p>
+  if (!clip) return <p className="text-sm text-muted">{t('studio.clip.none')}</p>
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="font-display min-w-0 truncate text-lg font-semibold text-slate-100">
+        <h3 className="min-w-0 truncate font-display text-lg font-semibold text-ink">
           {nameOf(clip)}
         </h3>
         {clip.kind === 'visual' && (
@@ -70,14 +70,14 @@ export function ClipInspector({ clip, onPatch, onReplace, onDuplicate, onRemove 
       </div>
       {clip.kind === 'visual' && <VisualFields clip={clip} onPatch={onPatch} />}
       {clip.kind === 'sound' && <SoundFields clip={clip} onPatch={onPatch} />}
-      <div className="flex flex-wrap gap-2 border-t border-slate-800 pt-3">
+      <div className="flex flex-wrap gap-2 border-t border-line pt-3">
         {clip.kind !== 'motion' && (
           <Button size="sm" onClick={onDuplicate}>
             <Copy className="h-4 w-4" aria-hidden="true" />
             {t('studio.clip.duplicate')}
           </Button>
         )}
-        <Button size="sm" variant="ghost" className="hover:text-rose-300" onClick={onRemove}>
+        <Button size="sm" variant="ghost" className="hover:text-danger-ink" onClick={onRemove}>
           <Trash2 className="h-4 w-4" aria-hidden="true" />
           {t('studio.clip.remove')}
         </Button>
@@ -116,7 +116,7 @@ function SecondsField({
           const next = Number.parseFloat(e.target.value)
           if (Number.isFinite(next)) onChange(next * 1000)
         }}
-        className="h-10 w-full rounded-md border border-slate-600 bg-slate-950 px-3 text-slate-100 tabular-nums focus:border-indigo-400 focus:outline-none"
+        className="field h-10 w-full px-3 tabular-nums"
       />
     </div>
   )
@@ -318,7 +318,7 @@ function Shades({
           title={label(i + 1)}
           value={color}
           onChange={(e) => onChange(colors.map((c, n) => (n === i ? e.target.value : c)))}
-          className="h-8 w-8 cursor-pointer rounded border border-slate-600 bg-slate-950 p-0.5 focus-visible:outline-2 focus-visible:outline-indigo-400"
+          className="h-8 w-8 cursor-pointer rounded border border-stroke bg-field p-0.5 focus-visible:outline-2 focus-visible:outline-focus"
         />
       ))}
     </div>

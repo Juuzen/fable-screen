@@ -80,10 +80,10 @@ export function ActionComposer({ actor }: { actor: Combatant | undefined }) {
             </Button>
           )}
           <div className="min-w-0">
-            <h3 className="font-display truncate text-xl font-bold tracking-wide text-white">
+            <h3 className="truncate font-display text-xl font-bold tracking-wide text-ink-strong">
               {title}
             </h3>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-muted">
               {draft.abilityType && (
                 <>
                   <GameTerm id={draft.abilityType}>
@@ -141,15 +141,15 @@ export function ActionComposer({ actor }: { actor: Combatant | undefined }) {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-900 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-panel px-4 py-3">
         <div className="min-w-0">
           <p
             role="status"
-            className={`text-sm ${built.problem === 'notEnoughMp' || built.problem === 'badNumber' ? 'text-rose-300' : 'text-slate-300'}`}
+            className={`text-sm ${built.problem === 'notEnoughMp' || built.problem === 'badNumber' ? 'text-danger-ink' : 'text-soft'}`}
           >
             {footerText(t, built.problem, targetCount, actor)}
           </p>
-          {preparing && <p className="text-xs text-amber-300">{t('master.action.preparing')}</p>}
+          {preparing && <p className="text-xs text-warning-ink">{t('master.action.preparing')}</p>}
         </div>
         <Button type="submit" variant="primary" disabled={!ok}>
           <Sparkles className="h-4 w-4" aria-hidden="true" />

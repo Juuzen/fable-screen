@@ -23,7 +23,7 @@ const OUTCOME_ICONS: Record<OutcomeKind, LucideIcon> = {
 }
 
 const DANGER_TRIGGER =
-  'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md bg-rose-700 px-4 text-sm font-medium text-white transition-colors hover:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400 aria-expanded:bg-rose-600'
+  'control inline-flex h-10 shrink-0 items-center justify-center gap-1.5 bg-danger px-4 text-sm font-medium text-on-signal hover:bg-danger-hover focus-visible:outline-danger-focus aria-expanded:bg-danger-hover'
 
 /** Two-step "End scene": everyone leaves the field and the players go back to the scene. */
 function EndSceneButton({ quiet = false }: { quiet?: boolean }) {
@@ -37,7 +37,7 @@ function EndSceneButton({ quiet = false }: { quiet?: boolean }) {
         variant={quiet ? 'ghost' : 'danger'}
         size={quiet ? 'sm' : 'md'}
         title={t('master.battle.endSceneHint')}
-        className={quiet ? 'self-start text-rose-300' : ''}
+        className={quiet ? 'self-start text-danger-ink' : ''}
         onClick={() => setArmed(true)}
       >
         {!quiet && <Flag className="h-4 w-4" aria-hidden="true" />}
@@ -92,11 +92,9 @@ function EndBattleForm({ onDone }: { onDone: () => void }) {
         submit()
       }}
     >
-      <h2 className="font-heading text-lg tracking-wide text-slate-100">
-        {t('master.battle.endTitle')}
-      </h2>
+      <h2 className="font-heading text-lg tracking-wide text-ink">{t('master.battle.endTitle')}</h2>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-xs font-medium tracking-wide text-slate-400 uppercase">
+        <legend className="mb-1.5 text-xs font-medium tracking-wide text-muted uppercase">
           {t('master.battle.endKind')}
         </legend>
         <div className="grid grid-cols-2 gap-2">
@@ -105,7 +103,7 @@ function EndBattleForm({ onDone }: { onDone: () => void }) {
             return (
               <label
                 key={k}
-                className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-200 ring-1 ring-slate-700 transition-colors hover:bg-slate-800 has-checked:bg-indigo-600/20 has-checked:ring-indigo-500 has-focus-visible:outline-2 has-focus-visible:outline-indigo-400"
+                className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-ink-soft ring-1 ring-edge transition-colors hover:bg-raised has-checked:bg-command/20 has-checked:ring-accent has-focus-visible:outline-2 has-focus-visible:outline-focus"
               >
                 <input
                   type="radio"
@@ -123,10 +121,7 @@ function EndBattleForm({ onDone }: { onDone: () => void }) {
         </div>
       </fieldset>
       <div className="flex flex-col gap-1">
-        <label
-          htmlFor={textId}
-          className="text-xs font-medium tracking-wide text-slate-400 uppercase"
-        >
+        <label htmlFor={textId} className="text-xs font-medium tracking-wide text-muted uppercase">
           {t('master.battle.endText')}
         </label>
         <input
@@ -137,9 +132,9 @@ function EndBattleForm({ onDone }: { onDone: () => void }) {
           aria-invalid={missing || undefined}
           placeholder={kind === 'custom' ? '' : t(`outcome.default.${kind}`)}
           onChange={(e) => setText(e.target.value)}
-          className="h-10 rounded-md bg-slate-950 px-3 text-sm text-slate-100 ring-1 ring-slate-700 placeholder:text-slate-500 focus:ring-indigo-400 focus:outline-none"
+          className="h-10 rounded-md bg-field px-3 text-sm text-ink ring-1 ring-edge placeholder:text-faint focus:ring-focus focus:outline-none"
         />
-        <p id={hintId} className="text-xs text-slate-400">
+        <p id={hintId} className="text-xs text-muted">
           {kind === 'custom'
             ? t('master.battle.endTextRequired')
             : t('master.battle.endTextDefault', { text: t(`outcome.default.${kind}`) })}
@@ -148,7 +143,7 @@ function EndBattleForm({ onDone }: { onDone: () => void }) {
       <Button type="submit" variant="primary" disabled={missing}>
         {t('master.battle.endShow')}
       </Button>
-      <div className="border-t border-slate-800 pt-3">
+      <div className="border-t border-line pt-3">
         <EndSceneButton quiet />
       </div>
     </form>
@@ -185,7 +180,7 @@ function EndedControls() {
   const Icon = outcome ? OUTCOME_ICONS[outcome.kind] : Flag
   return (
     <div className="flex items-center gap-2">
-      <span className="flex items-center gap-1.5 text-sm text-slate-300">
+      <span className="flex items-center gap-1.5 text-sm text-soft">
         <Icon className="h-4 w-4" aria-hidden="true" />
         {outcome && t('master.battle.ended', { kind: t(`outcome.kinds.${outcome.kind}`) })}
       </span>

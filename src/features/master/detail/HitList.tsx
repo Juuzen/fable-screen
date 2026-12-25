@@ -6,7 +6,7 @@ import { NumberField, Toggle } from '@/shared/ui/fields'
 import { useActionDraft } from '../action/actionDraft'
 import { KindSelect, SELECT, StatusPicker } from '../action/pickers'
 
-const LEGEND = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
+const LEGEND = 'text-xs font-medium tracking-wide text-muted uppercase'
 
 /** An ability that strikes several times: who each blow is for, and what it does. */
 export function HitList({
@@ -55,9 +55,9 @@ export function HitList({
           <li
             key={i}
             aria-label={t('master.hits.hit', { n: i + 1 })}
-            className="flex items-center gap-3 rounded-lg bg-slate-950/60 px-3 py-2 ring-1 ring-slate-800"
+            className="card flex items-center gap-3 px-3 py-2"
           >
-            <span className="w-5 text-sm font-semibold text-slate-400 tabular-nums">{i + 1}</span>
+            <span className="w-5 text-sm font-semibold text-muted tabular-nums">{i + 1}</span>
             <select
               aria-label={t('master.hits.target', { n: i + 1 })}
               className={`${SELECT} min-w-0 flex-1`}
@@ -86,14 +86,12 @@ export function HitList({
               />
             )}
             {sameAmount && i > 0 && (
-              <span className="w-28 px-3 text-slate-400 tabular-nums">
-                {hits[0]?.amount || '—'}
-              </span>
+              <span className="w-28 px-3 text-muted tabular-nums">{hits[0]?.amount || '—'}</span>
             )}
           </li>
         ))}
       </ol>
-      <p className="text-xs text-slate-400">{t('master.hits.hint')}</p>
+      <p className="text-xs text-muted">{t('master.hits.hint')}</p>
     </fieldset>
   )
 }

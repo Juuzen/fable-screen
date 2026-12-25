@@ -45,10 +45,10 @@ export function EffectsPicker({ effects, onSet }: Props) {
               type="button"
               aria-pressed={on}
               onClick={() => onSet(ref, on ? null : 100)}
-              className={`h-8 rounded-md px-2.5 text-sm ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 ${
+              className={`control h-8 px-2.5 text-sm ring-1 focus-visible:outline-focus ${
                 on
-                  ? 'bg-indigo-500/20 text-white ring-indigo-400'
-                  : 'bg-slate-950 text-slate-300 ring-slate-700 hover:bg-slate-800'
+                  ? 'bg-accent/20 text-ink-strong ring-focus'
+                  : 'bg-field text-soft ring-edge hover:bg-raised'
               }`}
             >
               {t(`ambience.names.${name}`)}

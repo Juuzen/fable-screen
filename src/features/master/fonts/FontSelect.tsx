@@ -22,14 +22,14 @@ export function FontSelect({ label, value, onChange, className = '' }: Props) {
 
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
-      <label htmlFor={id} className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+      <label htmlFor={id} className="text-xs font-medium tracking-wide text-muted uppercase">
         {label}
       </label>
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-md border border-slate-600 bg-slate-950 px-2 text-sm text-slate-100 focus:border-indigo-400 focus:outline-none"
+        className="field h-10 w-full px-2 text-sm"
       >
         {!known && <option value={value}>{t('texts.font.missing')}</option>}
         <optgroup label={t('texts.font.builtin')}>

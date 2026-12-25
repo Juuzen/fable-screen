@@ -71,14 +71,14 @@ export function EffectBrowser({ current, onPick, onClose }: Props) {
       ref={dialog}
       aria-label={t('studio.browser.title')}
       onClose={onClose}
-      className="m-auto h-[min(46rem,92dvh)] w-[min(76rem,95vw)] flex-col rounded-xl border border-slate-700 bg-slate-950 text-slate-100 backdrop:bg-black/60 open:flex"
+      className="m-auto h-[min(46rem,92dvh)] w-[min(76rem,95vw)] flex-col rounded-xl border border-edge bg-canvas text-ink backdrop:bg-black/60 open:flex"
     >
-      <header className="flex shrink-0 flex-wrap items-center gap-4 border-b border-slate-800 px-5 py-3">
+      <header className="flex shrink-0 flex-wrap items-center gap-4 border-b border-line px-5 py-3">
         <h2 className="font-heading text-xl font-bold tracking-wide">
           {t('studio.browser.title')}
         </h2>
-        <label className="flex min-w-60 flex-1 items-center gap-2 rounded-md bg-slate-900 px-3 ring-1 ring-slate-700 focus-within:ring-indigo-400">
-          <Search className="h-4 w-4 text-slate-400" aria-hidden="true" />
+        <label className="flex min-w-60 flex-1 items-center gap-2 rounded-md bg-panel px-3 ring-1 ring-edge focus-within:ring-focus">
+          <Search className="h-4 w-4 text-muted" aria-hidden="true" />
           <input
             type="search"
             aria-label={t('studio.browser.search')}
@@ -96,7 +96,7 @@ export function EffectBrowser({ current, onPick, onClose }: Props) {
       <div className="flex min-h-0 flex-1">
         <nav
           aria-label={t('studio.browser.categories')}
-          className="flex w-40 shrink-0 flex-col overflow-y-auto border-r border-slate-800 p-2"
+          className="flex w-40 shrink-0 flex-col overflow-y-auto border-r border-line p-2"
         >
           {[...PIXEL_CATEGORIES, ...FAMILIES].map((id) => {
             const on = !wanted && family === id
@@ -109,8 +109,8 @@ export function EffectBrowser({ current, onPick, onClose }: Props) {
                   setFamily(id)
                   setQuery('')
                 }}
-                className={`shrink-0 rounded-md px-3 py-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-indigo-400 ${
-                  on ? 'bg-indigo-500/25 text-white' : 'text-slate-300 hover:bg-slate-800'
+                className={`shrink-0 rounded-md px-3 py-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-focus ${
+                  on ? 'bg-accent/25 text-ink-strong' : 'text-soft hover:bg-raised'
                 }`}
               >
                 {isFamily(id)
@@ -122,7 +122,7 @@ export function EffectBrowser({ current, onPick, onClose }: Props) {
         </nav>
         <div className="min-w-0 flex-1 overflow-y-auto p-4">
           {shown.length === 0 && (
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-muted">
               {t(wanted ? 'studio.browser.noMatch' : 'studio.browser.noVideos')}
             </p>
           )}
@@ -134,16 +134,16 @@ export function EffectBrowser({ current, onPick, onClose }: Props) {
                   aria-pressed={source === picked}
                   onClick={() => setPicked(source)}
                   onDoubleClick={() => use(source)}
-                  className={`flex h-10 w-full items-center justify-between gap-2 rounded-md px-3 text-left text-sm ring-1 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+                  className={`flex h-10 w-full items-center justify-between gap-2 rounded-md px-3 text-left text-sm ring-1 focus-visible:outline-2 focus-visible:outline-focus ${
                     source === picked
-                      ? 'bg-indigo-500/25 text-white ring-indigo-400'
-                      : 'bg-slate-900 text-slate-200 ring-slate-700 hover:bg-slate-800'
+                      ? 'bg-accent/25 text-ink-strong ring-focus'
+                      : 'bg-panel text-ink-soft ring-edge hover:bg-raised'
                   }`}
                 >
                   <span className="truncate">{nameOf(source)}</span>
                   {isLoop(source) && (
                     <Repeat
-                      className="h-3.5 w-3.5 shrink-0 text-slate-400"
+                      className="h-3.5 w-3.5 shrink-0 text-muted"
                       aria-label={t('studio.browser.loop')}
                     />
                   )}
@@ -161,7 +161,7 @@ export function EffectBrowser({ current, onPick, onClose }: Props) {
             </div>
           )}
         </div>
-        <aside className="flex w-[26rem] shrink-0 flex-col gap-3 border-l border-slate-800 p-4">
+        <aside className="flex w-[26rem] shrink-0 flex-col gap-3 border-l border-line p-4">
           <div
             className="aspect-video"
             role="img"
@@ -169,7 +169,7 @@ export function EffectBrowser({ current, onPick, onClose }: Props) {
           >
             <Sample key={picked} source={picked} videoMs={videoMs(picked)} />
           </div>
-          <p className="font-display truncate text-lg font-semibold">{nameOf(picked)}</p>
+          <p className="truncate font-display text-lg font-semibold">{nameOf(picked)}</p>
           <Button variant="primary" onClick={() => use(picked)}>
             <Check className="h-4 w-4" aria-hidden="true" />
             {t('studio.browser.use')}

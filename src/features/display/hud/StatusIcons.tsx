@@ -27,7 +27,7 @@ export function StatusIcon({ status, size }: { status: StatusId; size: number })
       />
       <Icon
         aria-hidden="true"
-        className="relative text-white"
+        className="relative text-on-signal"
         strokeWidth={2.5}
         style={{ width: size * 0.6, height: size * 0.6 }}
       />

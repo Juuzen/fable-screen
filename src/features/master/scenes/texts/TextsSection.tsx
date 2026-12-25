@@ -40,7 +40,7 @@ export function TextsSection({ sceneId, texts, selectedId, onSelect, onChange }:
   return (
     <section
       aria-labelledby={`texts-${sceneId}`}
-      className="flex flex-col gap-4 border-t border-slate-800 pt-6"
+      className="flex flex-col gap-4 border-t border-line pt-6"
     >
       <header className="flex flex-wrap items-center gap-3">
         <h3 id={`texts-${sceneId}`} className="font-heading text-lg font-semibold tracking-wide">
@@ -51,7 +51,7 @@ export function TextsSection({ sceneId, texts, selectedId, onSelect, onChange }:
           {t('texts.editor.add')}
         </Button>
       </header>
-      <p className="max-w-prose text-sm text-slate-400">
+      <p className="max-w-prose text-sm text-muted">
         {full ? t('texts.editor.full', { count: MAX_SCENE_TEXTS }) : t('texts.editor.hint')}
       </p>
 
@@ -65,22 +65,22 @@ export function TextsSection({ sceneId, texts, selectedId, onSelect, onChange }:
                   type="button"
                   aria-pressed={on}
                   onClick={() => onSelect(text.id)}
-                  className={`inline-flex h-9 max-w-full items-center gap-2 rounded-md px-2.5 text-sm ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 ${
+                  className={`control inline-flex h-9 max-w-full items-center gap-2 px-2.5 text-sm ring-1 focus-visible:outline-focus ${
                     on
-                      ? 'bg-indigo-500/20 text-white ring-indigo-400'
-                      : 'bg-slate-900 text-slate-300 ring-slate-700 hover:bg-slate-800'
+                      ? 'bg-accent/20 text-ink-strong ring-focus'
+                      : 'bg-panel text-soft ring-edge hover:bg-raised'
                   }`}
                 >
-                  <span className="text-xs font-semibold text-slate-400 tabular-nums">{i + 1}</span>
+                  <span className="text-xs font-semibold text-muted tabular-nums">{i + 1}</span>
                   <span className="max-w-48 truncate">
                     {text.text.trim() || t('texts.untitled')}
                   </span>
                   {!text.autoShow && (
-                    <span className="text-xs text-slate-400">{t('texts.editor.startsHidden')}</span>
+                    <span className="text-xs text-muted">{t('texts.editor.startsHidden')}</span>
                   )}
                   {text.autoHideSeconds !== null && (
                     <Timer
-                      className="h-3.5 w-3.5 shrink-0 text-slate-400"
+                      className="h-3.5 w-3.5 shrink-0 text-muted"
                       aria-label={t('texts.live.autoHide', { seconds: text.autoHideSeconds })}
                     />
                   )}
@@ -101,7 +101,7 @@ export function TextsSection({ sceneId, texts, selectedId, onSelect, onChange }:
         />
       ) : (
         texts.length > 0 && (
-          <p className="flex items-center gap-2 text-sm text-slate-400">
+          <p className="flex items-center gap-2 text-sm text-muted">
             <Type className="h-4 w-4" aria-hidden="true" />
             {t('texts.editor.pick')}
           </p>

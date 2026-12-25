@@ -152,13 +152,13 @@ export function FloatingPreview() {
           onPointerUp={end}
           onPointerCancel={end}
           onKeyDown={onBarKey}
-          className={`flex h-full min-w-0 flex-1 touch-none items-center gap-2 rounded-md px-2 select-none focus-visible:outline-2 focus-visible:outline-indigo-300 ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
+          className={`flex h-full min-w-0 flex-1 touch-none items-center gap-2 rounded-md px-2 select-none focus-visible:outline-2 focus-visible:outline-window-focus ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
         >
-          <Grip className="h-4 w-4 shrink-0 text-indigo-200/70" aria-hidden="true" />
-          <span className="font-heading truncate text-sm font-semibold tracking-wide text-white">
+          <Grip className="h-4 w-4 shrink-0 text-window-muted/70" aria-hidden="true" />
+          <span className="truncate font-heading text-sm font-semibold tracking-wide text-window-strong">
             {t('master.preview.title')}
           </span>
-          {status && <span className="truncate text-xs text-amber-200">{status}</span>}
+          {status && <span className="truncate text-xs text-window-note">{status}</span>}
         </div>
         <button
           type="button"
@@ -166,7 +166,7 @@ export function FloatingPreview() {
           title={t(minimized ? 'master.preview.expand' : 'master.preview.minimize')}
           aria-expanded={!minimized}
           onClick={() => setMinimized(!minimized)}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-indigo-100 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-indigo-300"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-window-soft transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-window-focus"
         >
           {minimized ? (
             <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function FloatingPreview() {
           aria-label={t('master.preview.close')}
           title={t('master.preview.close')}
           onClick={close}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-indigo-100 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-indigo-300"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-window-soft transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-window-focus"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -198,7 +198,7 @@ export function FloatingPreview() {
             onPointerUp={end}
             onPointerCancel={end}
             onKeyDown={onCornerKey}
-            className="absolute right-0 bottom-0 flex h-6 w-6 cursor-nwse-resize touch-none items-center justify-center rounded-tl-md rounded-br-lg bg-[#0c1446]/90 text-indigo-100 focus-visible:outline-2 focus-visible:outline-indigo-300"
+            className="absolute right-0 bottom-0 flex h-6 w-6 cursor-nwse-resize touch-none items-center justify-center rounded-tl-md rounded-br-lg bg-window-deep/90 text-window-soft focus-visible:outline-2 focus-visible:outline-window-focus"
           >
             <MoveDiagonal2 className="h-3.5 w-3.5" aria-hidden="true" />
           </div>

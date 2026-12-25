@@ -17,7 +17,7 @@ export function GameSymbol({ id, className = '' }: { id: SymbolId; className?: s
           <span
             key={Draw}
             data-glyph={Draw}
-            className={`font-symbols relative top-[0.1em] text-[1.2em] leading-none font-normal tracking-normal normal-case before:content-[attr(data-glyph)] ${colour}`}
+            className={`relative top-[0.1em] font-symbols text-[1.2em] leading-none font-normal tracking-normal normal-case before:content-[attr(data-glyph)] ${colour}`}
           />
         ) : (
           <Draw key={id} className={`h-[1.05em] w-[1.05em] ${colour}`} strokeWidth={2.5} />

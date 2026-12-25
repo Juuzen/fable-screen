@@ -122,7 +122,7 @@ export function HandlesLayer({
           data-testid={`layout-hit-${sprite.key}`}
           className={`absolute cursor-move rounded-sm ${
             selection.has(sprite.key)
-              ? 'outline-2 outline-indigo-400'
+              ? 'outline-2 outline-focus'
               : 'hover:outline-1 hover:outline-white/50'
           }`}
           style={boxStyle(sprite.slot, k)}
@@ -134,7 +134,7 @@ export function HandlesLayer({
         <div
           key={`v${x}`}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-px bg-indigo-300"
+          className="pointer-events-none absolute inset-y-0 w-px bg-accent-ink"
           style={{ left: x * k }}
         />
       ))}
@@ -142,7 +142,7 @@ export function HandlesLayer({
         <div
           key={`h${y}`}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 h-px bg-indigo-300"
+          className="pointer-events-none absolute inset-x-0 h-px bg-accent-ink"
           style={{ top: y * k }}
         />
       ))}
@@ -154,28 +154,28 @@ export function HandlesLayer({
           style={{ ...boxStyle(primary.slot, k), zIndex: 1 }}
         >
           {/* Rotate: a knob on a short stem above the head. */}
-          <div className="absolute -top-7 left-1/2 h-7 w-px -translate-x-1/2 bg-indigo-400" />
+          <div className="absolute -top-7 left-1/2 h-7 w-px -translate-x-1/2 bg-focus" />
           <div
             title={t('scenes.layout.handles.rotate')}
             data-testid="layout-rotate"
-            className="pointer-events-auto absolute -top-10 left-1/2 h-4 w-4 -translate-x-1/2 cursor-grab rounded-full border-2 border-indigo-400 bg-white active:cursor-grabbing"
+            className="pointer-events-auto absolute -top-10 left-1/2 h-4 w-4 -translate-x-1/2 cursor-grab rounded-full border-2 border-focus bg-white active:cursor-grabbing"
             onPointerDown={start({ kind: 'rotate' })}
           />
           {/* Scale: the top-right corner. */}
           <div
             title={t('scenes.layout.handles.scale')}
             data-testid="layout-scale"
-            className="pointer-events-auto absolute -top-2 -right-2 h-4 w-4 cursor-nesw-resize rounded-[3px] border-2 border-indigo-400 bg-white"
+            className="pointer-events-auto absolute -top-2 -right-2 h-4 w-4 cursor-nesw-resize rounded-[3px] border-2 border-focus bg-white"
             onPointerDown={start({ kind: 'scale' })}
           />
           {/* Feet: the anchor everything turns and grows around. */}
-          <div className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-indigo-400 ring-2 ring-white" />
+          <div className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-focus ring-2 ring-white" />
         </div>
       )}
 
       {primary && !dragging && (
         <div
-          className="absolute flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-slate-700 bg-slate-900/95 p-1 shadow-[0_8px_24px_rgba(0,0,0,.5)]"
+          className="floating absolute flex -translate-x-1/2 items-center gap-0.5 rounded-lg bg-panel/95 p-1 shadow-[0_8px_24px_rgba(0,0,0,.5)]"
           style={{
             left: Math.min(Math.max(primary.slot.x * k, 96), STAGE_WIDTH * k - 96),
             top: toolbarAbove >= 4 ? toolbarAbove : primary.slot.y * k + TOOLBAR_GAP + 8,

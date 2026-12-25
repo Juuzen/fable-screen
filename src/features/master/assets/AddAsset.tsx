@@ -44,7 +44,7 @@ export function AddAsset({
       label={label}
       align="start"
       panelClassName="w-[min(24rem,calc(100vw-2rem))]"
-      triggerClassName="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md bg-slate-800 px-2.5 text-sm font-medium text-slate-100 ring-1 ring-slate-600 transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-expanded:bg-slate-700"
+      triggerClassName="control inline-flex h-8 shrink-0 items-center justify-center gap-1.5 bg-raised px-2.5 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover"
       trigger={
         <>
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -87,7 +87,7 @@ export function AddAsset({
               {busy ? t('assets.uploading') : t('assets.upload')}
             </Button>
             {problem && (
-              <p role="alert" className="text-sm text-rose-300">
+              <p role="alert" className="text-sm text-danger-ink">
                 {message(problem, role)}
               </p>
             )}

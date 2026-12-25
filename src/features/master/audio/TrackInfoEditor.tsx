@@ -23,7 +23,7 @@ export function TrackInfoEditor({ asset }: { asset: AssetMeta }) {
   const { track } = asset
   const set = (changes: Partial<TrackInfo>) => void library.updateTrack(asset.id, changes)
   return (
-    <div className="flex basis-full flex-col gap-4 rounded-lg bg-slate-950/50 p-4 ring-1 ring-slate-800">
+    <div className="flex basis-full flex-col gap-4 rounded-lg bg-sunken/50 p-4 ring-1 ring-line">
       <div className="flex flex-wrap gap-x-6 gap-y-3">
         {/* At least one stays on, or the track would be nowhere to be found. */}
         <Toggle

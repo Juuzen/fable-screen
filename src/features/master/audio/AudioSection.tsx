@@ -53,7 +53,7 @@ function TrackRow<L extends MusicLink | AmbientLink>({
   return (
     <li
       aria-label={name}
-      className="flex flex-col gap-3 rounded-lg bg-slate-900/60 p-2.5 ring-1 ring-slate-800"
+      className="flex flex-col gap-3 rounded-lg bg-panel/60 p-2.5 ring-1 ring-line"
     >
       <div className="flex items-center gap-1.5">
         {star && (
@@ -66,15 +66,13 @@ function TrackRow<L extends MusicLink | AmbientLink>({
             onClick={star.toggle}
           >
             <Star
-              className={`h-4 w-4 ${star.on ? 'fill-amber-300 text-amber-300' : ''}`}
+              className={`h-4 w-4 ${star.on ? 'fill-warning-ink text-warning-ink' : ''}`}
               aria-hidden="true"
             />
           </Button>
         )}
         {asset && <PreviewButton asset={asset} />}
-        <span
-          className={`min-w-0 flex-1 truncate text-sm ${asset ? 'text-slate-100' : 'text-slate-400'}`}
-        >
+        <span className={`min-w-0 flex-1 truncate text-sm ${asset ? 'text-ink' : 'text-muted'}`}>
           {name}
         </span>
         {track && (
@@ -104,7 +102,7 @@ function TrackRow<L extends MusicLink | AmbientLink>({
         <Button
           variant="ghost"
           size="sm"
-          className="hover:text-rose-300"
+          className="hover:text-danger-ink"
           aria-label={t('audio.remove', { name })}
           title={t('audio.remove', { name })}
           onClick={onRemove}
@@ -113,7 +111,7 @@ function TrackRow<L extends MusicLink | AmbientLink>({
         </Button>
       </div>
       {open && track && (
-        <div id={panel} className="flex flex-col gap-3 border-t border-slate-800 px-1 pt-3">
+        <div id={panel} className="flex flex-col gap-3 border-t border-line px-1 pt-3">
           {pauses !== undefined && <PausesFields value={pauses} onChange={setPauses} />}
           {!pauses && <LoopFields value={track} onChange={set} />}
           <SecondsSelect
@@ -148,7 +146,7 @@ type Props = {
   onChange: (audio: SceneAudio) => void
 }
 
-const LIST_TITLE = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
+const LIST_TITLE = 'text-xs font-medium tracking-wide text-muted uppercase'
 
 /** The sound of a scene or an encounter: the music to pick from, and the ambient sounds. */
 export function AudioSection({ audio, defaultFade, onChange }: Props) {
@@ -164,7 +162,7 @@ export function AudioSection({ audio, defaultFade, onChange }: Props) {
     <div className="flex flex-col gap-6">
       <section aria-label={t('audio.music')} className="flex flex-col gap-2">
         <h4 className={LIST_TITLE}>{t('audio.music')}</h4>
-        <p className="max-w-prose text-sm text-slate-400">{t('audio.musicHint')}</p>
+        <p className="max-w-prose text-sm text-muted">{t('audio.musicHint')}</p>
         {audio.music.length > 0 && (
           <ul className="flex flex-col gap-2">
             {audio.music.map((link) => {
@@ -207,7 +205,7 @@ export function AudioSection({ audio, defaultFade, onChange }: Props) {
 
       <section aria-label={t('audio.ambient')} className="flex flex-col gap-2">
         <h4 className={LIST_TITLE}>{t('audio.ambient')}</h4>
-        <p className="max-w-prose text-sm text-slate-400">{t('audio.ambientHint')}</p>
+        <p className="max-w-prose text-sm text-muted">{t('audio.ambientHint')}</p>
         {audio.ambient.length > 0 && (
           <ul className="flex flex-col gap-2">
             {audio.ambient.map((link) => (

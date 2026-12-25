@@ -4,4 +4,4 @@ export const KBD =
 
 /** A command inside the JRPG window (the on-air monitor). */
 export const WINDOW_BUTTON =
-  'inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold [text-shadow:none] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'control inline-flex h-9 items-center justify-center gap-1.5 px-3 text-sm font-semibold [text-shadow:none] focus-visible:outline-window-strong'

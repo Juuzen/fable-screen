@@ -35,7 +35,7 @@ import { useRegia } from './regiaStore'
 const PREVIEW_TIMING = { seconds: 0.3, delay: 0 }
 
 const KBD =
-  'rounded bg-indigo-950/60 px-1.5 py-0.5 font-sans text-xs font-semibold text-indigo-100 shadow-[inset_0_-1px_0_rgba(255,255,255,0.15)]'
+  'rounded bg-command-deep/60 px-1.5 py-0.5 font-sans text-xs font-semibold text-command-deep-ink shadow-[inset_0_-1px_0_rgba(255,255,255,0.15)]'
 
 /** The selected narrative scene as the players would see it, timings resolved. */
 function NarrativePreview({ scene }: { scene: NarrativeSceneData }) {
@@ -46,7 +46,7 @@ function NarrativePreview({ scene }: { scene: NarrativeSceneData }) {
 
   return (
     <>
-      <div aria-hidden="true" className="pointer-events-none rounded-lg ring-2 ring-indigo-500/70">
+      <div aria-hidden="true" className="pointer-events-none rounded-lg ring-2 ring-accent/70">
         <ScaledStage>
           <NarrativeScene scene={snapshot} />
           <AmbienceLayer key={scene.id} effects={scene.effects} timing={PREVIEW_TIMING} />
@@ -122,7 +122,7 @@ function BattlePreview({ scene }: { scene: Encounter }) {
 
   return (
     <>
-      <div aria-hidden="true" className="pointer-events-none rounded-lg ring-2 ring-indigo-500/70">
+      <div aria-hidden="true" className="pointer-events-none rounded-lg ring-2 ring-accent/70">
         <ScaledStage>
           <SceneEditingContext.Provider value={true}>
             <BattleStage battle={battle} />
@@ -149,7 +149,7 @@ function BattlePreview({ scene }: { scene: Encounter }) {
           </div>
         )}
       </div>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-muted">
         {prepared ? t('stage.preview.preparedHint') : t('stage.preview.prepareHint')}
       </p>
     </>
@@ -170,23 +170,23 @@ function SceneFacts({ scene, children }: { scene: Scene; children: string }) {
   return (
     <div className="flex min-w-0 flex-col">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-display min-w-0 truncate text-lg font-semibold tracking-wide text-slate-50">
+        <h3 className="min-w-0 truncate font-display text-lg font-semibold tracking-wide text-ink-bright">
           {scene.name}
         </h3>
         <Link
           to={scenePath(scene.id)}
-          className="-mt-0.5 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+          className="control -mt-0.5 inline-flex h-8 shrink-0 items-center gap-1.5 px-2.5 text-sm text-soft hover:bg-raised hover:text-ink-strong focus-visible:outline-focus"
         >
           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
           {t('stage.preview.edit')}
         </Link>
       </div>
-      <p className="flex min-w-0 items-center gap-1.5 text-sm text-slate-400">
+      <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
         <span className="shrink-0 tabular-nums">{children}</span>
         <span aria-hidden="true">·</span>
         <Music className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span className="sr-only">{t('stage.onAir.music')}:</span>
-        <span className={`truncate ${sound.length > 0 ? 'text-slate-200' : ''}`}>
+        <span className={`truncate ${sound.length > 0 ? 'text-ink-soft' : ''}`}>
           {sound.length > 0 ? sound.join(' · ') : t('stage.onAir.noMusic')}
         </span>
       </p>
@@ -202,15 +202,12 @@ export function PreviewPanel({ scene }: { scene: Scene | null }) {
   const { t } = useTranslation()
   return (
     <section aria-labelledby="regia-preview" className="flex flex-col gap-3">
-      <h2
-        id="regia-preview"
-        className="text-xs font-semibold tracking-wider text-slate-400 uppercase"
-      >
+      <h2 id="regia-preview" className="text-xs font-semibold tracking-wider text-muted uppercase">
         {t('stage.preview.title')}
       </h2>
       {scene === null ? (
         <>
-          <div className="flex aspect-video items-center justify-center rounded-lg bg-slate-900/60 px-8 text-center text-sm text-slate-400 ring-1 ring-slate-800">
+          <div className="flex aspect-video items-center justify-center rounded-lg bg-panel/60 px-8 text-center text-sm text-muted ring-1 ring-line">
             {t('stage.preview.empty')}
           </div>
           {/* The primary command keeps its place, waiting for a scene. */}

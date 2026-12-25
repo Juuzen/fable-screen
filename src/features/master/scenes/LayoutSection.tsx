@@ -34,7 +34,7 @@ export function LayoutSection({
         tabIndex={-1}
         aria-hidden="true"
         onClick={onOpen}
-        className="group relative w-full max-w-md shrink-0 overflow-hidden rounded-lg ring-1 ring-slate-700 transition-shadow hover:ring-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+        className="group relative w-full max-w-md shrink-0 overflow-hidden rounded-lg ring-1 ring-edge transition-shadow hover:ring-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <div aria-hidden="true" className="pointer-events-none">
           <ScaledStage>
@@ -45,8 +45,8 @@ export function LayoutSection({
         </div>
       </button>
       <div className="flex min-w-56 flex-1 flex-col gap-3">
-        <p className="max-w-prose text-sm text-slate-300">{t('scenes.layout.hint')}</p>
-        <p className="text-sm text-slate-400 tabular-nums">
+        <p className="max-w-prose text-sm text-soft">{t('scenes.layout.hint')}</p>
+        <p className="text-sm text-muted tabular-nums">
           {sprites === 0
             ? t('scenes.layout.empty')
             : customized === 0

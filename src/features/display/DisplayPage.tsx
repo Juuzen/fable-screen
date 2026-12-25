@@ -89,7 +89,7 @@ export function DisplayPage() {
         ) : (
           // No dashboard yet: a black screen, with a discreet hint for the GM.
           <div className="absolute inset-0 bg-black" data-testid="no-master">
-            <p className="absolute right-8 bottom-6 text-lg text-slate-400/80">
+            <p className="absolute right-8 bottom-6 text-lg text-muted/80">
               {t('display.masterOffline')}
             </p>
           </div>
@@ -102,10 +102,10 @@ export function DisplayPage() {
               displayAudio()?.unlock()
               setStarted(true)
             }}
-            className="absolute inset-0 z-[2000] flex cursor-pointer flex-col items-center justify-center gap-6 bg-black/70 text-slate-100"
+            className="absolute inset-0 z-[2000] flex cursor-pointer flex-col items-center justify-center gap-6 bg-black/70 text-ink"
           >
             <span className="font-display text-7xl tracking-widest">{t('display.start')}</span>
-            <span className="text-2xl text-slate-300">{t('display.startHint')}</span>
+            <span className="text-2xl text-soft">{t('display.startHint')}</span>
           </button>
         )}
       </Stage>

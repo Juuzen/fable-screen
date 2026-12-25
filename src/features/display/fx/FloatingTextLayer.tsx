@@ -14,13 +14,13 @@ import { useFx } from './fxContext'
 export type Anchor = { x: number; y: number }
 
 const STYLE: Record<Fx['kind'], string> = {
-  damage: 'text-white text-7xl',
-  heal: 'text-emerald-300 text-7xl',
-  mpLoss: 'text-sky-300 text-5xl',
-  mpGain: 'text-cyan-200 text-5xl',
-  crisis: 'text-amber-300 text-5xl tracking-widest uppercase',
-  ko: 'text-red-500 text-6xl tracking-widest',
-  revive: 'text-yellow-200 text-5xl tracking-widest uppercase',
+  damage: 'text-ink-strong text-7xl',
+  heal: 'text-heal-ink text-7xl',
+  mpLoss: 'text-mp-ink text-5xl',
+  mpGain: 'text-mp-gain-ink text-5xl',
+  crisis: 'text-crisis-ink text-5xl tracking-widest uppercase',
+  ko: 'text-ko-glint text-6xl tracking-widest',
+  revive: 'text-revive-ink text-5xl tracking-widest uppercase',
   status: 'text-5xl', // colour: the status badge's (see className below)
 }
 
@@ -69,7 +69,7 @@ function FloatingText({
   return (
     <motion.div
       data-testid={`fx-${fx.kind}`}
-      className={`font-display absolute flex -translate-x-1/2 -translate-y-full items-center gap-3 font-black whitespace-nowrap [-webkit-text-stroke:6px_rgba(10,10,25,.9)] [paint-order:stroke_fill] ${STYLE[fx.kind]} ${colour}`}
+      className={`absolute flex -translate-x-1/2 -translate-y-full items-center gap-3 font-display font-black whitespace-nowrap [-webkit-text-stroke:6px_rgba(10,10,25,.9)] [paint-order:stroke_fill] ${STYLE[fx.kind]} ${colour}`}
       style={{ left: anchor.x, top: anchor.y }}
       // Stays in place: fades in, holds, fades out.
       initial={{ opacity: 0 }}

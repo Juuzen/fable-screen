@@ -17,7 +17,7 @@ function DeleteSceneButton({ scene, onDeleted }: Props) {
   const [armed, setArmed] = useState(false)
   if (!armed) {
     return (
-      <Button variant="ghost" onClick={() => setArmed(true)} className="hover:text-rose-300">
+      <Button variant="ghost" onClick={() => setArmed(true)} className="hover:text-danger-ink">
         <Trash2 className="h-4 w-4" aria-hidden="true" />
         {t(isEncounter(scene) ? 'encounters.delete' : 'scenes.deleteAction')}
       </Button>

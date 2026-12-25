@@ -8,7 +8,7 @@ import type { LayoutSprite } from './previewBattle'
 
 function Badge({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <span title={label} className="inline-flex items-center gap-0.5 text-slate-400">
+    <span title={label} className="inline-flex items-center gap-0.5 text-muted">
       {children}
       <span className="sr-only">{label}</span>
     </span>
@@ -31,7 +31,7 @@ function SideList({
   if (sprites.length === 0) return null
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h3 id={id} className="px-1 text-xs font-medium tracking-wide text-slate-400 uppercase">
+      <h3 id={id} className="px-1 text-xs font-medium tracking-wide text-muted uppercase">
         {t(side === 'enemy' ? 'scenes.layout.list.enemies' : 'scenes.layout.list.party')}
       </h3>
       <ul className="flex flex-col gap-1">
@@ -43,11 +43,11 @@ function SideList({
                 type="button"
                 aria-pressed={on}
                 onClick={(e: MouseEvent) => onSelect(key, e.shiftKey || e.ctrlKey || e.metaKey)}
-                className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-400 ${
-                  on ? 'bg-indigo-600/20 ring-1 ring-indigo-500/60' : 'hover:bg-slate-800/70'
+                className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
+                  on ? 'bg-command/20 ring-1 ring-accent/60' : 'hover:bg-raised/70'
                 }`}
               >
-                <span className="font-display min-w-0 flex-1 truncate font-semibold tracking-wide text-slate-100">
+                <span className="min-w-0 flex-1 truncate font-display font-semibold tracking-wide text-ink">
                   {combatant.name}
                 </span>
                 {combatant.placement && (

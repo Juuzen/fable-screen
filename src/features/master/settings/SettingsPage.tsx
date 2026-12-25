@@ -97,11 +97,11 @@ export function SettingsPage() {
       <header className="flex flex-col gap-1">
         <h2
           id="settings-title"
-          className="font-heading text-3xl font-bold tracking-wide text-white"
+          className="font-heading text-3xl font-bold tracking-wide text-ink-strong"
         >
           {t('master.nav.settings')}
         </h2>
-        <p className="text-sm text-slate-400">{t('settings.intro')}</p>
+        <p className="text-sm text-muted">{t('settings.intro')}</p>
       </header>
       <LibraryBlock title={t('settings.scenes')} hint={t('settings.scenesHint')}>
         <SceneDefaults part="picture" />

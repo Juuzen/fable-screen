@@ -37,11 +37,11 @@ export function EncountersPage() {
         <div className="flex flex-col gap-1">
           <h2
             id="encounters-title"
-            className="font-heading text-3xl font-bold tracking-wide text-white"
+            className="font-heading text-3xl font-bold tracking-wide text-ink-strong"
           >
             {t('master.nav.encounters')}
           </h2>
-          <p className="max-w-prose text-sm text-slate-400">{t('encounters.intro')}</p>
+          <p className="max-w-prose text-sm text-muted">{t('encounters.intro')}</p>
         </div>
         <Button variant="primary" disabled={busy} onClick={() => void create()}>
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -49,28 +49,28 @@ export function EncountersPage() {
         </Button>
       </header>
       {encounters.length === 0 ? (
-        <p className="max-w-prose rounded-lg border border-dashed border-slate-700 px-5 py-8 text-sm text-slate-300">
+        <p className="max-w-prose rounded-lg border border-dashed border-edge px-5 py-8 text-sm text-soft">
           {t('encounters.empty')}
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-slate-800">
+        <ul className="flex flex-col divide-y divide-line">
           {encounters.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center gap-4 py-3">
-              <span className="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-slate-950 ring-1 ring-white/10">
+              <span className="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-well ring-1 ring-white/10">
                 {e.backgroundAssetId ? (
                   <AssetThumb assetId={e.backgroundAssetId} fit="cover" />
                 ) : (
-                  <Swords className="h-5 w-5 text-slate-600" aria-hidden="true" />
+                  <Swords className="h-5 w-5 text-dim" aria-hidden="true" />
                 )}
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
                 <Link
                   to={scenePath(e.id)}
-                  className="font-display truncate text-lg font-semibold tracking-wide text-slate-50 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+                  className="truncate font-display text-lg font-semibold tracking-wide text-ink-bright underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   {e.name}
                 </Link>
-                <span className="truncate text-sm text-slate-400 tabular-nums">
+                <span className="truncate text-sm text-muted tabular-nums">
                   {t('scenes.summary', {
                     party: e.partyUnitIds.length,
                     enemies: e.enemies.reduce((sum, enemy) => sum + enemy.count, 0),

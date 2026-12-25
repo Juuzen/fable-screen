@@ -134,7 +134,7 @@ export function TextStage({ scene, texts, selectedId, onSelect, onMove }: Props)
   const outline = (id: string) => ({
     outline:
       id === selectedId
-        ? `${2 * hairline}px solid #818cf8`
+        ? `${2 * hairline}px solid var(--color-focus)`
         : `${hairline}px dashed rgba(255,255,255,0.35)`,
     outlineOffset: 6 * hairline,
   })
@@ -143,7 +143,7 @@ export function TextStage({ scene, texts, selectedId, onSelect, onMove }: Props)
     <div
       ref={box}
       data-testid="text-stage"
-      className="relative w-full touch-none overflow-hidden rounded-lg bg-black ring-1 ring-slate-700 select-none"
+      className="relative w-full touch-none overflow-hidden rounded-lg bg-black ring-1 ring-edge select-none"
       style={{ aspectRatio: `${STAGE_WIDTH} / ${STAGE_HEIGHT}` }}
       onPointerDown={(e) => {
         if (e.button === 0) onSelect(null)
@@ -198,7 +198,7 @@ export function TextStage({ scene, texts, selectedId, onSelect, onMove }: Props)
           <div
             key={`v${x}`}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 bg-indigo-300"
+            className="pointer-events-none absolute inset-y-0 bg-accent-ink"
             style={{ left: x, width: 1.5 * hairline }}
           />
         ))}
@@ -206,7 +206,7 @@ export function TextStage({ scene, texts, selectedId, onSelect, onMove }: Props)
           <div
             key={`h${y}`}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bg-indigo-300"
+            className="pointer-events-none absolute inset-x-0 bg-accent-ink"
             style={{ top: y, height: 1.5 * hairline }}
           />
         ))}

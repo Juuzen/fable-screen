@@ -95,7 +95,7 @@ export function LoopFields({
             empty={t('audio.loopEndOfFile')}
             onCommit={(loopEnd) => onChange({ loopEnd })}
           />
-          {wrong && <p className="basis-full text-xs text-amber-300">{t('audio.loopWrong')}</p>}
+          {wrong && <p className="basis-full text-xs text-warning-ink">{t('audio.loopWrong')}</p>}
         </>
       )}
     </div>

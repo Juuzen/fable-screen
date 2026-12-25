@@ -34,5 +34,5 @@ export function AssetThumb({
     )
   }
   const Icon = ICONS[asset?.kind ?? fallback]
-  return <Icon className="h-7 w-7 text-slate-400" aria-hidden="true" />
+  return <Icon className="h-7 w-7 text-muted" aria-hidden="true" />
 }

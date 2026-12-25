@@ -8,14 +8,14 @@ export function ExportStatusLine({ status }: { status: ExportStatus }) {
   const { t } = useTranslation()
   if (status.state === 'saved') {
     return (
-      <p role="status" className="text-sm text-emerald-300">
+      <p role="status" className="text-sm text-success-ink">
         {t('transfer.exported', { name: status.fileName, size: formatBytes(status.bytes) })}
       </p>
     )
   }
   if (status.state === 'failed') {
     return (
-      <p role="alert" className="text-sm text-rose-300">
+      <p role="alert" className="text-sm text-danger-ink">
         {t('transfer.exportFailed')}
       </p>
     )

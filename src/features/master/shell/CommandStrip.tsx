@@ -47,14 +47,14 @@ function DisplayConnection({ displays }: { displays: number }) {
         data-connected={connected}
         className={`inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap ring-1 ${
           connected
-            ? 'bg-emerald-950/70 text-emerald-200 ring-emerald-600/70'
-            : 'bg-rose-950/70 text-rose-100 ring-rose-600/80'
+            ? 'bg-success-soft/70 text-success-text ring-success-hover/70'
+            : 'bg-danger-soft/70 text-danger-text ring-danger-hover/80'
         }`}
       >
         {connected ? (
-          <MonitorCheck className="h-5 w-5 text-emerald-400" aria-hidden="true" />
+          <MonitorCheck className="h-5 w-5 text-success-focus" aria-hidden="true" />
         ) : (
-          <MonitorOff className="h-5 w-5 text-rose-400" aria-hidden="true" />
+          <MonitorOff className="h-5 w-5 text-danger-focus" aria-hidden="true" />
         )}
         {t(connected ? 'master.connected' : 'master.notConnected')}
       </span>
@@ -69,7 +69,7 @@ function DisplayConnection({ displays }: { displays: number }) {
         </Button>
       )}
       {popupBlocked && !connected && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-danger-ink">
           {t('master.popupBlocked')}
         </p>
       )}
@@ -86,7 +86,7 @@ export function CommandStrip({ displays }: { displays: number }) {
   return (
     <header
       aria-label={t('master.strip.label')}
-      className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/95 backdrop-blur"
+      className="sticky top-0 z-20 border-b border-line bg-canvas/95 backdrop-blur"
     >
       <div className="flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
         <DisplayConnection displays={displays} />

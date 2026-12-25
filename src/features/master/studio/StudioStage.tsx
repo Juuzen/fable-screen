@@ -225,7 +225,7 @@ function Handle({
       type="button"
       aria-label={t('studio.preview.move', { name: label })}
       title={label}
-      className="absolute cursor-move touch-none rounded-lg ring-white/40 hover:ring-1 focus-visible:outline-2 focus-visible:outline-indigo-400"
+      className="absolute cursor-move touch-none rounded-lg ring-white/40 hover:ring-1 focus-visible:outline-2 focus-visible:outline-focus"
       style={{ left: slot.x * scale - width / 2, top: slot.y * scale - height, width, height }}
       onPointerDown={(e) => {
         if (e.button !== 0) return

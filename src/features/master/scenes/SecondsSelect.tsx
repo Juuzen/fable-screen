@@ -36,7 +36,7 @@ export function SecondsSelect({
 
   return (
     <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
-      <label htmlFor={id} className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+      <label htmlFor={id} className="text-xs font-medium tracking-wide text-muted uppercase">
         {label}
       </label>
       <select

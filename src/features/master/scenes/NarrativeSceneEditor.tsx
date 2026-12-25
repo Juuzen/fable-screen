@@ -91,12 +91,12 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
             onFocus={(e) => autoFocusName && e.currentTarget.select()}
             onChange={(e) => set({ name: e.target.value })}
             aria-invalid={nameMissing || undefined}
-            className="[&_input]:font-display [&_input]:h-12 [&_input]:text-xl [&_input]:font-semibold"
+            className="[&_input]:h-12 [&_input]:font-display [&_input]:text-xl [&_input]:font-semibold"
           />
-          {nameMissing && <p className="text-xs text-rose-300">{t('scenes.errors.name')}</p>}
+          {nameMissing && <p className="text-xs text-danger-ink">{t('scenes.errors.name')}</p>}
         </div>
 
-        <section className="flex flex-col gap-3 border-t border-slate-800 pt-6">
+        <section className="flex flex-col gap-3 border-t border-line pt-6">
           <AssetPicker
             role="background"
             label={t('sceneEditor.picture')}
@@ -120,10 +120,10 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
               onChange={(framing) => draft.media && set({ media: { ...draft.media, framing } })}
             />
           )}
-          <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.pictureHint')}</p>
+          <p className="max-w-prose text-sm text-muted">{t('sceneEditor.pictureHint')}</p>
         </section>
 
-        <section className="flex flex-col gap-2 border-t border-slate-800 pt-6">
+        <section className="flex flex-col gap-2 border-t border-line pt-6">
           <SecondsSelect
             label={t('sceneEditor.transition')}
             value={draft.fadeSeconds}
@@ -133,12 +133,12 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
             defaultSeconds={defaults.fadeSeconds}
             className="max-w-xs"
           />
-          <p className="max-w-prose text-sm text-slate-400">{t('sceneEditor.transitionHint')}</p>
+          <p className="max-w-prose text-sm text-muted">{t('sceneEditor.transitionHint')}</p>
         </section>
 
         <section
           aria-labelledby={`effects-${scene.id}`}
-          className="flex flex-col gap-4 border-t border-slate-800 pt-6"
+          className="flex flex-col gap-4 border-t border-line pt-6"
         >
           <h3
             id={`effects-${scene.id}`}
@@ -146,7 +146,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
           >
             {t('ambience.title')}
           </h3>
-          <p className="max-w-prose text-sm text-slate-400">{t('ambience.hint')}</p>
+          <p className="max-w-prose text-sm text-muted">{t('ambience.hint')}</p>
           <EffectsPicker
             effects={draft.effects}
             onSet={(effect, opacity) => set({ effects: setEffect(draft.effects, effect, opacity) })}
@@ -170,7 +170,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
 
         <section
           aria-labelledby={`music-${scene.id}`}
-          className="flex flex-col gap-4 border-t border-slate-800 pt-6"
+          className="flex flex-col gap-4 border-t border-line pt-6"
         >
           <h3 id={`music-${scene.id}`} className="font-heading text-lg font-semibold tracking-wide">
             {t('audio.title')}
@@ -192,7 +192,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
           )}
         </section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <SaveIndicator status={status} />
           <SceneActions scene={scene} onDeleted={onDeleted} />
         </footer>
@@ -229,7 +229,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
           <Radio className="h-4 w-4" aria-hidden="true" />
           {onAir ? t('stage.preview.alreadyOnAir') : t('stage.preview.goLive')}
         </Button>
-        {onAir && <p className="text-sm text-slate-400">{t('sceneEditor.liveHint')}</p>}
+        {onAir && <p className="text-sm text-muted">{t('sceneEditor.liveHint')}</p>}
       </aside>
     </article>
   )

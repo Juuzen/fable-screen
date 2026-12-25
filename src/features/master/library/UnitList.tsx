@@ -29,9 +29,9 @@ function UnitRow({
   const hpTone = !party
     ? undefined
     : isKnockedOut(unit)
-      ? 'text-rose-400'
+      ? 'text-danger-focus'
       : isInCrisis(unit)
-        ? 'text-amber-300'
+        ? 'text-crisis-ink'
         : undefined
 
   return (
@@ -40,21 +40,21 @@ function UnitRow({
         type="button"
         aria-current={selected || undefined}
         onClick={onSelect}
-        className={`flex w-full flex-col gap-1 rounded-md px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-400 ${
-          selected ? 'bg-indigo-600/20 ring-1 ring-indigo-500/60' : 'hover:bg-slate-800/70'
+        className={`flex w-full flex-col gap-1 rounded-md px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
+          selected ? 'bg-command/20 ring-1 ring-accent/60' : 'hover:bg-raised/70'
         }`}
       >
         <span className="flex items-center justify-between gap-2">
-          <span className="font-display truncate text-base font-semibold tracking-wide text-slate-100">
+          <span className="truncate font-display text-base font-semibold tracking-wide text-ink">
             {unit.name}
           </span>
           {unit.tag && (
-            <span className="shrink-0 rounded-sm bg-slate-800 px-1.5 py-0.5 text-xs text-slate-300">
+            <span className="shrink-0 rounded-sm bg-raised px-1.5 py-0.5 text-xs text-soft">
               {unit.tag}
             </span>
           )}
         </span>
-        <span className="flex flex-wrap gap-x-3 text-sm text-slate-400 tabular-nums">
+        <span className="flex flex-wrap gap-x-3 text-sm text-muted tabular-nums">
           <span className={hpTone}>
             <GameTerm id="hp">
               {t('display.hp')} {party ? `${unit.hp}/${unit.maxHp}` : unit.maxHp}
@@ -95,7 +95,7 @@ export function UnitList({ kind, units, selectedId, onSelect }: Props) {
           {t('library.search')}
         </label>
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
           aria-hidden="true"
         />
         <input
@@ -104,7 +104,7 @@ export function UnitList({ kind, units, selectedId, onSelect }: Props) {
           value={query}
           placeholder={t('library.search')}
           onChange={(e) => setQuery(e.target.value)}
-          className="h-10 w-full rounded-md border border-slate-600 bg-slate-950 pr-3 pl-9 text-slate-100 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none"
+          className="field h-10 w-full pr-3 pl-9"
         />
       </div>
       {kind === 'enemy' && tags.length > 0 && (
@@ -124,7 +124,7 @@ export function UnitList({ kind, units, selectedId, onSelect }: Props) {
       )}
 
       {visible.length === 0 ? (
-        <p className="px-1 text-sm text-slate-400">{t('library.noMatch')}</p>
+        <p className="px-1 text-sm text-muted">{t('library.noMatch')}</p>
       ) : (
         <ul aria-label={t(`library.listLabel.${kind}`)} className="flex flex-col gap-1">
           {visible.map((unit) => (

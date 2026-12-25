@@ -18,7 +18,7 @@ function AbilityMeta({ ability }: { ability: Ability }) {
   const effectName = useEffectName()
   const { type, element, kind, mpCostHint, amountHint, statuses } = ability
   return (
-    <span className="flex flex-wrap items-center gap-x-2 text-sm text-slate-400 tabular-nums">
+    <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted tabular-nums">
       <span>
         {type && (
           <>
@@ -59,11 +59,11 @@ function AbilityList({ actor, unit }: { actor: Combatant; unit: Unit | undefined
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+      <h3 className="text-xs font-medium tracking-wide text-muted uppercase">
         {t('master.ability.title')}
       </h3>
       {abilities.length === 0 && actor.unitId !== null && unit !== undefined && (
-        <p className="text-sm text-slate-500">{t('master.ability.none')}</p>
+        <p className="text-sm text-faint">{t('master.ability.none')}</p>
       )}
       <ul className="flex flex-col gap-1.5">
         {abilities.map((a) => (
@@ -71,16 +71,16 @@ function AbilityList({ actor, unit }: { actor: Combatant; unit: Unit | undefined
             <button
               type="button"
               onClick={() => openAbility(a)}
-              className="group flex w-full items-center gap-3 rounded-lg bg-slate-950/60 px-4 py-3 text-left ring-1 ring-slate-800 transition-colors hover:bg-slate-900 hover:ring-indigo-400/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+              className="card group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-panel hover:ring-focus/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="font-display truncate text-base font-semibold text-white">
+                <span className="truncate font-display text-base font-semibold text-ink-strong">
                   {a.name}
                 </span>
                 <AbilityMeta ability={a} />
               </span>
               <ChevronRight
-                className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-indigo-300"
+                className="h-4 w-4 shrink-0 text-faint group-hover:text-accent-ink"
                 aria-hidden="true"
               />
             </button>
@@ -90,15 +90,15 @@ function AbilityList({ actor, unit }: { actor: Combatant; unit: Unit | undefined
           <button
             type="button"
             onClick={() => openAbility(null)}
-            className="group flex w-full items-center gap-3 rounded-lg border border-dashed border-slate-600 px-4 py-3 text-left transition-colors hover:border-indigo-400/70 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+            className="group flex w-full items-center gap-3 rounded-lg border border-dashed border-stroke px-4 py-3 text-left transition-colors hover:border-focus/70 hover:bg-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <PenLine className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <PenLine className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="font-medium text-slate-100">{t('master.action.free')}</span>
-              <span className="text-sm text-slate-400">{t('master.ability.freeHint')}</span>
+              <span className="font-medium text-ink">{t('master.action.free')}</span>
+              <span className="text-sm text-muted">{t('master.ability.freeHint')}</span>
             </span>
             <ChevronRight
-              className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-indigo-300"
+              className="h-4 w-4 shrink-0 text-faint group-hover:text-accent-ink"
               aria-hidden="true"
             />
           </button>
@@ -116,11 +116,11 @@ function ActorHeader({ actor, unit }: { actor: Combatant; unit: Unit | undefined
   const notes = unit?.notes.trim() ?? ''
 
   return (
-    <div className="flex flex-col gap-3 border-b border-slate-800 p-4">
+    <div className="flex flex-col gap-3 border-b border-line p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
-            <h2 className="font-display truncate text-2xl font-bold tracking-wide text-white">
+            <h2 className="truncate font-display text-2xl font-bold tracking-wide text-ink-strong">
               {actor.name}
             </h2>
             <StateTag combatant={actor} size="sm" />
@@ -167,8 +167,8 @@ function ActorHeader({ actor, unit }: { actor: Combatant; unit: Unit | undefined
         />
       )}
       {notes && (
-        <details className="group text-sm text-slate-300">
-          <summary className="inline-flex cursor-pointer items-center gap-1.5 text-slate-400 hover:text-slate-200">
+        <details className="group text-sm text-soft">
+          <summary className="inline-flex cursor-pointer items-center gap-1.5 text-muted hover:text-ink-soft">
             <NotebookText className="h-4 w-4" aria-hidden="true" />
             {t('master.detail.notes')}
           </summary>
@@ -213,7 +213,7 @@ export function DetailPane() {
   return (
     <section
       aria-label={t('master.detail.title')}
-      className="@container flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80"
+      className="panel @container flex min-h-0 flex-col overflow-hidden"
     >
       {actor && <ActorHeader actor={actor} unit={unit} />}
       {actor && view === 'abilities' ? (

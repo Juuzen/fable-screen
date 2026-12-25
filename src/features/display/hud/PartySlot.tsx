@@ -22,15 +22,15 @@ export function PartySlot({ combatant, width }: { combatant: Combatant; width: n
   const ko = condition === 'ko'
   const crisis = condition === 'crisis'
 
-  const nameColour = ko ? 'text-red-400' : crisis ? 'text-amber-300' : 'text-white'
-  const frame = ko ? 'ring-red-500/70' : crisis ? 'ring-amber-400 slot-crisis' : 'ring-white/35'
+  const nameColour = ko ? 'text-ko-ink' : crisis ? 'text-crisis-ink' : 'text-ink-strong'
+  const frame = ko ? 'ring-ko-glint/70' : crisis ? 'ring-crisis-tag slot-crisis' : 'ring-white/35'
 
   return (
     <article
       data-testid={`party-slot-${combatant.id}`}
       data-state={condition}
       aria-label={combatant.name}
-      className={`relative h-full shrink-0 overflow-hidden rounded-lg bg-slate-900 ring-2 ${frame}`}
+      className={`relative h-full shrink-0 overflow-hidden rounded-lg bg-panel ring-2 ${frame}`}
       style={{ width }}
     >
       {/* Portrait */}
@@ -48,8 +48,8 @@ export function PartySlot({ combatant, width }: { combatant: Combatant; width: n
       </div>
 
       {/* Name plate */}
-      <header className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-linear-to-b from-slate-950/90 to-slate-950/40 px-3 py-1.5">
-        <span className={`font-display truncate text-2xl font-bold ${nameColour}`}>
+      <header className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-linear-to-b from-scrim/90 to-scrim/40 px-3 py-1.5">
+        <span className={`truncate font-display text-2xl font-bold ${nameColour}`}>
           {combatant.name}
         </span>
         <StateTag combatant={combatant} />
@@ -61,7 +61,7 @@ export function PartySlot({ combatant, width }: { combatant: Combatant; width: n
       </div>
 
       {/* Gauges */}
-      <footer className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t from-slate-950 via-slate-950/90 to-transparent px-3 pt-6 pb-2.5">
+      <footer className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t from-scrim via-scrim/90 to-transparent px-3 pt-6 pb-2.5">
         <ResourceGauge
           kind="hp"
           label={t('display.hp')}

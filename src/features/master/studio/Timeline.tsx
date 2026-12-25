@@ -17,9 +17,9 @@ const MIN_STEP_PX = 56
 const SOUND_PX = 14
 
 const LOOKS: Record<Clip['kind'], string> = {
-  motion: 'bg-sky-800 ring-sky-500',
-  visual: 'bg-indigo-700 ring-indigo-400',
-  sound: 'bg-emerald-700 ring-emerald-400',
+  motion: 'bg-clip-motion ring-clip-motion-line',
+  visual: 'bg-clip-visual ring-clip-visual-line',
+  sound: 'bg-clip-sound ring-clip-sound-line',
 }
 
 type Props = {
@@ -109,10 +109,10 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
   return (
     <section
       aria-label={t('studio.timeline.title')}
-      className="flex min-w-0 flex-col rounded-xl border border-slate-800 bg-slate-900/60"
+      className="panel flex min-w-0 flex-col bg-panel/60"
     >
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2">
-        <p className="text-sm text-slate-400">{t('studio.timeline.hint')}</p>
+        <p className="text-sm text-muted">{t('studio.timeline.hint')}</p>
         <Slider
           label={t('studio.timeline.zoom')}
           min={1}
@@ -124,13 +124,13 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
           className="w-36"
         />
       </header>
-      <div ref={area} className="overflow-x-auto border-t border-slate-800">
+      <div ref={area} className="overflow-x-auto border-t border-line">
         <div className="relative" style={{ width: LABELS_PX + lane }}>
           <div className="flex h-9">
-            <span className={`${LABELS} sticky left-0 z-30 bg-slate-900`} />
+            <span className={`${LABELS} sticky left-0 z-30 bg-panel`} />
             {/* Pressing anywhere on the ruler shows that moment. */}
             <div
-              className="relative flex-1 cursor-pointer touch-none border-b border-slate-800"
+              className="relative flex-1 cursor-pointer touch-none border-b border-line"
               onPointerDown={(e) => {
                 const from = (e.clientX - e.currentTarget.getBoundingClientRect().left) / pxPerMs
                 seekTo(from)
@@ -141,7 +141,7 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
               {marks.map((ms) => (
                 <span
                   key={ms}
-                  className="absolute bottom-0 border-l border-slate-600 pl-1 text-[11px] leading-4 text-slate-400 tabular-nums"
+                  className="absolute bottom-0 border-l border-stroke pl-1 text-[11px] leading-4 text-muted tabular-nums"
                   style={{ left: ms * pxPerMs }}
                 >
                   {read(ms)}
@@ -157,13 +157,13 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
               return (
                 <li key={first!.kind === 'motion' ? 'motion' : first!.id} className="flex h-9">
                   <span
-                    className={`${LABELS} sticky left-0 z-30 truncate border-r border-slate-800 bg-slate-900 px-4 text-sm leading-9 text-slate-300`}
+                    className={`${LABELS} sticky left-0 z-30 truncate border-r border-line bg-panel px-4 text-sm leading-9 text-soft`}
                     title={label}
                   >
                     {label}
                   </span>
                   <div
-                    className="relative flex-1 border-b border-slate-800/70"
+                    className="relative flex-1 border-b border-line/70"
                     onPointerDown={() => onSelect(null)}
                   >
                     {clips.map((clip) => {
@@ -187,7 +187,7 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
                               end: read(clip.startMs + length),
                             })}
                             title={name}
-                            className={`h-full w-full cursor-grab touch-none overflow-hidden rounded px-1.5 text-left text-xs whitespace-nowrap text-white ring-1 ring-inset focus-visible:outline-2 focus-visible:outline-white ${LOOKS[clip.kind]} ${
+                            className={`h-full w-full cursor-grab touch-none overflow-hidden rounded px-1.5 text-left text-xs whitespace-nowrap text-on-signal ring-1 ring-inset focus-visible:outline-2 focus-visible:outline-white ${LOOKS[clip.kind]} ${
                               selectedId === clip.id ? 'ring-2 ring-white! brightness-125' : ''
                             }`}
                             onClick={() => onSelect(clip.id)}
@@ -258,10 +258,10 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
                 setImpact(effect.impactMs + by)
               }}
             >
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 rounded bg-amber-300 px-1.5 text-[11px] leading-4 font-semibold text-slate-950 group-focus-visible:ring-2 group-focus-visible:ring-white">
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 rounded bg-marker px-1.5 text-[11px] leading-4 font-semibold text-on-marker group-focus-visible:ring-2 group-focus-visible:ring-white">
                 {t('studio.timeline.impact')}
               </span>
-              <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-amber-300" />
+              <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-marker" />
             </div>
             <div
               ref={playhead}
@@ -271,7 +271,7 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
               aria-valuemin={0}
               aria-valuemax={Math.round(span)}
               aria-valuenow={0}
-              className="absolute inset-y-0 left-0 w-0.5 bg-white focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className="absolute inset-y-0 left-0 w-0.5 bg-white focus-visible:outline-2 focus-visible:outline-focus"
               onKeyDown={(e) => {
                 const by = nudge(e)
                 if (by === 0) return

@@ -25,13 +25,9 @@ export function FontLibraryPage() {
       <LibraryBlock title={t('fonts.builtin')} hint={t('fonts.builtinHint')}>
         <ul className="grid gap-3 sm:grid-cols-2">
           {BUILTIN_FONTS.map((font) => (
-            <li
-              key={font.id}
-              aria-label={font.name}
-              className="flex flex-col gap-2 rounded-lg bg-slate-950/60 p-4 ring-1 ring-slate-800"
-            >
+            <li key={font.id} aria-label={font.name} className="card flex flex-col gap-2 p-4">
               <FontSample fontId={font.id} className="text-3xl" />
-              <span className="text-xs text-slate-400">{font.name}</span>
+              <span className="text-xs text-muted">{font.name}</span>
             </li>
           ))}
         </ul>

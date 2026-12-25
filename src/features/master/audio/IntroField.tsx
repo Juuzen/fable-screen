@@ -30,9 +30,9 @@ export function IntroField({
           onChange(assetId ? { volume: 100, fadeSeconds: null, ...intro, assetId } : null)
         }
       />
-      <p className="max-w-prose text-sm text-slate-400">{t('audio.introHint')}</p>
+      <p className="max-w-prose text-sm text-muted">{t('audio.introHint')}</p>
       {intro && asset && asset.durationMs === null && (
-        <p className="max-w-prose text-sm text-amber-300">{t('audio.introNoLength')}</p>
+        <p className="max-w-prose text-sm text-warning-ink">{t('audio.introNoLength')}</p>
       )}
       {intro && (
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">

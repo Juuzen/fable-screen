@@ -9,8 +9,7 @@ import { Toggle } from '@/shared/ui/fields'
 import { sharedValue } from './layoutModel'
 import type { LayoutSprite } from './previewBattle'
 
-const INPUT =
-  'h-10 w-full rounded-md border border-slate-600 bg-slate-950 px-3 text-slate-100 tabular-nums placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none'
+const INPUT = 'field h-10 w-full px-3 tabular-nums placeholder:text-faint'
 
 /**
  * A number the GM can type. While focused it keeps what is typed; every valid number is
@@ -33,7 +32,7 @@ function ValueField({
   const [draft, setDraft] = useState<string | null>(null)
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+      <label htmlFor={id} className="text-xs font-medium tracking-wide text-muted uppercase">
         {label}
       </label>
       <input
@@ -59,8 +58,8 @@ function ValueField({
 function Group({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 border-t border-slate-800 pt-4">
-      <h3 id={id} className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+    <section aria-labelledby={id} className="flex flex-col gap-3 border-t border-line pt-4">
+      <h3 id={id} className="text-xs font-medium tracking-wide text-muted uppercase">
         {title}
       </h3>
       {children}
@@ -84,7 +83,7 @@ export function Inspector({ selected, onField, onFlip, onDepth, onReset, shortcu
   if (selected.length === 0) {
     return (
       <div className="flex flex-col gap-6">
-        <p className="text-sm text-slate-300">{t('scenes.layout.inspector.none')}</p>
+        <p className="text-sm text-soft">{t('scenes.layout.inspector.none')}</p>
         {shortcuts}
       </div>
     )
@@ -117,10 +116,10 @@ export function Inspector({ selected, onField, onFlip, onDepth, onReset, shortcu
   return (
     <div className="flex flex-col gap-4">
       <header className="flex flex-col gap-1">
-        <h2 className="font-display truncate text-lg font-semibold tracking-wide text-slate-100">
+        <h2 className="truncate font-display text-lg font-semibold tracking-wide text-ink">
           {title}
         </h2>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-muted">
           {automatic
             ? t('scenes.layout.inspector.auto')
             : handPlaced
@@ -150,7 +149,7 @@ export function Inspector({ selected, onField, onFlip, onDepth, onReset, shortcu
       <Group title={t('scenes.layout.inspector.look')}>
         <Toggle label={t('scenes.layout.actions.flip')} checked={flipped} onChange={onFlip} />
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm text-slate-200">{t('scenes.layout.inspector.depth')}</span>
+          <span className="text-sm text-ink-soft">{t('scenes.layout.inspector.depth')}</span>
           <div
             className="flex items-center gap-1"
             role="group"
@@ -167,7 +166,7 @@ export function Inspector({ selected, onField, onFlip, onDepth, onReset, shortcu
               <Minus className="h-4 w-4" aria-hidden="true" />
             </Button>
             <span
-              className="w-14 text-center text-sm font-semibold text-slate-100 tabular-nums"
+              className="w-14 text-center text-sm font-semibold text-ink tabular-nums"
               aria-live="polite"
             >
               {depthText}
@@ -184,10 +183,10 @@ export function Inspector({ selected, onField, onFlip, onDepth, onReset, shortcu
             </Button>
           </div>
         </div>
-        <p className="text-xs text-slate-400">{t('scenes.layout.inspector.depthHint')}</p>
+        <p className="text-xs text-muted">{t('scenes.layout.inspector.depthHint')}</p>
       </Group>
 
-      <div className="border-t border-slate-800 pt-4">
+      <div className="border-t border-line pt-4">
         <Button variant="secondary" onClick={onReset} disabled={automatic && depth === 0}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           {t('scenes.layout.actions.resetSelected')}
@@ -213,7 +212,7 @@ export function QuickActions({
 }) {
   const { t } = useTranslation()
   const button =
-    'inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-200 transition-colors hover:bg-slate-700 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-400'
+    'inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-hover hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-focus'
   return (
     <>
       <button
@@ -222,7 +221,7 @@ export function QuickActions({
         aria-label={t('scenes.layout.actions.flip')}
         title={`${t('scenes.layout.actions.flip')} (F)`}
         onClick={onFlip}
-        className={`${button} ${flipped ? 'bg-indigo-600/30 text-white' : ''}`}
+        className={`${button} ${flipped ? 'bg-command/30 text-ink-strong' : ''}`}
       >
         <FlipHorizontal2 className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -244,7 +243,7 @@ export function QuickActions({
       >
         <SendToBack className="h-4 w-4" aria-hidden="true" />
       </button>
-      <span className="mx-0.5 h-5 w-px bg-slate-700" aria-hidden="true" />
+      <span className="mx-0.5 h-5 w-px bg-hover" aria-hidden="true" />
       <button
         type="button"
         aria-label={t('scenes.layout.actions.resetSelected')}

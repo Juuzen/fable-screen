@@ -16,13 +16,13 @@ function EnemyInfo({ enemy: e, revealed }: { enemy: Combatant; revealed: boolean
     <article
       key={e.id}
       data-testid={`enemy-info-${e.id}`}
-      className={`flex w-[290px] flex-col gap-1 rounded-lg bg-slate-950/45 px-3 py-1.5 ring-1 ${
-        ko ? 'ring-red-500/50' : 'ring-white/20'
+      className={`flex w-[290px] flex-col gap-1 rounded-lg bg-scrim/45 px-3 py-1.5 ring-1 ${
+        ko ? 'ring-ko-glint/50' : 'ring-white/20'
       }`}
     >
       <span
-        className={`font-display truncate text-lg leading-7 font-semibold ${
-          ko ? 'text-slate-500 line-through' : 'text-white'
+        className={`truncate font-display text-lg leading-7 font-semibold ${
+          ko ? 'text-faint line-through' : 'text-ink-strong'
         }`}
       >
         {e.name}

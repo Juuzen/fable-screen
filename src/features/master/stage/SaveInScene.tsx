@@ -17,7 +17,7 @@ export function SaveInScene() {
   const [saved, setSaved] = useState<ShowState | null>(null)
   if (show.mode !== 'scene' || !show.live) return null
   return (
-    <div className="flex flex-col gap-1.5 border-t border-slate-800 pt-3">
+    <div className="flex flex-col gap-1.5 border-t border-line pt-3">
       <Button
         size="sm"
         className="self-start"
@@ -26,7 +26,7 @@ export function SaveInScene() {
         <Save className="h-4 w-4" aria-hidden="true" />
         {t('audio.save')}
       </Button>
-      <p role="status" className="text-xs text-slate-400">
+      <p role="status" className="text-xs text-muted">
         {saved?.audio === show.audio && saved.effects === show.effects
           ? t('audio.saved')
           : t('audio.saveHint')}

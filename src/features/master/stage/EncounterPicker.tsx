@@ -30,9 +30,9 @@ function EncounterList({ encounters, areas, close }: ListProps) {
 
   if (encounters.length === 0) {
     return (
-      <p className="text-sm text-slate-300">
+      <p className="text-sm text-soft">
         {t('encounters.none')}{' '}
-        <Link to={sectionPath('encounters')} className="text-indigo-300 hover:underline">
+        <Link to={sectionPath('encounters')} className="text-accent-ink hover:underline">
           {t('encounters.goCreate')}
         </Link>
       </p>
@@ -57,10 +57,10 @@ function EncounterList({ encounters, areas, close }: ListProps) {
             <button
               type="button"
               onClick={() => pick(e)}
-              className="flex w-full flex-col rounded-md px-3 py-2 text-left transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className="flex w-full flex-col rounded-md px-3 py-2 text-left transition-colors hover:bg-raised focus-visible:outline-2 focus-visible:outline-focus"
             >
-              <span className="truncate text-sm font-semibold text-slate-100">{e.name}</span>
-              <span className="truncate text-xs text-slate-400 tabular-nums">
+              <span className="truncate text-sm font-semibold text-ink">{e.name}</span>
+              <span className="truncate text-xs text-muted tabular-nums">
                 {[
                   e.areaId ? areaName.get(e.areaId) : null,
                   t('scenes.summary', { party: e.partyUnitIds.length, enemies: enemyCount(e) }),
@@ -72,7 +72,7 @@ function EncounterList({ encounters, areas, close }: ListProps) {
           </li>
         ))}
       </ul>
-      {found.length === 0 && <p className="text-sm text-slate-400">{t('encounters.noMatch')}</p>}
+      {found.length === 0 && <p className="text-sm text-muted">{t('encounters.noMatch')}</p>}
     </form>
   )
 }
@@ -91,7 +91,7 @@ export function EncounterPicker({ ref }: { ref: RefObject<HTMLDivElement | null>
       <Popover
         label={t('encounters.recall')}
         title={t('encounters.recallHint')}
-        triggerClassName="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-slate-800 px-3 text-sm font-medium text-slate-100 ring-1 ring-slate-600 transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
+        triggerClassName="control inline-flex h-8 shrink-0 items-center gap-1.5 bg-raised px-3 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted"
         trigger={
           <>
             <Swords className="h-4 w-4" aria-hidden="true" />

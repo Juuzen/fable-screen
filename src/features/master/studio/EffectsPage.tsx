@@ -20,7 +20,7 @@ import { effectPath } from '../shell/sections'
 import { ExportStatusLine } from '../transfer/ExportStatusLine'
 import { useLeafExport } from '../transfer/useLeafExport'
 
-const HEADING = 'font-heading text-lg font-semibold tracking-wide text-slate-100'
+const HEADING = 'font-heading text-lg font-semibold tracking-wide text-ink'
 
 /** The GM's effects and the ready ones, by type; each opens in the Studio. */
 export function EffectsPage() {
@@ -48,11 +48,11 @@ export function EffectsPage() {
         <div className="flex flex-col gap-1">
           <h2
             id="effects-title"
-            className="font-heading text-3xl font-bold tracking-wide text-white"
+            className="font-heading text-3xl font-bold tracking-wide text-ink-strong"
           >
             {t('studio.title')}
           </h2>
-          <p className="max-w-prose text-sm text-slate-400">{t('studio.intro')}</p>
+          <p className="max-w-prose text-sm text-muted">{t('studio.intro')}</p>
         </div>
         <Button
           variant="primary"
@@ -68,7 +68,7 @@ export function EffectsPage() {
             key={id ?? 'all'}
             size="sm"
             aria-pressed={type === id}
-            className={type === id ? 'bg-indigo-500/25! ring-indigo-400!' : ''}
+            className={type === id ? 'bg-accent/25! ring-focus!' : ''}
             onClick={() => setType(id)}
           >
             {id ? <GameTerm id={id}>{t(`elements.${id}`)}</GameTerm> : t('studio.all')}
@@ -81,11 +81,11 @@ export function EffectsPage() {
           {t('studio.mine')}
         </h3>
         {own.length === 0 ? (
-          <p className="max-w-prose rounded-lg border border-dashed border-slate-700 px-5 py-6 text-sm text-slate-300">
+          <p className="max-w-prose rounded-lg border border-dashed border-edge px-5 py-6 text-sm text-soft">
             {t(effects.length === 0 ? 'studio.empty' : 'studio.noMatch')}
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-slate-800">
+          <ul className="flex flex-col divide-y divide-line">
             {own.map((effect) => (
               <EffectRow
                 key={effect.id}
@@ -96,7 +96,7 @@ export function EffectsPage() {
           </ul>
         )}
         <ExportStatusLine status={status} />
-        <p className="text-xs text-slate-400">{t('studio.importHint')}</p>
+        <p className="text-xs text-muted">{t('studio.importHint')}</p>
       </section>
 
       <section aria-labelledby="ready-effects" className="flex flex-col gap-3">
@@ -104,7 +104,7 @@ export function EffectsPage() {
           <h3 id="ready-effects" className={HEADING}>
             {t('studio.ready')}
           </h3>
-          <p className="max-w-prose text-sm text-slate-400">{t('studio.readyHint')}</p>
+          <p className="max-w-prose text-sm text-muted">{t('studio.readyHint')}</p>
         </div>
         <ul className="grid gap-2 sm:grid-cols-2">
           {READY_EFFECTS.filter(ofType).map((effect) => {
@@ -112,10 +112,10 @@ export function EffectsPage() {
             return (
               <li
                 key={effect.id}
-                className="flex items-center gap-3 rounded-lg bg-slate-900/60 px-4 py-2 ring-1 ring-slate-800"
+                className="flex items-center gap-3 rounded-lg bg-panel/60 px-4 py-2 ring-1 ring-line"
               >
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-slate-100">{name}</span>
+                  <span className="truncate text-ink">{name}</span>
                   <TypeLine effect={effect} />
                 </div>
                 <Button
@@ -137,14 +137,14 @@ export function EffectsPage() {
 function TypeLine({ effect }: { effect: StudioEffect }) {
   const { t } = useTranslation()
   return (
-    <span className="flex items-center gap-2 text-sm text-slate-400">
+    <span className="flex items-center gap-2 text-sm text-muted">
       {effect.type ? (
         <GameTerm id={effect.type}>{t(`elements.${effect.type}`)}</GameTerm>
       ) : (
         t('studio.noType')
       )}
       {effect.multiple && (
-        <span className="inline-flex items-center gap-1 text-sky-300">
+        <span className="inline-flex items-center gap-1 text-info-ink">
           <Layers className="h-3.5 w-3.5" aria-hidden="true" />
           {t('studio.multipleBadge')}
         </span>
@@ -164,11 +164,11 @@ function EffectRow({ effect, onExport }: { effect: StudioEffect; onExport: () =>
     })
   return (
     <li aria-label={effect.name} className="flex flex-wrap items-center gap-4 py-3">
-      <Sparkles className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+      <Sparkles className="h-5 w-5 shrink-0 text-faint" aria-hidden="true" />
       <div className="flex min-w-0 flex-1 flex-col">
         <Link
           to={effectPath(effect.id)}
-          className="font-display truncate text-lg font-semibold tracking-wide text-slate-50 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+          className="truncate font-display text-lg font-semibold tracking-wide text-ink-bright underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {effect.name}
         </Link>
@@ -176,7 +176,7 @@ function EffectRow({ effect, onExport }: { effect: StudioEffect; onExport: () =>
       </div>
       {deleting ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-slate-400">{t('studio.deleteHint')}</span>
+          <span className="text-sm text-muted">{t('studio.deleteHint')}</span>
           <Button size="sm" variant="danger" onClick={() => void library.deleteEffect(effect.id)}>
             {t('studio.deleteConfirm', { name: effect.name })}
           </Button>

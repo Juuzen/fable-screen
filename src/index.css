@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './styles/tokens.css';
 
 @theme {
   /* Bundled (see main.tsx), so they work offline. */
@@ -8,31 +9,52 @@
   /* The sidebar is a menu of its own and keeps its own text. */
   --font-sidebar: 'Inter Variable', system-ui, sans-serif;
   --font-symbols: 'Fabula Ultima Icons';
-
-  /* The colours the icon font gives its symbols; dark is lighter here, to read on slate. */
-  --color-element-fire: #e9a032;
-  --color-element-ice: #c4e3f8;
-  --color-element-earth: #cda34d;
-  --color-element-air: #cad23f;
-  --color-element-poison: #c97fa1;
-  --color-element-bolt: #ffef5a;
-  --color-element-light: #fff7ba;
-  --color-element-dark: #a78be0;
-  --color-element-physical: #dadada;
-  --color-element-none: #94a3b8;
 }
 
 @layer components {
   /* Classic JRPG dialogue window: deep blue gradient, bright double border. */
   .jrpg-window {
-    @apply h-full rounded-xl px-7 py-5 text-white;
-    background: linear-gradient(180deg, #2a3f9e 0%, #16226a 55%, #0c1446 100%);
-    border: 3px solid #eef1ff;
+    @apply h-full rounded-xl px-7 py-5 text-window-strong;
+    background: linear-gradient(
+      180deg,
+      var(--color-window-top) 0%,
+      var(--color-window-mid) 55%,
+      var(--color-window-deep) 100%
+    );
+    border: 3px solid var(--color-window-frame);
     box-shadow:
-      inset 0 0 0 2px #0c1446,
+      inset 0 0 0 2px var(--color-window-deep),
       inset 0 0 0 4px rgba(255, 255, 255, 0.18),
       0 10px 30px rgba(0, 0, 0, 0.55);
     text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  }
+
+  /*
+   * The surfaces of the console. Pages add size and spacing with utilities; how a surface is
+   * drawn is decided here.
+   */
+  .panel {
+    @apply rounded-xl border border-line bg-panel/80;
+  }
+
+  /* A row or a block inside a panel. */
+  .card {
+    @apply rounded-lg bg-sunken/60 ring-1 ring-line;
+  }
+
+  /* Popovers and menus. */
+  .floating {
+    @apply rounded-xl border border-edge bg-panel shadow-[0_10px_30px_rgba(0,0,0,0.55)];
+  }
+
+  /* What is typed or chosen in. */
+  .field {
+    @apply rounded-md border border-stroke bg-field text-ink placeholder:text-muted focus:border-focus focus:outline-none;
+  }
+
+  /* What is pressed: buttons and what opens a popover. */
+  .control {
+    @apply rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2;
   }
 
   /* KO fades in smoothly instead of snapping. */

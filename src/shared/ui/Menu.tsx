@@ -80,7 +80,7 @@ export function Menu({ label, items, triggerRef }: Props) {
             setOpen(true)
           }
         }}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+        className="control inline-flex h-8 w-8 items-center justify-center text-soft hover:bg-raised hover:text-ink-strong focus-visible:outline-focus"
       >
         <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -90,7 +90,7 @@ export function Menu({ label, items, triggerRef }: Props) {
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKey}
-          className="absolute top-full right-0 z-30 mt-1 flex min-w-44 flex-col rounded-lg border border-slate-700 bg-slate-900 p-1 shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
+          className="floating absolute top-full right-0 z-30 mt-1 flex min-w-44 flex-col rounded-lg p-1"
         >
           {items.map((item, i) => (
             <button
@@ -106,10 +106,10 @@ export function Menu({ label, items, triggerRef }: Props) {
                 close()
                 item.onSelect()
               }}
-              className={`rounded-md px-3 py-2 text-left text-sm transition-colors focus:outline-none focus-visible:bg-slate-800 disabled:opacity-40 ${
+              className={`rounded-md px-3 py-2 text-left text-sm transition-colors focus:outline-none focus-visible:bg-raised disabled:opacity-40 ${
                 item.danger
-                  ? 'text-rose-300 hover:bg-rose-950/70 focus-visible:bg-rose-950/70'
-                  : 'text-slate-100 hover:bg-slate-800'
+                  ? 'text-danger-ink hover:bg-danger-soft/70 focus-visible:bg-danger-soft/70'
+                  : 'text-ink hover:bg-raised'
               }`}
             >
               {item.label}

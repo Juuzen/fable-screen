@@ -19,7 +19,7 @@ import { useSetAudio } from '../screen/useSetAudio'
 import { AddAsset } from '../assets/AddAsset'
 import { LoopFields, PausesFields, VolumeSlider } from './TrackFields'
 
-const TITLE = 'text-xs font-medium tracking-wide text-slate-400 uppercase'
+const TITLE = 'text-xs font-medium tracking-wide text-muted uppercase'
 
 /** Four volumes: everything, music, ambient sounds, effects. */
 function Channels() {
@@ -68,7 +68,7 @@ function MusicNow({ byId, defaultFade }: Library) {
     <section aria-label={t('audio.music')} className="flex flex-col gap-2.5">
       <h3 className={TITLE}>{t('audio.music')}</h3>
       {intro && (
-        <p className="text-sm text-amber-200">
+        <p className="text-sm text-warning-note">
           {t('audio.introPlaying', { name: nameOf(intro.assetId) })}
         </p>
       )}
@@ -82,10 +82,10 @@ function MusicNow({ byId, defaultFade }: Library) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => !on && dispatch({ type: 'PLAY_MUSIC', track })}
-                className={`h-8 max-w-full truncate rounded-md px-2.5 text-sm ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+                className={`h-8 max-w-full truncate rounded-md px-2.5 text-sm ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-focus ${
                   on
-                    ? 'bg-indigo-500/20 text-white ring-indigo-400'
-                    : 'bg-slate-950 text-slate-300 ring-slate-700 hover:bg-slate-800'
+                    ? 'bg-accent/20 text-ink-strong ring-focus'
+                    : 'bg-field text-soft ring-edge hover:bg-raised'
                 }`}
               >
                 {nameOf(track.assetId)}
@@ -95,9 +95,9 @@ function MusicNow({ byId, defaultFade }: Library) {
         </div>
       )}
       {music ? (
-        <div className="flex flex-col gap-2 rounded-lg bg-slate-950/60 p-3 ring-1 ring-slate-800">
+        <div className="card flex flex-col gap-2 p-3">
           <div className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-100">
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
               {nameOf(music.assetId)}
             </span>
             <Button size="sm" onClick={() => dispatch({ type: 'PLAY_MUSIC', track: null })}>
@@ -116,7 +116,7 @@ function MusicNow({ byId, defaultFade }: Library) {
           />
         </div>
       ) : (
-        <p className="text-sm text-slate-400">{t('audio.noMusic')}</p>
+        <p className="text-sm text-muted">{t('audio.noMusic')}</p>
       )}
       <div>
         <AddAsset
@@ -141,12 +141,9 @@ function AmbientRow({ instance, name }: { instance: AmbientInstance; name: strin
   const full = useShowStore((s) => s.show.audio.ambient.length >= MAX_AMBIENT)
   const { id, offset: _offset, seed: _seed, ...track } = instance
   return (
-    <li
-      aria-label={name}
-      className="flex flex-col gap-2 rounded-lg bg-slate-950/60 p-3 ring-1 ring-slate-800"
-    >
+    <li aria-label={name} className="card flex flex-col gap-2 p-3">
       <div className="flex items-center gap-1">
-        <span className="min-w-0 flex-1 truncate text-sm text-slate-100">{name}</span>
+        <span className="min-w-0 flex-1 truncate text-sm text-ink">{name}</span>
         <Button
           variant="ghost"
           size="sm"
@@ -213,7 +210,7 @@ export function Mixer() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-slate-400">{t('audio.noAmbient')}</p>
+          <p className="text-sm text-muted">{t('audio.noAmbient')}</p>
         )}
         <div>
           <AddAsset

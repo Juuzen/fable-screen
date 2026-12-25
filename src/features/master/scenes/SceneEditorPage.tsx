@@ -24,7 +24,7 @@ function AreaSelect({ scene }: { scene: Scene }) {
   if (!areas) return null
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor={id} className="text-sm text-slate-400">
+      <label htmlFor={id} className="text-sm text-muted">
         {t('sceneEditor.area')}
       </label>
       <select
@@ -80,19 +80,19 @@ export function SceneEditorPage() {
         <Link
           to={home}
           onClick={back}
-          className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+          className="control inline-flex h-9 items-center gap-1.5 px-2 text-sm text-soft hover:bg-raised hover:text-ink-strong focus-visible:outline-focus"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t(scene?.kind === 'battle' ? 'encounters.back' : 'sceneEditor.back')}
         </Link>
         <h2
           id="scene-editor-title"
-          className="font-heading flex items-center gap-2 text-2xl font-bold tracking-wide"
+          className="flex items-center gap-2 font-heading text-2xl font-bold tracking-wide"
         >
           {scene?.kind === 'battle' ? (
-            <Swords className="h-5 w-5 text-indigo-300" aria-hidden="true" />
+            <Swords className="h-5 w-5 text-accent-ink" aria-hidden="true" />
           ) : (
-            <Clapperboard className="h-5 w-5 text-indigo-300" aria-hidden="true" />
+            <Clapperboard className="h-5 w-5 text-accent-ink" aria-hidden="true" />
           )}
           {scene?.kind === 'battle'
             ? t('sceneEditor.titleBattle')
@@ -102,7 +102,7 @@ export function SceneEditorPage() {
       </header>
 
       {scene === null ? (
-        <p className="text-sm text-slate-400">{t('sceneEditor.missing')}</p>
+        <p className="text-sm text-muted">{t('sceneEditor.missing')}</p>
       ) : scene.kind === 'narrative' ? (
         <NarrativeSceneEditor
           key={scene.id}

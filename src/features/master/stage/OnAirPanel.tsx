@@ -47,7 +47,7 @@ function ProgramSwitch() {
       aria-pressed={on}
       onClick={onClick}
       className={`${WINDOW_BUTTON} min-w-0 flex-1 ${
-        on ? 'bg-[#eef1ff] text-[#16226a]' : 'bg-black/25 text-indigo-50 hover:bg-black/40'
+        on ? 'bg-window-frame text-window-mid' : 'bg-black/25 text-window-ink hover:bg-black/40'
       }`}
     >
       <span className="truncate">{label}</span>
@@ -81,10 +81,10 @@ function NowPlaying() {
 
   return (
     <p className="flex min-w-0 items-center gap-1.5 text-xs [text-shadow:none]">
-      <Music className="h-3.5 w-3.5 shrink-0 text-indigo-200" aria-hidden="true" />
+      <Music className="h-3.5 w-3.5 shrink-0 text-window-muted" aria-hidden="true" />
       <span className="sr-only">{t('stage.onAir.music')}:</span>
       <span
-        className={`truncate ${playing.length === 0 || quiet ? 'text-indigo-200/70' : 'text-indigo-50'}`}
+        className={`truncate ${playing.length === 0 || quiet ? 'text-window-muted/70' : 'text-window-ink'}`}
       >
         {playing.length > 0 ? playing.join(' · ') : t('stage.onAir.noMusic')}
       </span>
@@ -107,7 +107,7 @@ function SoundButtons() {
         title={t('master.liveAudio.muteHint')}
         onClick={() => setAudio({ muted: !muted })}
         className={`${WINDOW_BUTTON} h-8 w-8 px-0! ${
-          muted ? 'bg-rose-700 text-white' : 'bg-black/25 text-indigo-50 hover:bg-black/40'
+          muted ? 'bg-danger text-on-signal' : 'bg-black/25 text-window-ink hover:bg-black/40'
         }`}
       >
         <Speaker className="h-4 w-4" aria-hidden="true" />
@@ -115,7 +115,7 @@ function SoundButtons() {
       <Popover
         label={t('audio.mixer')}
         title={t('audio.mixerHint')}
-        triggerClassName={`${WINDOW_BUTTON} h-8 w-8 px-0! bg-black/25 text-indigo-50 hover:bg-black/40`}
+        triggerClassName={`${WINDOW_BUTTON} h-8 w-8 px-0! bg-black/25 text-window-ink hover:bg-black/40`}
         panelClassName="w-[min(28rem,calc(100vw-2rem))]"
         trigger={<SlidersHorizontal className="h-4 w-4" aria-hidden="true" />}
       >
@@ -150,12 +150,12 @@ export function OnAirPanel() {
           <h2 id="regia-on-air" className="flex min-w-0 items-baseline gap-2">
             <span
               aria-hidden="true"
-              className="h-2 w-2 shrink-0 translate-y-[-1px] self-center rounded-full bg-rose-500"
+              className="h-2 w-2 shrink-0 translate-y-[-1px] self-center rounded-full bg-tally"
             />
-            <span className="shrink-0 text-xs font-bold tracking-wider whitespace-nowrap text-rose-100 uppercase">
+            <span className="shrink-0 text-xs font-bold tracking-wider whitespace-nowrap text-tally-ink uppercase">
               {t('stage.onAir.title')}
             </span>
-            <span className="font-display truncate text-sm font-semibold tracking-wide">
+            <span className="truncate font-display text-sm font-semibold tracking-wide">
               {status}
             </span>
           </h2>
@@ -163,7 +163,7 @@ export function OnAirPanel() {
         </div>
         <SoundButtons />
       </header>
-      <div aria-hidden="true" className="pointer-events-none rounded-lg ring-3 ring-rose-500">
+      <div aria-hidden="true" className="pointer-events-none rounded-lg ring-3 ring-tally">
         <ScaledStage>
           <ProgramScreen battle={visible} show={show} />
         </ScaledStage>
@@ -179,8 +179,8 @@ export function OnAirPanel() {
           onClick={() => dispatch({ type: 'SET_BLACKOUT', on: !dark })}
           className={`${WINDOW_BUTTON} min-w-0 flex-1 ${
             dark
-              ? 'bg-black text-white ring-2 ring-white/70'
-              : 'bg-black/25 text-indigo-50 hover:bg-black/40'
+              ? 'bg-black text-window-strong ring-2 ring-white/70'
+              : 'bg-black/25 text-window-ink hover:bg-black/40'
           }`}
         >
           <Moon className="h-4 w-4" aria-hidden="true" />
@@ -197,8 +197,8 @@ export function OnAirPanel() {
           onClick={() => dispatch({ type: 'SET_BLACKOUT', on: dark, withAudio: !withAudio })}
           className={`${WINDOW_BUTTON} w-9 shrink-0 px-0! ${
             withAudio
-              ? 'bg-[#eef1ff] text-[#16226a]'
-              : 'bg-black/25 text-indigo-50 hover:bg-black/40'
+              ? 'bg-window-frame text-window-mid'
+              : 'bg-black/25 text-window-ink hover:bg-black/40'
           }`}
         >
           <Music className="h-4 w-4" aria-hidden="true" />

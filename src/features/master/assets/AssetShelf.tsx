@@ -50,7 +50,7 @@ function NameField({ asset }: { asset: AssetMeta }) {
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      className="h-8 w-full min-w-0 rounded bg-transparent px-1 text-sm text-slate-100 ring-1 ring-transparent hover:ring-slate-700 focus:bg-slate-950 focus:ring-indigo-400 focus:outline-none"
+      className="h-8 w-full min-w-0 rounded bg-transparent px-1 text-sm text-ink ring-1 ring-transparent hover:ring-edge focus:bg-field focus:ring-focus focus:outline-none"
     />
   )
 }
@@ -67,7 +67,7 @@ function DeleteAsset({ asset }: { asset: AssetMeta }) {
         size="sm"
         aria-label={t('assets.delete', { name: asset.name })}
         title={t('assets.delete', { name: asset.name })}
-        className="hover:text-rose-300"
+        className="hover:text-danger-ink"
         onClick={() => void library.assetUsage(asset.id).then(setUsage)}
       >
         <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -75,12 +75,12 @@ function DeleteAsset({ asset }: { asset: AssetMeta }) {
     )
   }
   return (
-    <div className="flex w-full flex-col gap-2 rounded-md bg-rose-950/40 p-2 ring-1 ring-rose-800">
+    <div className="flex w-full flex-col gap-2 rounded-md bg-danger-soft/40 p-2 ring-1 ring-danger-line">
       {usage > 0 && (
-        <p className="text-xs text-rose-200">{t('assets.deleteUsed', { count: usage })}</p>
+        <p className="text-xs text-danger-note">{t('assets.deleteUsed', { count: usage })}</p>
       )}
       {asset.role === 'effect' && (
-        <p className="text-xs text-rose-200">{t('assets.deleteEffectVideo')}</p>
+        <p className="text-xs text-danger-note">{t('assets.deleteEffectVideo')}</p>
       )}
       <div className="flex flex-wrap gap-2">
         <Button
@@ -160,18 +160,15 @@ export function AssetShelf({ role, use = 'music', title, hint, Preview }: Props)
       }}
       onDrop={onDrop}
       className={`flex flex-col gap-4 rounded-xl border p-5 transition-colors ${
-        dragging ? 'border-indigo-400 bg-indigo-600/10' : 'border-slate-800 bg-slate-900/40'
+        dragging ? 'border-focus bg-command/10' : 'border-line bg-panel/40'
       }`}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h3
-            id={headingId}
-            className="font-heading text-lg font-semibold tracking-wide text-slate-100"
-          >
+          <h3 id={headingId} className="font-heading text-lg font-semibold tracking-wide text-ink">
             {title}
           </h3>
-          {hint && <p className="max-w-prose text-sm text-slate-400">{hint}</p>}
+          {hint && <p className="max-w-prose text-sm text-muted">{hint}</p>}
         </div>
         <input
           ref={input}
@@ -193,13 +190,13 @@ export function AssetShelf({ role, use = 'music', title, hint, Preview }: Props)
       </header>
 
       {problem && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-danger-ink">
           {message(problem, role)}
         </p>
       )}
 
       {assets && assets.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
+        <p className="rounded-lg border border-dashed border-edge p-6 text-center text-sm text-muted">
           {dragging ? t('assets.drop') : t('assets.emptyShelf')}
         </p>
       )}
@@ -210,17 +207,13 @@ export function AssetShelf({ role, use = 'music', title, hint, Preview }: Props)
           className={
             visual
               ? 'grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3'
-              : 'flex flex-col divide-y divide-slate-800'
+              : 'flex flex-col divide-y divide-line'
           }
         >
           {assets.map((asset) =>
             visual ? (
-              <li
-                key={asset.id}
-                aria-label={asset.name}
-                className="flex flex-col gap-2 rounded-lg bg-slate-950/60 p-2 ring-1 ring-slate-800"
-              >
-                <div className="flex aspect-video items-center justify-center overflow-hidden rounded bg-slate-950">
+              <li key={asset.id} aria-label={asset.name} className="card flex flex-col gap-2 p-2">
+                <div className="flex aspect-video items-center justify-center overflow-hidden rounded bg-well">
                   {Preview ? (
                     <Preview asset={asset} />
                   ) : (
@@ -229,9 +222,7 @@ export function AssetShelf({ role, use = 'music', title, hint, Preview }: Props)
                 </div>
                 <NameField asset={asset} />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs text-slate-400 tabular-nums">
-                    {details(asset)}
-                  </span>
+                  <span className="truncate text-xs text-muted tabular-nums">{details(asset)}</span>
                   <DeleteAsset asset={asset} />
                 </div>
               </li>
@@ -249,12 +240,12 @@ export function AssetShelf({ role, use = 'music', title, hint, Preview }: Props)
                   asset.track.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300"
+                      className="rounded-full bg-raised px-2 py-0.5 text-xs text-soft"
                     >
                       {tag}
                     </span>
                   ))}
-                <span className="text-xs text-slate-400 tabular-nums">{details(asset)}</span>
+                <span className="text-xs text-muted tabular-nums">{details(asset)}</span>
                 {background && (
                   <Button
                     variant="ghost"

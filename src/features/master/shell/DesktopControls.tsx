@@ -54,7 +54,7 @@ export function MonitorPicker({ desktop }: { desktop: LeafScreenBridge }) {
   const { t } = useTranslation()
   const { displays, preferred, choose } = useMonitors(desktop)
   if (displays.length < 2) {
-    return <p className="text-sm text-slate-300">{t('master.desktop.singleMonitor')}</p>
+    return <p className="text-sm text-soft">{t('master.desktop.singleMonitor')}</p>
   }
 
   return (
@@ -100,7 +100,7 @@ function UpdateNotice({ desktop }: { desktop: LeafScreenBridge }) {
 
   if (status.state === 'downloading') {
     return (
-      <span role="status" className="inline-flex items-center gap-1.5 text-sm text-slate-400">
+      <span role="status" className="inline-flex items-center gap-1.5 text-sm text-muted">
         <Download className="h-4 w-4" aria-hidden="true" />
         {t('master.desktop.update.downloading', { percent: status.percent })}
       </span>
@@ -108,7 +108,7 @@ function UpdateNotice({ desktop }: { desktop: LeafScreenBridge }) {
   }
   if (status.state !== 'ready') return null
   return (
-    <span role="status" className="inline-flex items-center gap-2 text-sm text-slate-200">
+    <span role="status" className="inline-flex items-center gap-2 text-sm text-ink-soft">
       {t('master.desktop.update.ready', { version: status.version })}
       <Button
         size="sm"

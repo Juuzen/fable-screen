@@ -54,7 +54,7 @@ describe('FloatingTextLayer', () => {
     const text = screen.getByTestId('fx-status')
     expect(text).toHaveTextContent('Avvelenato!')
     expect(text.querySelector('[data-status="poisoned"]')).toBeInTheDocument()
-    expect(text.className).toContain('text-emerald-300')
+    expect(text.className).toContain('text-status-poisoned-ink')
   })
 
   it('shows the HP number together with a text, below it', () => {
@@ -183,7 +183,7 @@ describe('ResourceGauge', () => {
     const { rerender } = render(<ResourceGauge kind="hp" label="PV" value={10} max={40} />)
     rerender(<ResourceGauge kind="hp" label="PV" value={30} max={40} />)
     expect(transition('gauge-fill')).toMatch(/300ms$/)
-    expect(screen.getByTestId('gauge-trail').className).toContain('bg-emerald-200')
+    expect(screen.getByTestId('gauge-trail').className).toContain('bg-trail-heal')
   })
 })
 

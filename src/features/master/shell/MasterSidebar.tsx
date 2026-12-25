@@ -17,8 +17,7 @@ function MenuCursor() {
     >
       <path
         d="M1 1 L11 7 L1 13 Z"
-        fill="#eef1ff"
-        stroke="#0c1446"
+        className="fill-window-frame stroke-window-deep"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
@@ -39,10 +38,10 @@ function SidebarItem({ section, index, live }: { section: Section; index: number
         title={`${label} (${shortcut})`}
         aria-keyshortcuts={`Alt+${(index + 1) % 10}`}
         className={({ isActive }) =>
-          `group relative flex min-h-11 items-center gap-3 rounded-md py-2 pr-2 pl-6 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white max-[1439px]:justify-center max-[1439px]:px-0 ${
+          `group relative flex min-h-11 items-center gap-3 rounded-md py-2 pr-2 pl-6 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-window-strong max-[1439px]:justify-center max-[1439px]:px-0 ${
             isActive
-              ? 'bg-white/15 text-white'
-              : 'text-indigo-100/85 hover:bg-white/8 hover:text-white'
+              ? 'bg-white/15 text-window-strong'
+              : 'text-window-soft/85 hover:bg-white/8 hover:text-window-strong'
           }`
         }
       >
@@ -58,7 +57,7 @@ function SidebarItem({ section, index, live }: { section: Section; index: number
                 <span className="sr-only">{t('master.nav.live')}</span>
                 <span
                   aria-hidden="true"
-                  className="live-blink h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500 ring-2 ring-[#16226a] max-[1439px]:absolute max-[1439px]:top-2 max-[1439px]:right-2.5 min-[1440px]:ml-auto"
+                  className="live-blink h-2.5 w-2.5 shrink-0 rounded-full bg-tally ring-2 ring-window-mid max-[1439px]:absolute max-[1439px]:top-2 max-[1439px]:right-2.5 min-[1440px]:ml-auto"
                 />
               </>
             )}
@@ -80,11 +79,11 @@ export function MasterSidebar() {
   )
 
   return (
-    <div className="font-sidebar sticky top-0 flex h-screen shrink-0 p-3 pr-0">
+    <div className="sticky top-0 flex h-screen shrink-0 p-3 pr-0 font-sidebar">
       <div className="jrpg-window flex h-full w-[4.5rem] flex-col px-2 py-4 min-[1440px]:w-64 min-[1440px]:px-3">
         <div className="mb-5 flex items-center justify-center gap-2 min-[1440px]:justify-start min-[1440px]:pl-6">
           <MonitorPlay
-            className="h-5 w-5 shrink-0 text-indigo-100 min-[1440px]:hidden"
+            className="h-5 w-5 shrink-0 text-window-soft min-[1440px]:hidden"
             aria-hidden="true"
           />
           <h1 className="font-display text-xl leading-tight font-bold tracking-wide max-[1439px]:sr-only">
@@ -102,7 +101,7 @@ export function MasterSidebar() {
               <div key={group} role="group" aria-labelledby={id}>
                 <h2
                   id={id}
-                  className="mb-1 pl-6 text-xs font-medium tracking-wider text-indigo-200/80 uppercase [text-shadow:none] max-[1439px]:sr-only"
+                  className="mb-1 pl-6 text-xs font-medium tracking-wider text-window-muted/80 uppercase [text-shadow:none] max-[1439px]:sr-only"
                 >
                   {t(`master.nav.groups.${group}`)}
                 </h2>

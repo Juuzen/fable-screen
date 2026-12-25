@@ -12,7 +12,7 @@ function VictoryBanner({ text }: { text: string }) {
     <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: Z }}>
       <motion.div
         aria-hidden="true"
-        className="absolute h-[420px] w-[1300px] rounded-full bg-[radial-gradient(closest-side,rgba(238,241,255,0.35),transparent)]"
+        className="absolute h-[420px] w-[1300px] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-window-frame)_35%,transparent),transparent)]"
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.9, ease: 'easeOut' }}
@@ -23,7 +23,7 @@ function VictoryBanner({ text }: { text: string }) {
         animate={{ opacity: 1, scaleX: 1, scaleY: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
       >
-        <span className="font-display block max-w-[1500px] text-center text-8xl leading-tight font-bold tracking-[0.12em] text-balance [text-shadow:0_3px_0_rgba(0,0,0,0.6),0_0_28px_rgba(238,241,255,0.55)]">
+        <span className="block max-w-[1500px] text-center font-display text-8xl leading-tight font-bold tracking-[0.12em] text-balance [text-shadow:0_3px_0_rgba(0,0,0,0.6),0_0_28px_color-mix(in_srgb,var(--color-window-frame)_55%,transparent)]">
           {text}
         </span>
         <span aria-hidden="true" className="outcome-shine pointer-events-none absolute inset-0" />
@@ -45,7 +45,7 @@ function DefeatBanner({ text }: { text: string }) {
       />
       <div className="absolute inset-0 flex items-center justify-center">
         <motion.span
-          className="font-display max-w-[1600px] text-center text-8xl leading-tight font-semibold tracking-[0.2em] text-balance text-slate-200 [text-shadow:0_4px_18px_rgba(0,0,0,0.9)]"
+          className="max-w-[1600px] text-center font-display text-8xl leading-tight font-semibold tracking-[0.2em] text-balance text-ink-soft [text-shadow:0_4px_18px_rgba(0,0,0,0.9)]"
           initial={{ opacity: 0, y: -24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 2, delay: 0.6, ease: 'easeOut' }}
@@ -69,7 +69,7 @@ function PlainBanner({ text }: { text: string }) {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
     >
-      <span className="font-display max-w-[1600px] px-10 text-center text-7xl leading-tight font-semibold tracking-[0.1em] text-balance text-white [text-shadow:0_3px_0_rgba(0,0,0,0.7)]">
+      <span className="max-w-[1600px] px-10 text-center font-display text-7xl leading-tight font-semibold tracking-[0.1em] text-balance text-ink-strong [text-shadow:0_3px_0_rgba(0,0,0,0.7)]">
         {text}
       </span>
     </motion.div>

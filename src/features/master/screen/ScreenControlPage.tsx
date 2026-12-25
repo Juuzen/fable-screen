@@ -21,10 +21,10 @@ function SceneLoadedNotice() {
   return (
     <div
       role="status"
-      className="flex items-start justify-between gap-3 rounded-lg border border-emerald-800 bg-emerald-950/60 px-4 py-3 text-sm text-emerald-100"
+      className="flex items-start justify-between gap-3 rounded-lg border border-success-line bg-success-soft/60 px-4 py-3 text-sm text-success-strong"
     >
       <p className="flex items-start gap-2">
-        <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+        <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-success-focus" aria-hidden="true" />
         <span>
           {t('deploy.sceneLoaded', { name: state.loadedScene })}
           {state.missing ? ` ${t('scenes.missingUnits', { count: state.missing })}` : ''}
@@ -34,7 +34,7 @@ function SceneLoadedNotice() {
         type="button"
         onClick={() => setDismissed(true)}
         aria-label={t('deploy.dismiss')}
-        className="rounded p-1 hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-emerald-400"
+        className="rounded p-1 hover:bg-success-soft-hover focus-visible:outline-2 focus-visible:outline-success-focus"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -58,7 +58,7 @@ export function ScreenControlPage() {
       {intro && (
         <p
           role="status"
-          className="rounded-lg border border-amber-700/60 bg-amber-950/40 px-4 py-3 text-sm text-amber-100"
+          className="rounded-lg border border-warning-line/60 bg-warning-soft/40 px-4 py-3 text-sm text-warning-text"
         >
           {t('master.battle.introLocked')}
         </p>

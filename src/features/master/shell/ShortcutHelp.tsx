@@ -19,8 +19,8 @@ function Keys({ keys }: { keys: string[] }) {
     <span className="flex shrink-0 items-center gap-1">
       {keys.map((k, i) => (
         <Fragment key={k}>
-          {i > 0 && <span className="text-xs text-slate-400">+</span>}
-          <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded border border-b-2 border-slate-600 bg-slate-800 px-1.5 font-sans text-xs font-semibold text-slate-100">
+          {i > 0 && <span className="text-xs text-muted">+</span>}
+          <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded border border-b-2 border-stroke bg-raised px-1.5 font-sans text-xs font-semibold text-ink">
             {k}
           </kbd>
         </Fragment>
@@ -96,7 +96,7 @@ export function ShortcutHelp() {
         aria-expanded={open}
         aria-controls={open ? `${id}-shortcuts` : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-300 ring-1 ring-slate-700 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 aria-expanded:bg-slate-800 aria-expanded:text-white"
+        className="control inline-flex h-10 w-10 items-center justify-center text-soft ring-1 ring-edge hover:bg-raised hover:text-ink-strong focus-visible:outline-focus aria-expanded:bg-raised aria-expanded:text-ink-strong"
       >
         <Keyboard className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -104,15 +104,18 @@ export function ShortcutHelp() {
         <section
           id={`${id}-shortcuts`}
           aria-labelledby={`${id}-title`}
-          className="absolute top-full right-0 z-40 mt-2 w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-slate-700 bg-slate-900 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.6)]"
+          className="floating absolute top-full right-0 z-40 mt-2 w-[min(26rem,calc(100vw-2rem))] rounded-lg p-4 shadow-[0_12px_32px_rgba(0,0,0,0.6)]"
         >
-          <h2 id={`${id}-title`} className="font-heading mb-3 text-base font-semibold text-white">
+          <h2
+            id={`${id}-title`}
+            className="mb-3 font-heading text-base font-semibold text-ink-strong"
+          >
             {t('master.strip.shortcutsTitle')}
           </h2>
           <div className="flex flex-col gap-4">
             {groups.map((g) => (
               <div key={g.title}>
-                <h3 className="mb-1.5 text-xs font-medium tracking-wide text-slate-400 uppercase">
+                <h3 className="mb-1.5 text-xs font-medium tracking-wide text-muted uppercase">
                   {g.title}
                 </h3>
                 <dl className="flex flex-col gap-1.5">
@@ -121,7 +124,7 @@ export function ShortcutHelp() {
                       <dt className="order-last">
                         <Keys keys={r.keys} />
                       </dt>
-                      <dd className="text-sm text-slate-200">{r.label}</dd>
+                      <dd className="text-sm text-ink-soft">{r.label}</dd>
                     </div>
                   ))}
                 </dl>

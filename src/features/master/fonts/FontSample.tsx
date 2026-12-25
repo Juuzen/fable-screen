@@ -9,7 +9,7 @@ export function FontSample({ fontId, className = '' }: { fontId: FontId; classNa
   const font = useFontFamily(fontId)
   return (
     <p
-      className={`leading-tight text-white ${className}`}
+      className={`leading-tight text-ink-strong ${className}`}
       style={{ fontFamily: font.family, fontWeight: font.weight }}
     >
       {t('fonts.sample')}

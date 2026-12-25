@@ -43,29 +43,29 @@ function Review({
   return (
     <section
       aria-label={t('transfer.review', { name: picked.fileName })}
-      className="flex flex-col gap-4 rounded-lg bg-slate-950/60 p-4 ring-1 ring-indigo-500/60"
+      className="flex flex-col gap-4 rounded-lg bg-sunken/60 p-4 ring-1 ring-accent/60"
     >
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold text-slate-100">{picked.fileName}</p>
-        <p className="text-sm text-slate-300">{t(`transfer.scope.${preview.scope}`)}</p>
+        <p className="text-sm font-semibold text-ink">{picked.fileName}</p>
+        <p className="text-sm text-soft">{t(`transfer.scope.${preview.scope}`)}</p>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-slate-400">
+        <dt className="text-muted">
           {t('transfer.counts.areas', { count: preview.areas.length })}
         </dt>
-        <dd className="min-w-0 truncate text-slate-100">{preview.areas.join(', ') || '—'}</dd>
-        <dt className="text-slate-400">{t('transfer.counts.scenesLabel')}</dt>
-        <dd className="text-slate-100 tabular-nums">{preview.scenes}</dd>
-        <dt className="text-slate-400">{t('transfer.counts.unitsLabel')}</dt>
-        <dd className="text-slate-100 tabular-nums">{preview.units}</dd>
-        <dt className="text-slate-400">{t('transfer.counts.effectsLabel')}</dt>
-        <dd className="text-slate-100 tabular-nums">{preview.effects}</dd>
-        <dt className="text-slate-400">{t('transfer.counts.assetsLabel')}</dt>
-        <dd className="text-slate-100 tabular-nums">
+        <dd className="min-w-0 truncate text-ink">{preview.areas.join(', ') || '—'}</dd>
+        <dt className="text-muted">{t('transfer.counts.scenesLabel')}</dt>
+        <dd className="text-ink tabular-nums">{preview.scenes}</dd>
+        <dt className="text-muted">{t('transfer.counts.unitsLabel')}</dt>
+        <dd className="text-ink tabular-nums">{preview.units}</dd>
+        <dt className="text-muted">{t('transfer.counts.effectsLabel')}</dt>
+        <dd className="text-ink tabular-nums">{preview.effects}</dd>
+        <dt className="text-muted">{t('transfer.counts.assetsLabel')}</dt>
+        <dd className="text-ink tabular-nums">
           {t('transfer.counts.assets', { count: preview.assets, size: formatBytes(preview.bytes) })}
         </dd>
       </dl>
-      <p className="max-w-prose text-sm text-slate-400">{t('transfer.addsHint')}</p>
+      <p className="max-w-prose text-sm text-muted">{t('transfer.addsHint')}</p>
       {preview.hasSettings && (
         <Toggle
           label={t('transfer.withSettings')}
@@ -109,20 +109,20 @@ function Done({ result, onOpen }: { result: ImportResult; onOpen: () => void }) 
   return (
     <div
       role="status"
-      className="flex flex-col items-start gap-2 rounded-lg bg-emerald-950/40 p-4 ring-1 ring-emerald-800"
+      className="flex flex-col items-start gap-2 rounded-lg bg-success-soft/40 p-4 ring-1 ring-success-line"
     >
-      <p className="text-sm text-emerald-200">
+      <p className="text-sm text-success-text">
         {lines.length > 0
           ? t('transfer.done.title', { what: lines.join(', ') })
           : t('transfer.done.nothing')}
       </p>
       {reused > 0 && (
-        <p className="text-sm text-emerald-200/80">
+        <p className="text-sm text-success-text/80">
           {t('transfer.done.reused', { count: reused })}
         </p>
       )}
       {result.settings && (
-        <p className="text-sm text-emerald-200/80">{t('transfer.done.settings')}</p>
+        <p className="text-sm text-success-text/80">{t('transfer.done.settings')}</p>
       )}
       {result.areaIds.length > 0 && (
         <Button size="sm" onClick={onOpen}>
@@ -202,12 +202,12 @@ export function TransferBlock() {
       </div>
       <ExportStatusLine status={status} />
       {incoming.state === 'reading' && (
-        <p role="status" className="text-sm text-slate-300">
+        <p role="status" className="text-sm text-soft">
           {t('transfer.reading')}
         </p>
       )}
       {incoming.state === 'refused' && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-danger-ink">
           {t(`transfer.problems.${incoming.problem}`)}
         </p>
       )}

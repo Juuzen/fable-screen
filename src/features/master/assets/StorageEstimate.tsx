@@ -10,7 +10,7 @@ export function StorageEstimate() {
   const estimate = useStorageEstimate()
   if (!estimate || estimate.files === 0) return null
   return (
-    <p className="text-xs text-slate-400 tabular-nums">
+    <p className="text-xs text-muted tabular-nums">
       {t('assets.storage', {
         used: formatBytes(estimate.used),
         quota: formatBytes(estimate.quota),

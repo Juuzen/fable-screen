@@ -90,7 +90,7 @@ export function EffectEditor({ saved }: { saved: StudioEffect }) {
       <header className="flex flex-wrap items-end gap-x-5 gap-y-3">
         <Link
           to={sectionPath('effects')}
-          className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+          className="control inline-flex h-10 items-center gap-1.5 px-2 text-sm text-soft hover:bg-raised hover:text-ink-strong focus-visible:outline-focus"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t('studio.back')}
@@ -152,7 +152,7 @@ export function EffectEditor({ saved }: { saved: StudioEffect }) {
               <Button
                 variant="ghost"
                 aria-pressed={loop}
-                className={loop ? 'bg-indigo-500/20 text-white' : ''}
+                className={loop ? 'bg-accent/20 text-ink-strong!' : ''}
                 onClick={() => setLoop(!loop)}
               >
                 <Repeat className="h-4 w-4" aria-hidden="true" />
@@ -183,7 +183,7 @@ export function EffectEditor({ saved }: { saved: StudioEffect }) {
                       key={who}
                       size="sm"
                       aria-pressed={acting === who}
-                      className={acting === who ? 'bg-indigo-500/25! ring-indigo-400!' : ''}
+                      className={acting === who ? 'bg-accent/25! ring-focus!' : ''}
                       onClick={() => cast.arrange(who)}
                     >
                       {t(`studio.preview.${who}`)}
@@ -210,7 +210,7 @@ export function EffectEditor({ saved }: { saved: StudioEffect }) {
                 </Popover>
               </div>
             </div>
-            <p className="text-xs text-slate-400">{t('studio.preview.hint')}</p>
+            <p className="text-xs text-muted">{t('studio.preview.hint')}</p>
           </section>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -254,7 +254,7 @@ export function EffectEditor({ saved }: { saved: StudioEffect }) {
               </Button>
             ))}
             {full && (
-              <span className="text-sm text-amber-300">
+              <span className="text-sm text-warning-ink">
                 {t('studio.timeline.full', { count: MAX_CLIPS })}
               </span>
             )}
@@ -268,7 +268,7 @@ export function EffectEditor({ saved }: { saved: StudioEffect }) {
             onChange={setEffect}
           />
         </div>
-        <aside className="self-start rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <aside className="panel self-start bg-panel/60 p-4">
           <ClipInspector
             clip={selected}
             onPatch={(patch) => selected && setEffect((e) => patchClip(e, selected.id, patch))}
@@ -364,7 +364,7 @@ function Transport({ clock, totalMs }: { clock: StudioClock; totalMs: number }):
         )}
         {t(playing ? 'studio.pause' : 'studio.play')}
       </Button>
-      <span ref={time} className="px-2 text-sm text-slate-300 tabular-nums" />
+      <span ref={time} className="px-2 text-sm text-soft tabular-nums" />
     </>
   )
 }

@@ -19,7 +19,7 @@ export function IntroStatus() {
     <span
       role="status"
       title={t('master.battle.introHint')}
-      className="flex items-center gap-1.5 text-sm text-amber-200 tabular-nums"
+      className="flex items-center gap-1.5 text-sm text-warning-note tabular-nums"
     >
       <Hourglass className="h-4 w-4" aria-hidden="true" />
       {/* The number changes too often to be read aloud each time. */}

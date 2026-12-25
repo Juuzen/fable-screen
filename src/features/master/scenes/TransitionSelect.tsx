@@ -24,7 +24,7 @@ export function TransitionSelect({
   const name = (v: Transition | 'none' | null) => t(`ambience.transitions.${v ?? 'none'}`)
   return (
     <div className="flex w-64 flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+      <label htmlFor={id} className="text-xs font-medium tracking-wide text-muted uppercase">
         {label}
       </label>
       <select

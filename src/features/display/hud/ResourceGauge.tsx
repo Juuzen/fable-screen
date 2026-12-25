@@ -15,12 +15,12 @@ type Props = {
 }
 
 function tone(kind: Props['kind'], value: number, max: number): { bar: string; text: string } {
-  if (kind === 'mp') return { bar: 'from-sky-500 to-cyan-300', text: 'text-white' }
-  if (isKnockedOut({ hp: value })) return { bar: 'from-red-700 to-red-500', text: 'text-red-400' }
+  if (kind === 'mp') return { bar: 'from-mp to-mp-glint', text: 'text-ink-strong' }
+  if (isKnockedOut({ hp: value })) return { bar: 'from-ko to-ko-glint', text: 'text-ko-ink' }
   if (isInCrisis({ hp: value, maxHp: max })) {
-    return { bar: 'from-amber-500 to-yellow-300', text: 'text-amber-300' }
+    return { bar: 'from-crisis to-crisis-glint', text: 'text-crisis-ink' }
   }
-  return { bar: 'from-emerald-500 to-lime-300', text: 'text-white' }
+  return { bar: 'from-hp to-hp-glint', text: 'text-ink-strong' }
 }
 
 type Direction = 'down' | 'up' | 'none'
@@ -52,7 +52,7 @@ type BarProps = {
 function Bar({ ratio, colour, label, value, max, height }: BarProps) {
   const direction = useDirection(ratio)
   const width = `${Math.round(ratio * 1000) / 10}%`
-  const trailColour = direction === 'up' ? 'bg-emerald-200/80' : 'bg-rose-100/90'
+  const trailColour = direction === 'up' ? 'bg-trail-heal/80' : 'bg-trail-damage/90'
 
   return (
     <div
@@ -92,7 +92,7 @@ export function ResourceGauge({ kind, label, value, max, layout = 'stacked' }: P
   if (layout === 'inline') {
     return (
       <div className="flex min-w-0 flex-1 items-center gap-1.5" data-testid={`gauge-${kind}`}>
-        <span className="text-xs font-bold text-slate-300">
+        <span className="text-xs font-bold text-soft">
           <GameTerm id={kind}>{label}</GameTerm>
         </span>
         <div className="min-w-6 flex-1">
@@ -100,7 +100,7 @@ export function ResourceGauge({ kind, label, value, max, layout = 'stacked' }: P
         </div>
         <span className={`text-sm font-semibold whitespace-nowrap tabular-nums ${text}`}>
           <AnimatedNumber value={value} />
-          <span className="text-xs text-slate-400">/{max}</span>
+          <span className="text-xs text-muted">/{max}</span>
         </span>
       </div>
     )
@@ -109,12 +109,12 @@ export function ResourceGauge({ kind, label, value, max, layout = 'stacked' }: P
   return (
     <div className="flex flex-col gap-0.5" data-testid={`gauge-${kind}`}>
       <div className="flex items-baseline justify-between">
-        <span className="text-lg font-bold tracking-wide text-slate-200">
+        <span className="text-lg font-bold tracking-wide text-ink-soft">
           <GameTerm id={kind}>{label}</GameTerm>
         </span>
         <span className={`text-2xl font-semibold tabular-nums ${text}`}>
           <AnimatedNumber value={value} />
-          <span className="text-base text-slate-300"> / {max}</span>
+          <span className="text-base text-soft"> / {max}</span>
         </span>
       </div>
       <Bar ratio={ratio} colour={bar} label={label} value={value} max={max} height="h-2.5" />

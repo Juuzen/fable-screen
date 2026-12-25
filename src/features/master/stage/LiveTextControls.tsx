@@ -18,8 +18,8 @@ import {
 } from './liveTexts'
 import { KBD, WINDOW_BUTTON } from './windowButton'
 
-const ON = 'bg-[#eef1ff] text-[#16226a]'
-const OFF = 'bg-black/25 text-indigo-50 hover:bg-black/40'
+const ON = 'bg-window-frame text-window-mid'
+const OFF = 'bg-black/25 text-window-ink hover:bg-black/40'
 
 /**
  * The texts of the scene on air, each a switch (1–9), and one for all of them (T). Hidden
@@ -108,8 +108,7 @@ export function LiveTexts() {
 
 const EMPTY_QUICK_TEXT: QuickText = { text: '', style: { ...DEFAULT_TEXT_STYLE }, visible: false }
 
-const SEGMENT =
-  'h-9 flex-1 rounded-md px-2 text-sm font-medium ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400'
+const SEGMENT = 'control h-9 flex-1 px-2 text-sm font-medium ring-1 focus-visible:outline-focus'
 
 /** A line written at the table, shown on the lower third of the screen when the GM wants. */
 function QuickTextPanel() {
@@ -127,7 +126,7 @@ function QuickTextPanel() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+        <label htmlFor={id} className="text-xs font-medium tracking-wide text-muted uppercase">
           {t('texts.quick.text')}
         </label>
         <textarea
@@ -143,7 +142,7 @@ function QuickTextPanel() {
               toggle()
             }
           }}
-          className="w-full resize-y rounded-md border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none"
+          className="field w-full resize-y px-3 py-2 text-sm"
         />
       </div>
       <FontSelect
@@ -162,8 +161,8 @@ function QuickTextPanel() {
               onClick={() => set({ style: { ...quick.style, sizePx: size.px } })}
               className={`${SEGMENT} ${
                 on
-                  ? 'bg-indigo-500/20 text-white ring-indigo-400'
-                  : 'bg-slate-950 text-slate-300 ring-slate-700 hover:bg-slate-800'
+                  ? 'bg-accent/20 text-ink-strong ring-focus'
+                  : 'bg-field text-soft ring-edge hover:bg-raised'
               }`}
             >
               {t(`texts.quick.sizes.${size.key}`)}
@@ -177,15 +176,15 @@ function QuickTextPanel() {
         aria-keyshortcuts="Control+Enter"
         disabled={!quick.visible && empty}
         onClick={toggle}
-        className={`inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-300 disabled:cursor-not-allowed disabled:opacity-40 ${
+        className={`control inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-semibold focus-visible:outline-danger-ink disabled:cursor-not-allowed disabled:opacity-40 ${
           quick.visible
-            ? 'bg-rose-600 text-white hover:bg-rose-500'
-            : 'bg-slate-800 text-slate-100 ring-1 ring-slate-600 hover:bg-slate-700'
+            ? 'bg-tally-tag text-on-signal hover:bg-tally'
+            : 'bg-raised text-ink ring-1 ring-stroke hover:bg-hover'
         }`}
       >
         {t('texts.quick.show')}
       </button>
-      <p className="text-xs text-slate-400">{t('texts.quick.hint')}</p>
+      <p className="text-xs text-muted">{t('texts.quick.hint')}</p>
     </div>
   )
 }
@@ -199,7 +198,7 @@ export function QuickTextButton() {
       label={t('texts.quick.title')}
       title={t('texts.quick.title')}
       align="start"
-      triggerClassName={`${WINDOW_BUTTON} w-9 px-0! ${visible ? 'bg-rose-700 text-white' : OFF}`}
+      triggerClassName={`${WINDOW_BUTTON} w-9 px-0! ${visible ? 'bg-danger text-on-signal' : OFF}`}
       panelClassName="w-[min(22rem,calc(100vw-2rem))]"
       trigger={<MessageSquareText className="h-4 w-4" aria-hidden="true" />}
     >

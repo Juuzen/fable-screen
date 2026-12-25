@@ -34,8 +34,8 @@ import { TransitionSelect } from './TransitionSelect'
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 border-t border-slate-800 pt-6">
-      <h3 id={id} className="font-heading text-lg font-semibold tracking-wide text-slate-100">
+    <section aria-labelledby={id} className="flex flex-col gap-4 border-t border-line pt-6">
+      <h3 id={id} className="font-heading text-lg font-semibold tracking-wide text-ink">
         {title}
       </h3>
       {children}
@@ -104,10 +104,10 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
           onFocus={(e) => autoFocusName && e.currentTarget.select()}
           onChange={(e) => set({ name: e.target.value })}
           aria-invalid={nameMissing || undefined}
-          className="[&_input]:font-display [&_input]:h-12 [&_input]:text-xl [&_input]:font-semibold"
+          className="[&_input]:h-12 [&_input]:font-display [&_input]:text-xl [&_input]:font-semibold"
         />
-        {nameMissing && <p className="text-xs text-rose-300">{t('scenes.errors.name')}</p>}
-        <p className="text-sm text-slate-400 tabular-nums">
+        {nameMissing && <p className="text-xs text-danger-ink">{t('scenes.errors.name')}</p>}
+        <p className="text-sm text-muted tabular-nums">
           {t('scenes.summary', { party: draft.partyUnitIds.length, enemies: enemyCount })}
         </p>
       </div>
@@ -122,7 +122,7 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
 
       <Section title={t('scenes.sections.enemies')}>
         {draft.enemies.length === 0 ? (
-          <p className="text-sm text-slate-400">{t('scenes.enemies.none')}</p>
+          <p className="text-sm text-muted">{t('scenes.enemies.none')}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {draft.enemies.map((row) => (
@@ -145,7 +145,7 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
           </ul>
         )}
         {bestiary.length === 0 ? (
-          <p className="text-sm text-slate-400">{t('scenes.enemies.noBestiary')}</p>
+          <p className="text-sm text-muted">{t('scenes.enemies.noBestiary')}</p>
         ) : (
           addable.length > 0 && (
             <select
@@ -230,7 +230,7 @@ export function EncounterEditor({ scene, autoFocusName, onDeleted, onLoaded }: P
         />
       )}
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <div className="flex flex-wrap items-center gap-4">
           {parsed.success && <LoadSceneButton scene={parsed.data} onLoaded={onLoaded} />}
           <SaveIndicator status={status} />

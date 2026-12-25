@@ -80,10 +80,10 @@ function ToolbarToggle({
       aria-pressed={pressed}
       title={hint}
       onClick={onToggle}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 ${
+      className={`control inline-flex h-8 items-center gap-1.5 px-2.5 text-sm font-medium focus-visible:outline-focus ${
         pressed
-          ? 'bg-indigo-600/25 text-white ring-1 ring-indigo-500/70'
-          : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+          ? 'bg-command/25 text-ink-strong ring-1 ring-accent/70'
+          : 'text-soft hover:bg-raised hover:text-ink-strong'
       }`}
     >
       {children}
@@ -140,19 +140,19 @@ function Shortcuts() {
     [['Esc'], t('scenes.layout.shortcuts.escape')],
   ]
   return (
-    <section className="flex flex-col gap-2 border-t border-slate-800 pt-4">
-      <h3 className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+    <section className="flex flex-col gap-2 border-t border-line pt-4">
+      <h3 className="text-xs font-medium tracking-wide text-muted uppercase">
         {t('scenes.layout.shortcuts.title')}
       </h3>
       <dl className="flex flex-col gap-1.5 text-sm">
         {rows.map(([keys, label]) => (
           <div key={label} className="flex items-center justify-between gap-3">
-            <dt className="text-slate-300">{label}</dt>
+            <dt className="text-soft">{label}</dt>
             <dd className="flex shrink-0 items-center gap-1">
               {keys.map((k, i) => (
                 <Fragment key={k}>
-                  {i > 0 && <span className="text-xs text-slate-500">/</span>}
-                  <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded border border-b-2 border-slate-600 bg-slate-800 px-1.5 font-sans text-xs font-semibold text-slate-100">
+                  {i > 0 && <span className="text-xs text-faint">/</span>}
+                  <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded border border-b-2 border-stroke bg-raised px-1.5 font-sans text-xs font-semibold text-ink">
                     {k}
                   </kbd>
                 </Fragment>
@@ -385,9 +385,9 @@ export function SceneLayoutEditor({ scene, units, saveStatus, onChange, onClose 
       aria-modal="true"
       aria-labelledby="layout-editor-title"
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex flex-col bg-slate-950 text-slate-100 outline-none"
+      className="fixed inset-0 z-50 flex flex-col bg-canvas text-ink outline-none"
     >
-      <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-slate-800 px-5 py-3">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-5 py-3">
         <div className="flex min-w-0 items-baseline gap-3">
           <h2
             id="layout-editor-title"
@@ -395,14 +395,14 @@ export function SceneLayoutEditor({ scene, units, saveStatus, onChange, onClose 
           >
             {t('scenes.layout.title')}
           </h2>
-          <span className="font-display truncate text-base text-slate-400">{scene.name}</span>
+          <span className="truncate font-display text-base text-muted">{scene.name}</span>
         </div>
         <SaveIndicator status={saveStatus} />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <div
             role="group"
             aria-label={t('scenes.layout.view')}
-            className="flex items-center gap-1 rounded-lg bg-slate-900 p-1 ring-1 ring-slate-800"
+            className="flex items-center gap-1 rounded-lg bg-panel p-1 ring-1 ring-line"
           >
             <ToolbarToggle
               pressed={hud}
@@ -438,9 +438,9 @@ export function SceneLayoutEditor({ scene, units, saveStatus, onChange, onClose 
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[15rem_minmax(0,1fr)_19rem]">
-        <aside className="min-h-0 overflow-y-auto border-r border-slate-800 p-4">
+        <aside className="min-h-0 overflow-y-auto border-r border-line p-4">
           {sprites.length === 0 ? (
-            <p className="text-sm text-slate-400">{t('scenes.layout.empty')}</p>
+            <p className="text-sm text-muted">{t('scenes.layout.empty')}</p>
           ) : (
             <EntityList sprites={sprites} selection={selectedKeys} onSelect={select} />
           )}
@@ -448,7 +448,7 @@ export function SceneLayoutEditor({ scene, units, saveStatus, onChange, onClose 
 
         <main
           aria-label={t('scenes.layout.stage')}
-          className="relative min-h-0 min-w-0 bg-[#05060d] p-6"
+          className="relative min-h-0 min-w-0 bg-surround p-6"
         >
           <FitStage
             stage={
@@ -484,7 +484,7 @@ export function SceneLayoutEditor({ scene, units, saveStatus, onChange, onClose 
 
         <aside
           aria-label={t('scenes.layout.inspector.label')}
-          className="min-h-0 overflow-y-auto border-l border-slate-800 p-4"
+          className="min-h-0 overflow-y-auto border-l border-line p-4"
         >
           <Inspector
             selected={selected}

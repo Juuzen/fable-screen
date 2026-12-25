@@ -33,14 +33,14 @@ function ComponentLicenses() {
     )
   }
   return (
-    <details onToggle={load} className="text-sm text-slate-300">
-      <summary className="cursor-pointer text-slate-400 hover:text-slate-200">
+    <details onToggle={load} className="text-sm text-soft">
+      <summary className="cursor-pointer text-muted hover:text-ink-soft">
         {t('license.components')}
       </summary>
       <pre
         tabIndex={0}
         aria-label={t('license.components')}
-        className="mt-3 max-h-96 overflow-auto rounded-md bg-slate-950/60 p-4 text-xs whitespace-pre-wrap"
+        className="mt-3 max-h-96 overflow-auto rounded-md bg-sunken/60 p-4 text-xs whitespace-pre-wrap"
       >
         {text}
       </pre>
@@ -53,7 +53,7 @@ export function LicenseBlock() {
   const { t } = useTranslation()
   return (
     <LibraryBlock title={t('license.title')}>
-      <div className="flex max-w-prose flex-col gap-3 text-sm text-slate-300">
+      <div className="flex max-w-prose flex-col gap-3 text-sm text-soft">
         <p>{t('license.notice')}</p>
         <p>{t('license.requires')}</p>
         <p>{t('license.ai')}</p>
@@ -63,7 +63,7 @@ export function LicenseBlock() {
             href={FABULA_LICENSE_URL}
             target="_blank"
             rel="noreferrer"
-            className="break-all text-indigo-300 underline underline-offset-4"
+            className="break-all text-accent-ink underline underline-offset-4"
           >
             {FABULA_LICENSE_URL}
           </a>

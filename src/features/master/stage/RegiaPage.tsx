@@ -175,11 +175,11 @@ function SceneColumn({
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2
           id="regia-area"
-          className="font-display min-w-0 truncate text-2xl font-bold tracking-wide text-white"
+          className="min-w-0 truncate font-display text-2xl font-bold tracking-wide text-ink-strong"
         >
           {area.name}
         </h2>
-        <span className="shrink-0 text-sm text-slate-400 tabular-nums">
+        <span className="shrink-0 text-sm text-muted tabular-nums">
           {t('stage.areas.count', { count: scenes.length })}
         </span>
         <div className="ml-auto flex shrink-0 gap-1.5">
@@ -210,7 +210,7 @@ function SceneColumn({
       </header>
 
       {scenes.length === 0 ? (
-        <p className="max-w-prose rounded-lg border border-dashed border-slate-700 px-5 py-8 text-sm text-slate-300">
+        <p className="max-w-prose rounded-lg border border-dashed border-edge px-5 py-8 text-sm text-soft">
           {t('stage.scenes.empty')}
         </p>
       ) : (
@@ -245,9 +245,9 @@ function NoAreas() {
   const { t } = useTranslation()
   const openArea = useRegia((s) => s.openArea)
   return (
-    <div className="flex max-w-prose flex-col items-start gap-4 rounded-lg border border-dashed border-slate-700 px-6 py-8">
-      <MapIcon className="h-6 w-6 text-indigo-300" aria-hidden="true" />
-      <p className="text-base text-slate-200">{t('stage.areas.empty')}</p>
+    <div className="flex max-w-prose flex-col items-start gap-4 rounded-lg border border-dashed border-edge px-6 py-8">
+      <MapIcon className="h-6 w-6 text-accent-ink" aria-hidden="true" />
+      <p className="text-base text-ink-soft">{t('stage.areas.empty')}</p>
       <Button
         variant="primary"
         onClick={() =>
@@ -259,7 +259,7 @@ function NoAreas() {
       </Button>
       <Link
         to={sectionPath('settings')}
-        className="text-sm text-indigo-300 underline-offset-2 hover:underline"
+        className="text-sm text-accent-ink underline-offset-2 hover:underline"
       >
         {t('stage.areas.importInstead')}
       </Link>

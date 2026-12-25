@@ -45,7 +45,7 @@ export function FramingEditor({ sceneName, media, onChange }: Props) {
         {t('framing.open')}
       </Button>
       {!isDefaultFraming(media.framing) && (
-        <span className="text-sm text-slate-400">{t('framing.custom')}</span>
+        <span className="text-sm text-muted">{t('framing.custom')}</span>
       )}
       {open && (
         <FramingDialog
@@ -65,7 +65,7 @@ function FramingDialog({ sceneName, media, onChange, onClose }: Props & { onClos
   const asset = useAssetLoad(media.assetId)
   const { framing } = media
   const set = (changes: Partial<Framing>) => onChange(clampFraming({ ...framing, ...changes }))
-  const flipClass = (on: boolean) => (on ? 'bg-indigo-500/20! ring-indigo-400!' : '')
+  const flipClass = (on: boolean) => (on ? 'bg-accent/20! ring-focus!' : '')
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
@@ -76,12 +76,12 @@ function FramingDialog({ sceneName, media, onChange, onClose }: Props & { onClos
       ref={dialog}
       aria-label={t('framing.title')}
       onClose={onClose}
-      className="m-0 h-dvh max-h-none w-screen max-w-none flex-col bg-slate-950 text-slate-100 open:flex"
+      className="m-0 h-dvh max-h-none w-screen max-w-none flex-col bg-canvas text-ink open:flex"
     >
-      <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-slate-800 px-5 py-3">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-5 py-3">
         <div className="flex min-w-0 items-baseline gap-3">
           <h2 className="font-heading text-xl font-bold tracking-wide">{t('framing.title')}</h2>
-          <span className="font-display truncate text-slate-400">{sceneName}</span>
+          <span className="truncate font-display text-muted">{sceneName}</span>
         </div>
         <Button className="ml-auto" autoFocus onClick={() => dialog.current?.close()}>
           <X className="h-4 w-4" aria-hidden="true" />
@@ -100,7 +100,7 @@ function FramingDialog({ sceneName, media, onChange, onClose }: Props & { onClos
           )}
         />
       </div>
-      <footer className="flex shrink-0 flex-wrap items-end gap-x-8 gap-y-3 border-t border-slate-800 px-5 py-4">
+      <footer className="flex shrink-0 flex-wrap items-end gap-x-8 gap-y-3 border-t border-line px-5 py-4">
         <Slider
           label={t('framing.scale')}
           className="w-60"
@@ -144,7 +144,7 @@ function FramingDialog({ sceneName, media, onChange, onClose }: Props & { onClos
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           {t('framing.reset')}
         </Button>
-        <p className="basis-full text-sm text-slate-400">{t('framing.hint')}</p>
+        <p className="basis-full text-sm text-muted">{t('framing.hint')}</p>
       </footer>
     </dialog>
   )
@@ -196,7 +196,7 @@ function FramingPad({ framing, stageScale, onChange }: PadProps) {
       role="application"
       tabIndex={0}
       aria-label={t('framing.stage')}
-      className="absolute inset-0 cursor-move touch-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-400"
+      className="absolute inset-0 cursor-move touch-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       onPointerDown={(e) => {
         if (e.button !== 0) return
         e.currentTarget.setPointerCapture(e.pointerId)

@@ -62,18 +62,18 @@ function ScreenSettings() {
     <Popover
       label={t('master.settings.title')}
       panelClassName="w-[min(22rem,calc(100vw-2rem))]"
-      triggerClassName="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-slate-800 text-slate-100 ring-1 ring-slate-600 transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-expanded:bg-slate-700"
+      triggerClassName="control inline-flex h-10 w-10 shrink-0 items-center justify-center bg-raised text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover"
       trigger={<Settings2 className="h-4 w-4" aria-hidden="true" />}
     >
       <div className="flex flex-col gap-4">
-        <h2 className="font-heading text-lg tracking-wide text-slate-100">
+        <h2 className="font-heading text-lg tracking-wide text-ink">
           {t('master.enemyPanel.title')}
         </h2>
         <div className="flex flex-col gap-2">
           <div
             role="radiogroup"
             aria-label={t('master.enemyPanel.mode')}
-            className="inline-flex self-start rounded-md bg-slate-950 p-1 ring-1 ring-slate-700"
+            className="inline-flex self-start rounded-md bg-field p-1 ring-1 ring-edge"
           >
             {(['manual', 'auto'] as const).map((m) => (
               <button
@@ -82,15 +82,15 @@ function ScreenSettings() {
                 role="radio"
                 aria-checked={mode === m}
                 onClick={() => mode !== m && setPanel({ mode: m })}
-                className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400 ${
-                  mode === m ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'
+                className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-focus ${
+                  mode === m ? 'bg-command text-on-command' : 'text-soft hover:text-ink-strong'
                 }`}
               >
                 {t(`master.enemyPanel.${m}`)}
               </button>
             ))}
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-muted">
             {t(mode === 'auto' ? 'master.enemyPanel.autoHint' : 'master.enemyPanel.manualHint')}
           </p>
         </div>
@@ -134,7 +134,7 @@ export function ScreenToolbar() {
   const name = useBattleStore((s) => s.battle.name)
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <h1 className="font-display min-w-0 flex-1 truncate text-2xl font-bold tracking-wide text-white">
+      <h1 className="min-w-0 flex-1 truncate font-display text-2xl font-bold tracking-wide text-ink-strong">
         {name || t('master.screen.untitled')}
       </h1>
       <EnemyWindowToggle />

@@ -497,6 +497,12 @@ Il progetto si chiama **Leaf Screen**: "Fable" era troppo vicino a "Fabula", che
 - **File `.leaf`**: `format: 'leaf-screen'`, versione di nuovo 1. I `.fable` sono rifiutati.
 - **Aggiornamenti interni** (versioni Dexie, `app/store/migrations.ts`, `domain/legacy.ts`): restano come erano. Da qui in poi ogni cambio di formato richiede di nuovo la sua migrazione.
 
+## Temi (fasi 31–34)
+
+- **Colori per ruolo** (`src/styles/tokens.css`): i componenti usano classi come `bg-panel`, `text-ink` o `bg-command`, che dicono a cosa serve un colore. Il valore sta solo lì. `shared/theme/tokens.test.ts` fallisce se in `app`, `features` o `shared` ricompare una classe della tavolozza di Tailwind o un esadecimale; le poche eccezioni (demo, sagome, fondale) sono elencate nel test.
+- **Superfici condivise** (`index.css`): `panel`, `card`, `floating`, `field` e `control` decidono come si disegna una superficie della plancia, `jrpg-window` la finestra di gioco. Le pagine aggiungono solo misure e spazi.
+- **Due colori sullo stesso elemento**: tra due classi dello stesso tipo vince quella che viene dopo nel CSS, non nel codice. Chi cambia il colore di un `Button` da fuori usa `!`.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -531,3 +537,4 @@ Il progetto si chiama **Leaf Screen**: "Fable" era troppo vicino a "Fabula", che
 | 28   | Licenza di Fabula Ultima: avvisi, link alla licenza, licenze dei componenti                                                                                                      | ✅    |
 | 29   | Nuovo nome **Leaf Screen**, file `.leaf`, via il supporto ai nomi e ai file precedenti                                                                                           | ✅    |
 | 30   | Font del manuale (Antonio e PT Sans Narrow nell'interfaccia), simboli di Fabula Ultima accanto ai termini di gioco, tipo delle abilità                                           | ✅    |
+| 31   | Colori per ruolo e superfici condivise, senza cambi visibili: la base dei temi                                                                                                   | ✅    |
