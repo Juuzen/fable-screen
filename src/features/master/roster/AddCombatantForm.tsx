@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useBattleActions } from '@/app/store'
 import type { Side } from '@/domain'
+import { GameTerm } from '@/features/display'
 import { parseWholeNumber } from '@/shared/lib/numbers'
 import { Button } from '@/shared/ui/Button'
 import { NumberField, TextField } from '@/shared/ui/fields'
@@ -50,8 +51,17 @@ export function AddCombatantForm({ side }: { side: Side }) {
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
-      <NumberField label={t('master.add.maxHp')} value={maxHp} onValueChange={setMaxHp} min={1} />
-      <NumberField label={t('master.add.maxMp')} value={maxMp} onValueChange={setMaxMp} />
+      <NumberField
+        label={<GameTerm id="hp">{t('master.add.maxHp')}</GameTerm>}
+        value={maxHp}
+        onValueChange={setMaxHp}
+        min={1}
+      />
+      <NumberField
+        label={<GameTerm id="mp">{t('master.add.maxMp')}</GameTerm>}
+        value={maxMp}
+        onValueChange={setMaxMp}
+      />
       <Button type="submit" variant="primary" disabled={!valid}>
         <Plus className="h-4 w-4" aria-hidden="true" />
         {t('master.add.submit')}

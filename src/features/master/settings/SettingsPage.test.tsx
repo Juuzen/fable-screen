@@ -37,6 +37,7 @@ describe('Settings', () => {
     await userEvent.click(summary)
     const licenses = await screen.findByText(/licenses\/pixelfx\.txt/)
     expect(licenses).toHaveTextContent('licenses/credit-valley.txt')
+    expect(licenses).toHaveTextContent('licenses/fabula-ultima-icons.txt')
     expect(licenses).toHaveTextContent('licenses/libraries.md')
   })
 

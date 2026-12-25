@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type Ref } from 'react'
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 
 const INPUT =
   'h-10 w-full rounded-md border border-slate-600 bg-slate-950 px-3 text-slate-100 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none'
@@ -24,7 +24,7 @@ type NumberFieldProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'type' | 'value' | 'onChange'
 > & {
-  label: string
+  label: ReactNode
   /** Kept as a string so the user can type freely (empty, partial…). */
   value: string
   onValueChange: (value: string) => void

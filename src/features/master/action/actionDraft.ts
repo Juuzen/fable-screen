@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import type { Ability, ActionKind, CombatantId, EffectRef, StatusId } from '@/domain'
+import type { Ability, AbilityType, ActionKind, CombatantId, EffectRef, StatusId } from '@/domain'
 
 /** One target's outcome, as typed. An empty amount means "no PV/PM change". */
 export type TargetDraft = {
@@ -29,6 +29,8 @@ type ActionDraftState = {
   view: DetailView
   /** Saved ability being used; '' = free action. */
   abilityId: string
+  /** What the ability is, only to show it. */
+  abilityType: AbilityType | null
   name: string
   effect: EffectRef | null
   /** The ability's own sound, carried into the action; null = the effect's. */
@@ -75,6 +77,7 @@ const DEFAULTS = { kind: 'damage' as const, add: [] as StatusId[] }
 
 const EMPTY_COMPOSER = {
   abilityId: '',
+  abilityType: null,
   name: '',
   effect: null,
   soundAssetId: null,
@@ -116,6 +119,7 @@ export const useActionDraft = create<ActionDraftState>()((set) => ({
       return {
         view: 'compose',
         abilityId: ability?.id ?? '',
+        abilityType: ability?.type ?? null,
         name: ability?.name ?? '',
         effect: ability?.effect ?? null,
         soundAssetId: ability?.soundAssetId ?? null,

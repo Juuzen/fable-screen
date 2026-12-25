@@ -85,6 +85,7 @@ describe('library files', () => {
           name: 'Morso',
           effect: customEffectRef('black-flame'),
           soundAssetId: boom.id,
+          type: null,
           element: 'fire',
           iterations: null,
           kind: 'damage',
@@ -154,7 +155,7 @@ describe('library files', () => {
     expect(sounds.outcomes.defeat).toEqual({ assetId: null, loop: false })
   })
 
-  it('old sheets, without ability sounds or elements, still parse', async () => {
+  it('old sheets, without ability sounds, types or elements, still parse', async () => {
     const goblin = createUnit({ id: 'gob', kind: 'enemy', name: 'Goblin', maxHp: 20 })
     const ability = {
       id: 'a',
@@ -169,6 +170,7 @@ describe('library files', () => {
     const [read] = await lib.listUnits('enemy')
     expect(read?.abilities[0]).toMatchObject({
       soundAssetId: null,
+      type: null,
       element: null,
       iterations: null,
     })

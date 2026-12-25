@@ -12,6 +12,7 @@ import {
   type EffectType,
   type StudioEffect,
 } from '@/effects'
+import { GameTerm } from '@/features/display'
 import { Button } from '@/shared/ui/Button'
 import { Menu } from '@/shared/ui/Menu'
 
@@ -70,7 +71,7 @@ export function EffectsPage() {
             className={type === id ? 'bg-indigo-500/25! ring-indigo-400!' : ''}
             onClick={() => setType(id)}
           >
-            {id ? t(`elements.${id}`) : t('studio.all')}
+            {id ? <GameTerm id={id}>{t(`elements.${id}`)}</GameTerm> : t('studio.all')}
           </Button>
         ))}
       </div>
@@ -137,7 +138,11 @@ function TypeLine({ effect }: { effect: StudioEffect }) {
   const { t } = useTranslation()
   return (
     <span className="flex items-center gap-2 text-sm text-slate-400">
-      {effect.type ? t(`elements.${effect.type}`) : t('studio.noType')}
+      {effect.type ? (
+        <GameTerm id={effect.type}>{t(`elements.${effect.type}`)}</GameTerm>
+      ) : (
+        t('studio.noType')
+      )}
       {effect.multiple && (
         <span className="inline-flex items-center gap-1 text-sky-300">
           <Layers className="h-3.5 w-3.5" aria-hidden="true" />

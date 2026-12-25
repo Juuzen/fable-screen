@@ -78,12 +78,23 @@ describe('unit libraries', () => {
     await user.clear(abilityName)
     await user.type(abilityName, 'Morso')
     await user.click(within(ability).getByRole('radio', { name: 'Danno PV' }))
+    await user.click(within(ability).getByRole('radio', { name: 'Attacco a distanza' }))
+    await user.selectOptions(within(ability).getByLabelText('Elemento'), 'Ghiaccio')
+    expect(ability.querySelector('[data-symbol="ice"]')).toBeInTheDocument()
     await user.click(within(ability).getByRole('button', { name: 'Avvelenato' }))
     await user.type(within(ability).getByLabelText('Valore'), '8')
 
     await waitFor(async () =>
       expect((await stored('gob'))?.abilities).toMatchObject([
-        { name: 'Morso', kind: 'damage', statuses: ['poisoned'], amountHint: 8, mpCostHint: null },
+        {
+          name: 'Morso',
+          type: 'ranged',
+          element: 'ice',
+          kind: 'damage',
+          statuses: ['poisoned'],
+          amountHint: 8,
+          mpCostHint: null,
+        },
       ]),
     )
   })

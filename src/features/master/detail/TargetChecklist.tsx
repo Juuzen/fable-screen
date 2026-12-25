@@ -2,7 +2,7 @@ import { Check, Minus, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { STATUS_IDS, type Combatant, type StatusId } from '@/domain'
-import { StateTag, StatusIcon } from '@/features/display'
+import { GameTerm, StateTag, StatusIcon } from '@/features/display'
 import { NumberField } from '@/shared/ui/fields'
 
 import { useActionDraft, type TargetDraft } from '../action/actionDraft'
@@ -147,8 +147,17 @@ function TargetRow({ target, amountHint }: { target: Combatant; amountHint: numb
         </span>
         <StateTag combatant={target} size="sm" />
         <span className="shrink-0 text-sm text-slate-400 tabular-nums">
-          {t('display.hp')} {target.hp}/{target.maxHp}
-          {target.maxMp > 0 && ` · ${t('display.mp')} ${target.mp}/${target.maxMp}`}
+          <GameTerm id="hp">
+            {t('display.hp')} {target.hp}/{target.maxHp}
+          </GameTerm>
+          {target.maxMp > 0 && (
+            <>
+              {' · '}
+              <GameTerm id="mp">
+                {t('display.mp')} {target.mp}/{target.maxMp}
+              </GameTerm>
+            </>
+          )}
         </span>
       </button>
       {draft && <TargetOutcome target={target} draft={draft} amountHint={amountHint} />}

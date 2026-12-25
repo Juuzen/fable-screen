@@ -1,19 +1,28 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useCustomEffects } from '@/app/library/assetHooks'
 import {
+  ABILITY_TYPES,
   ACTION_KINDS,
   BUILTIN_EFFECTS,
   customEffectRef,
   readyEffectRef,
   STATUS_IDS,
+  type AbilityType,
   type ActionKind,
   type EffectRef,
   type StatusId,
 } from '@/domain'
 import { READY_EFFECTS, type EffectType, type StudioEffect } from '@/effects'
-import { StatusIcon } from '@/features/display'
+import {
+  GameSymbol,
+  GameTerm,
+  KIND_SYMBOLS,
+  STATUS_VISUALS,
+  StatusIcon,
+  type SymbolId,
+} from '@/features/display'
 
 import { useEffectName } from './effectName'
 
@@ -113,6 +122,140 @@ export function EffectSelect({
   )
 }
 
+/** The symbol of what a `<select>` has chosen, inside the field: its options can only be text. */
+function ChosenSymbol({ id, children }: { id: SymbolId | null; children: ReactNode }) {
+  return (
+    <div className={`relative ${id ? '[&>select]:pl-9' : ''}`}>
+      {children}
+      {id && (
+        <GameSymbol
+          id={id}
+          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+        />
+      )}
+    </div>
+  )
+}
+
+type ElementSelectProps<T extends EffectType> = {
+  label: string
+  /** The option for no element at all. */
+  none: string
+  options: readonly T[]
+  value: T | null
+  onChange: (value: T | null) => void
+  className?: string
+}
+
+/** The element of an ability, or the type of an effect. */
+export function ElementSelect<T extends EffectType>({
+  label,
+  none,
+  options,
+  value,
+  onChange,
+  className = '',
+}: ElementSelectProps<T>) {
+  const { t } = useTranslation()
+  const id = useId()
+  return (
+    <div className={`flex flex-col gap-1 ${className}`}>
+      <label htmlFor={id} className={LABEL}>
+        {label}
+      </label>
+      <ChosenSymbol id={value}>
+        <select
+          id={id}
+          className={SELECT}
+          value={value ?? NONE}
+          onChange={(e) => onChange(options.find((o) => o === e.target.value) ?? null)}
+        >
+          <option value={NONE}>{none}</option>
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {t(`elements.${option as EffectType}`)}
+            </option>
+          ))}
+        </select>
+      </ChosenSymbol>
+    </div>
+  )
+}
+
+type SegmentsProps<T extends string> = {
+  label: string
+  options: readonly { value: T | null; label: ReactNode }[]
+  value: T | null
+  onChange: (value: T | null) => void
+  disabled?: boolean
+}
+
+/** One choice among a few, all in sight. */
+function Segments<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+}: SegmentsProps<T>) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="inline-flex flex-wrap self-start rounded-md bg-slate-950 p-1 ring-1 ring-slate-700"
+    >
+      {options.map((option) => (
+        <button
+          key={option.value ?? 'none'}
+          type="button"
+          role="radio"
+          aria-checked={value === option.value}
+          disabled={disabled}
+          onClick={() => onChange(option.value)}
+          className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:opacity-40 ${
+            value === option.value
+              ? // The symbols' own colours don't read on indigo.
+                'bg-indigo-600 text-white [&_*]:text-white!'
+              : 'text-slate-300 hover:text-white'
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** What the ability is in the rules, or nothing said. */
+export function AbilityTypePicker({
+  value,
+  onChange,
+}: {
+  value: AbilityType | null
+  onChange: (type: AbilityType | null) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col gap-1">
+      <span aria-hidden="true" className={LABEL}>
+        {t('library.ability.type')}
+      </span>
+      <Segments
+        label={t('library.ability.type')}
+        value={value}
+        onChange={onChange}
+        options={[
+          ...ABILITY_TYPES.map((type) => ({
+            value: type,
+            label: <GameTerm id={type}>{t(`abilityTypes.${type}`)}</GameTerm>,
+          })),
+          { value: null, label: t('abilityTypes.none') },
+        ]}
+      />
+    </div>
+  )
+}
+
 type KindPickerProps = {
   value: ActionKind | null
   onChange: (kind: ActionKind | null) => void
@@ -124,29 +267,20 @@ type KindPickerProps = {
 /** Damage PV / heal PV / damage PM / restore PM, as a segmented control. */
 export function KindPicker({ value, onChange, allowNone = false, disabled }: KindPickerProps) {
   const { t } = useTranslation()
-  const options: (ActionKind | null)[] = allowNone ? [...ACTION_KINDS, null] : [...ACTION_KINDS]
   return (
-    <div
-      role="radiogroup"
-      aria-label={t('master.action.kind')}
-      className="inline-flex flex-wrap self-start rounded-md bg-slate-950 p-1 ring-1 ring-slate-700"
-    >
-      {options.map((kind) => (
-        <button
-          key={kind ?? 'none'}
-          type="button"
-          role="radio"
-          aria-checked={value === kind}
-          disabled={disabled}
-          onClick={() => onChange(kind)}
-          className={`rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:opacity-40 ${
-            value === kind ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'
-          }`}
-        >
-          {t(kind ? `master.action.kinds.${kind}` : 'master.action.kinds.none')}
-        </button>
-      ))}
-    </div>
+    <Segments
+      label={t('master.action.kind')}
+      value={value}
+      onChange={onChange}
+      disabled={disabled}
+      options={[
+        ...ACTION_KINDS.map((kind) => ({
+          value: kind,
+          label: <GameTerm id={KIND_SYMBOLS[kind]}>{t(`master.action.kinds.${kind}`)}</GameTerm>,
+        })),
+        ...(allowNone ? [{ value: null, label: t('master.action.kinds.none') }] : []),
+      ]}
+    />
   )
 }
 
@@ -163,18 +297,20 @@ export function KindSelect({ value, onChange, label, hasMp }: KindSelectProps) {
   const { t } = useTranslation()
   const kinds = ACTION_KINDS.filter((k) => hasMp || (k !== 'mpDamage' && k !== 'mpRestore'))
   return (
-    <select
-      aria-label={label}
-      className={`${SELECT} w-auto pr-8`}
-      value={value}
-      onChange={(e) => onChange(e.target.value as ActionKind)}
-    >
-      {kinds.map((kind) => (
-        <option key={kind} value={kind}>
-          {t(`master.action.kinds.${kind}`)}
-        </option>
-      ))}
-    </select>
+    <ChosenSymbol id={KIND_SYMBOLS[value]}>
+      <select
+        aria-label={label}
+        className={`${SELECT} w-auto pr-8`}
+        value={value}
+        onChange={(e) => onChange(e.target.value as ActionKind)}
+      >
+        {kinds.map((kind) => (
+          <option key={kind} value={kind}>
+            {t(`master.action.kinds.${kind}`)}
+          </option>
+        ))}
+      </select>
+    </ChosenSymbol>
   )
 }
 
@@ -184,13 +320,13 @@ type StatusPickerProps = {
   disabled?: boolean
 }
 
-/** Statuses applied on impact, drawn with the icons the players see. */
+/** Statuses applied on impact, drawn with the badges the players see. */
 export function StatusPicker({ value, onToggle, disabled }: StatusPickerProps) {
   const { t } = useTranslation()
   return (
     <div role="group" aria-label={t('master.action.statuses')} className="flex flex-col gap-1">
       <span className={LABEL}>{t('master.action.statuses')}</span>
-      <div className="flex gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
         {STATUS_IDS.map((status) => {
           const on = value.includes(status)
           return (
@@ -198,14 +334,18 @@ export function StatusPicker({ value, onToggle, disabled }: StatusPickerProps) {
               key={status}
               type="button"
               aria-pressed={on}
-              title={t(`status.${status}`)}
               disabled={disabled}
               onClick={() => onToggle(status)}
-              className={`rounded-full p-0.5 transition focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:opacity-20 ${
-                on ? '' : 'opacity-30 grayscale hover:opacity-70'
+              className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-sm transition focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:opacity-20 ${
+                on
+                  ? `bg-slate-800 ${STATUS_VISUALS[status].textColour}`
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <StatusIcon status={status} size={28} />
+              <span aria-hidden="true" className={on ? 'flex' : 'flex opacity-50 grayscale'}>
+                <StatusIcon status={status} size={26} />
+              </span>
+              {t(`status.${status}`)}
             </button>
           )
         })}

@@ -9,6 +9,7 @@ import { LibraryBlock } from '../assets/LibraryPage'
 const COMPONENT_LICENSES = [
   'licenses/pixelfx.txt',
   'licenses/credit-valley.txt',
+  'licenses/fabula-ultima-icons.txt',
   'licenses/libraries.md',
 ]
 

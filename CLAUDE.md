@@ -14,7 +14,7 @@ Schermo di gioco per il GM su doppio schermo: il Master (`#/master`) comanda, il
 
 L'app è pubblicata secondo la Fabula Ultima Third-Party Tabletop License 1.0 (`docs/licenses/`), che decade alla prima violazione.
 
-- Niente logo, grafica o testo ufficiali. Dal manuale si usano i termini e, per esteso, solo ciò che ammette la sezione 3.
+- Niente logo, grafica o testo ufficiali, tranne il font dei simboli (`src/fonts/fabula-ultima-icons.otf`): la Style Guide della licenza lo lascia usare in ogni progetto. Dal manuale si usano i termini e, per esteso, solo ciò che ammette la sezione 3.
 - Niente nomi o marchi di altri giochi o aziende in app, documenti e materiale promozionale. Restano i crediti imposti dalle licenze dei componenti.
 - Gli avvisi (`license` nei testi, README) restano completi. Se cambia ciò che è generato con IA si aggiorna l'avviso.
 

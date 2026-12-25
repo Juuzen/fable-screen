@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { isInCrisis, isKnockedOut, type Unit, type UnitKind } from '@/domain'
+import { GameTerm } from '@/features/display'
 
 import { SELECT } from '../action/pickers'
 
@@ -55,12 +56,14 @@ function UnitRow({
         </span>
         <span className="flex flex-wrap gap-x-3 text-sm text-slate-400 tabular-nums">
           <span className={hpTone}>
-            {t('display.hp')} {party ? `${unit.hp}/${unit.maxHp}` : unit.maxHp}
+            <GameTerm id="hp">
+              {t('display.hp')} {party ? `${unit.hp}/${unit.maxHp}` : unit.maxHp}
+            </GameTerm>
           </span>
           {unit.maxMp > 0 && (
-            <span>
+            <GameTerm id="mp">
               {t('display.mp')} {party ? `${unit.mp}/${unit.maxMp}` : unit.maxMp}
-            </span>
+            </GameTerm>
           )}
           {unit.abilities.length > 0 && (
             <span>{t('library.abilitiesCount', { count: unit.abilities.length })}</span>

@@ -1,0 +1,11 @@
+/*
+ * Fabula Ultima icons, by Need Games: free for any project (see licenses/fabula-ultima-icons.txt).
+ * Each symbol is a letter, so nothing shows until the font is ready.
+ */
+@font-face {
+  font-family: 'Fabula Ultima Icons';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url('./fabula-ultima-icons.otf') format('opentype');
+}

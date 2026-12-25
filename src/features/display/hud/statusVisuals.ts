@@ -1,10 +1,10 @@
 import {
   Biohazard,
-  Flame,
-  Ghost,
+  ChevronsDown,
+  FaceAngry,
+  LoaderPinwheel,
   Snail,
-  Sparkles,
-  TrendingDown,
+  Vibrate,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -20,9 +20,9 @@ export const STATUS_VISUALS: Record<
   { icon: LucideIcon; colour: string; textColour: string }
 > = {
   slow: { icon: Snail, colour: 'bg-sky-600', textColour: 'text-sky-300' },
-  dazed: { icon: Sparkles, colour: 'bg-violet-600', textColour: 'text-violet-300' },
-  weak: { icon: TrendingDown, colour: 'bg-stone-500', textColour: 'text-stone-300' },
-  shaken: { icon: Ghost, colour: 'bg-indigo-600', textColour: 'text-indigo-300' },
-  enraged: { icon: Flame, colour: 'bg-red-600', textColour: 'text-red-400' },
+  dazed: { icon: LoaderPinwheel, colour: 'bg-violet-600', textColour: 'text-violet-300' },
+  weak: { icon: ChevronsDown, colour: 'bg-stone-500', textColour: 'text-stone-300' },
+  shaken: { icon: Vibrate, colour: 'bg-indigo-600', textColour: 'text-indigo-300' },
+  enraged: { icon: FaceAngry, colour: 'bg-red-600', textColour: 'text-red-400' },
   poisoned: { icon: Biohazard, colour: 'bg-emerald-600', textColour: 'text-emerald-300' },
 }

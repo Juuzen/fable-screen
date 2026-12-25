@@ -118,6 +118,7 @@ export function newAbilityDraft(id: string, name: string): AbilityDraft {
     name,
     effect: 'slash',
     soundAssetId: null,
+    type: null,
     kind: 'damage',
     statuses: [],
     element: null,

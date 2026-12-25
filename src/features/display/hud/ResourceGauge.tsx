@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { isInCrisis, isKnockedOut } from '@/domain'
 
+import { GameTerm } from '../symbols/GameTerm'
 import { AnimatedNumber } from './AnimatedNumber'
 
 type Props = {
@@ -91,7 +92,9 @@ export function ResourceGauge({ kind, label, value, max, layout = 'stacked' }: P
   if (layout === 'inline') {
     return (
       <div className="flex min-w-0 flex-1 items-center gap-1.5" data-testid={`gauge-${kind}`}>
-        <span className="text-xs font-bold text-slate-300">{label}</span>
+        <span className="text-xs font-bold text-slate-300">
+          <GameTerm id={kind}>{label}</GameTerm>
+        </span>
         <div className="min-w-6 flex-1">
           <Bar ratio={ratio} colour={bar} label={label} value={value} max={max} height="h-1.5" />
         </div>
@@ -106,7 +109,9 @@ export function ResourceGauge({ kind, label, value, max, layout = 'stacked' }: P
   return (
     <div className="flex flex-col gap-0.5" data-testid={`gauge-${kind}`}>
       <div className="flex items-baseline justify-between">
-        <span className="text-lg font-bold tracking-wide text-slate-200">{label}</span>
+        <span className="text-lg font-bold tracking-wide text-slate-200">
+          <GameTerm id={kind}>{label}</GameTerm>
+        </span>
         <span className={`text-2xl font-semibold tabular-nums ${text}`}>
           <AnimatedNumber value={value} />
           <span className="text-base text-slate-300"> / {max}</span>

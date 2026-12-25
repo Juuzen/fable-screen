@@ -30,6 +30,7 @@ const lyra = createUnit({
       name: 'Palla di fuoco',
       effect: 'fire',
       soundAssetId: null,
+      type: null,
       element: null,
       iterations: null,
       kind: 'damage',

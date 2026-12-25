@@ -7,6 +7,7 @@ import { useShallow } from 'zustand/shallow'
 import { useEncounters, useUnits } from '@/app/library/hooks'
 import { useBattleActions, useBattleStore } from '@/app/store'
 import { combatantFromUnit, MAX_ENEMY_COPIES, numberedNames, type Side, type Unit } from '@/domain'
+import { GameTerm } from '@/features/display'
 import { Button } from '@/shared/ui/Button'
 import { Popover } from '@/shared/ui/Popover'
 
@@ -102,8 +103,17 @@ function PartyTab() {
                   {unit.name}
                 </span>
                 <span className="text-sm text-slate-400 tabular-nums">
-                  {t('display.hp')} {unit.hp}/{unit.maxHp}
-                  {unit.maxMp > 0 && ` · ${t('display.mp')} ${unit.mp}/${unit.maxMp}`}
+                  <GameTerm id="hp">
+                    {t('display.hp')} {unit.hp}/{unit.maxHp}
+                  </GameTerm>
+                  {unit.maxMp > 0 && (
+                    <>
+                      {' · '}
+                      <GameTerm id="mp">
+                        {t('display.mp')} {unit.mp}/{unit.maxMp}
+                      </GameTerm>
+                    </>
+                  )}
                 </span>
               </span>
               {deployed ? (
@@ -158,7 +168,9 @@ function EnemyDeployRow({ unit }: { unit: Unit }) {
           {unit.name}
         </span>
         <span className="text-sm text-slate-400 tabular-nums">
-          {t('display.hp')} {unit.maxHp}
+          <GameTerm id="hp">
+            {t('display.hp')} {unit.maxHp}
+          </GameTerm>
           {unit.tag && ` · ${unit.tag}`}
         </span>
       </span>

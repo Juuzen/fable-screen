@@ -7,6 +7,19 @@
   --font-sans: 'Leaf Interface', 'Arial Narrow', system-ui, sans-serif;
   /* The sidebar is a menu of its own and keeps its own text. */
   --font-sidebar: 'Inter Variable', system-ui, sans-serif;
+  --font-symbols: 'Fabula Ultima Icons';
+
+  /* The colours the icon font gives its symbols; dark is lighter here, to read on slate. */
+  --color-element-fire: #e9a032;
+  --color-element-ice: #c4e3f8;
+  --color-element-earth: #cda34d;
+  --color-element-air: #cad23f;
+  --color-element-poison: #c97fa1;
+  --color-element-bolt: #ffef5a;
+  --color-element-light: #fff7ba;
+  --color-element-dark: #a78be0;
+  --color-element-physical: #dadada;
+  --color-element-none: #94a3b8;
 }
 
 @layer components {

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useBattleActions, useBattleStore } from '@/app/store'
 import type { Combatant } from '@/domain'
+import { GameTerm } from '@/features/display'
 import { Button } from '@/shared/ui/Button'
 import { NumberField, TextField } from '@/shared/ui/fields'
 
@@ -83,6 +84,14 @@ export function ActionComposer({ actor }: { actor: Combatant | undefined }) {
               {title}
             </h3>
             <p className="text-sm text-slate-400">
+              {draft.abilityType && (
+                <>
+                  <GameTerm id={draft.abilityType}>
+                    {t(`abilityTypes.${draft.abilityType}`)}
+                  </GameTerm>
+                  {' · '}
+                </>
+              )}
               {actor
                 ? t('master.action.actingHint', { name: actor.name })
                 : t('master.action.gmHint')}
@@ -108,7 +117,11 @@ export function ActionComposer({ actor }: { actor: Combatant | undefined }) {
           />
           {actor && actor.maxMp > 0 && (
             <NumberField
-              label={`${t('master.action.mpCost')} (${t('master.action.mpAvailable', { mp: actor.mp })})`}
+              label={
+                <GameTerm id="mp">
+                  {t('master.action.mpCost')} ({t('master.action.mpAvailable', { mp: actor.mp })})
+                </GameTerm>
+              }
               value={draft.mpCost}
               placeholder={
                 draft.mpCostHint === null

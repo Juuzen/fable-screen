@@ -31,7 +31,8 @@ const maga = createUnit({
       name: 'Palla di fuoco',
       effect: 'fire',
       soundAssetId: null,
-      element: null,
+      type: 'offensiveSpell',
+      element: 'fire',
       iterations: null,
       kind: 'damage',
       statuses: ['shaken'],
@@ -43,6 +44,7 @@ const maga = createUnit({
       name: 'Calma',
       effect: null,
       soundAssetId: null,
+      type: null,
       element: null,
       iterations: null,
       kind: null,
@@ -88,6 +90,9 @@ async function select(name: string) {
   return user
 }
 
+const symbolsIn = (element: HTMLElement) =>
+  [...element.querySelectorAll('[data-symbol]')].map((s) => s.getAttribute('data-symbol'))
+
 describe('action composer', () => {
   beforeEach(async () => {
     localStorage.clear()
@@ -101,7 +106,10 @@ describe('action composer', () => {
   it('lists the saved abilities of the selected combatant, its notes and a free action', async () => {
     const user = await select('Maga')
     const fire = await within(detail()).findByRole('button', { name: /Palla di fuoco/ })
-    expect(fire).toHaveTextContent('Danno PV · Fuoco · ~10 PM · ~25')
+    expect(fire).toHaveTextContent(
+      'Incantesimo offensivo · Fuoco · Danno PV · Fuoco · ~10 PM · ~25',
+    )
+    expect(symbolsIn(fire)).toEqual(['offensiveSpell', 'fire', 'hp', 'mp'])
     expect(within(detail()).getByRole('button', { name: /Calma/ })).toHaveTextContent(
       'Solo status · Nessun effetto',
     )
@@ -114,6 +122,7 @@ describe('action composer', () => {
     await user.click(await within(detail()).findByRole('button', { name: /Palla di fuoco/ }))
 
     expect(within(detail()).getByLabelText('Nome azione')).toHaveValue('Palla di fuoco')
+    expect(within(detail()).getByText('Incantesimo offensivo')).toBeVisible()
     expect(within(detail()).getByLabelText('Effetto')).toHaveValue('fire')
     const mpCost = within(detail()).getByLabelText(/Costo PM/)
     expect(mpCost).toHaveValue(null)

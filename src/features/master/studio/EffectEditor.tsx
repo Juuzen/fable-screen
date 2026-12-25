@@ -1,13 +1,5 @@
 import { ArrowLeft, Pause, Play, Repeat, SkipBack, Sparkles } from 'lucide-react'
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -22,7 +14,6 @@ import {
   MOVES,
   StudioEffectSchema,
   type Clip,
-  type EffectType,
   type StudioEffect,
 } from '@/effects'
 import { bodyIn, planOnStage } from '@/features/display'
@@ -30,7 +21,7 @@ import { Button } from '@/shared/ui/Button'
 import { Slider, TextField, Toggle } from '@/shared/ui/fields'
 import { Popover } from '@/shared/ui/Popover'
 
-import { SELECT } from '../action/pickers'
+import { ElementSelect } from '../action/pickers'
 import { AddAsset } from '../assets/AddAsset'
 import { AssetPicker } from '../assets/AssetPicker'
 import { SaveIndicator } from '../library/SaveIndicator'
@@ -54,7 +45,6 @@ const MOVE_MS = {
 /** The Effect Studio: one effect, seen as it will play, with its clips in time. */
 export function EffectEditor({ saved }: { saved: StudioEffect }) {
   const { t, i18n } = useTranslation()
-  const typeId = useId()
   const [effect, setEffect] = useState(saved)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [browsing, setBrowsing] = useState<'new' | 'replace' | null>(null)
@@ -113,27 +103,14 @@ export function EffectEditor({ saved }: { saved: StudioEffect }) {
           aria-invalid={effect.name.trim() === '' || undefined}
           className="w-64"
         />
-        <div className="flex w-44 flex-col gap-1">
-          <label
-            htmlFor={typeId}
-            className="text-xs font-medium tracking-wide text-slate-400 uppercase"
-          >
-            {t('studio.type')}
-          </label>
-          <select
-            id={typeId}
-            className={SELECT}
-            value={effect.type ?? ''}
-            onChange={(e) => set({ type: (e.target.value || null) as EffectType | null })}
-          >
-            <option value="">{t('studio.noType')}</option>
-            {EFFECT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`elements.${type}`)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ElementSelect
+          label={t('studio.type')}
+          none={t('studio.noType')}
+          options={EFFECT_TYPES}
+          value={effect.type}
+          onChange={(type) => set({ type })}
+          className="w-44"
+        />
         <Slider
           label={t('studio.stagger')}
           min={0}

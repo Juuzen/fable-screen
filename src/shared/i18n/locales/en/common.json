@@ -390,6 +390,7 @@
       "hintNote": "MP cost and amount are reminders: they show as hints, you type the real number in battle.",
       "label": "Ability {{n}}",
       "sound": "Sound",
+      "type": "Type",
       "element": "Element",
       "multiple": "Strikes several times",
       "multipleHint": "One target for each blow, even the same.",
@@ -1038,6 +1039,14 @@
       "glitch-wipe": "Glitch",
       "crt-off": "CRT off"
     }
+  },
+  "abilityTypes": {
+    "melee": "Melee attack",
+    "ranged": "Ranged attack",
+    "spell": "Spell",
+    "offensiveSpell": "Offensive spell",
+    "other": "Other action",
+    "none": "None"
   },
   "elements": {
     "none": "None",

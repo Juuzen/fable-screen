@@ -2,6 +2,7 @@ import { Minus, Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { MAX_ENEMY_COPIES, type SceneEnemy, type Unit } from '@/domain'
+import { GameTerm } from '@/features/display'
 import { Button } from '@/shared/ui/Button'
 
 /** Which party members take the field. */
@@ -41,7 +42,9 @@ export function PartyPicker({
                 {unit.name}
               </span>
               <span className="text-sm text-slate-400 tabular-nums">
-                {t('display.hp')} {unit.hp}/{unit.maxHp}
+                <GameTerm id="hp">
+                  {t('display.hp')} {unit.hp}/{unit.maxHp}
+                </GameTerm>
               </span>
             </label>
           )
@@ -77,7 +80,9 @@ export function EnemyRow({
         </span>
         {unit && (
           <span className="text-sm text-slate-400 tabular-nums">
-            {t('display.hp')} {unit.maxHp}
+            <GameTerm id="hp">
+              {t('display.hp')} {unit.maxHp}
+            </GameTerm>
             {unit.tag && ` · ${unit.tag}`}
           </span>
         )}

@@ -90,7 +90,8 @@ Dalla fase 18 i confini di `domain`, `shared`, `infra` e `display` sono controll
 - **Asset:** `useAsset(id)` / `useAssetUrl(id)` leggono da `AssetSourceContext` (vedi la fase 7).
 - **`useDisplayStore`:** contiene la battaglia mostrata, che non è lo stato autorevole; la alimenta la sincronizzazione.
 - **Anteprima:** `#/display?demo=1` carica un incontro di esempio che copre tutti gli stati visivi.
-- **Font:** Cinzel e Inter sono inclusi nel pacchetto (`@fontsource`), quindi funzionano anche offline.
+- **Font** (`index.css`, importati in `main.tsx`, inclusi nel pacchetto e quindi disponibili offline): `font-display` è Cinzel (nomi ed eventi), `font-heading` Antonio (titoli dell'interfaccia), `font-sans` PT Sans Narrow sotto il nome "Leaf Interface" (`src/fonts/interface.css`, ingrandito del 9%), `font-sidebar` Inter (solo il menu laterale), `font-symbols` i simboli di Fabula Ultima.
+- **Simboli di gioco** (`src/features/display/symbols`): `SYMBOLS` associa ogni elemento, tipo di abilità, PV, PM e Cura a uno o più segni e a un colore; `GameTerm` disegna simbolo e nome, `GameSymbol` il solo simbolo. Un segno è una lettera del font Fabula Ultima Icons, che fa parte del kit ufficiale della licenza ed è utilizzabile in ogni progetto (Style Guide, p. 11), oppure un'icona Lucide dove il font non ne ha. La lettera è generata dal CSS, quindi non entra nel testo della pagina. Le minuscole sono i disegni pieni, le maiuscole quelli con contorno e colori propri. Gli status restano in `hud/statusVisuals.ts`.
 
 ## Plancia del Master (fase 3)
 
@@ -173,7 +174,7 @@ type SyncMessage =
 
 L'azione è applicata come catena di comandi base, tutto o niente, con PM sufficienti (`NOT_ENOUGH_MP`). Si può eseguire anche in preparazione: lo stato cambia, ma la proiezione non manda la sequenza ai giocatori. Gli eventi si aprono con `ACTION_PERFORMED` (attaccante o null, nome, effetto o null, bersagli), seguito dagli esiti: PM spesi, danni o cure, soglie, status aggiunti o tolti.
 
-Le abilità salvate (`Ability` sulla scheda) hanno `effect` e `kind` facoltativi: `kind: null` è un'abilità di soli status.
+Le abilità salvate (`Ability` sulla scheda) hanno un tipo facoltativo (`type`: mischia, distanza, incantesimo, incantesimo offensivo, altra azione), che serve solo al GM e non arriva al Display, e `effect` e `kind` facoltativi: `kind: null` è un'abilità di soli status.
 
 **Display: il regista** (`choreography/sequencer.ts`, indipendente da React). Ogni aggiornamento del Master passa da una coda:
 
@@ -374,7 +375,7 @@ La musica segue ciò che è in onda, con le dissolvenze della scena.
 
 I testi di una scena (`TextOverlay` in `domain/text.ts`): parole, stile (font, grandezza in px dello stage, colore, allineamento, contorno, ombra), punto d'ancoraggio in coordinate 1920×1080 con uno dei 9 ancoraggi, `autoShow` e `autoHideSeconds`.
 
-- **Font** (`display/text/fonts.ts`): sei font inclusi via @fontsource, sottoinsieme latin, licenza OFL (Cinzel, Cormorant Garamond, IM Fell English, Uncial Antiqua, MedievalSharp, Inter), importati in `main.tsx`. Un font caricato (`asset:<id>`) si registra con l'API `FontFace` sotto la famiglia `fs-font-<id>` la prima volta che serve, una volta per finestra (`app/assets/fontRegistry.ts`, `useFontFamily`); finché non c'è, e se il file non esiste più, vale Cinzel.
+- **Font** (`display/text/fonts.ts`): nove font inclusi, importati in `main.tsx`. Otto vengono da @fontsource, sottoinsieme latin, licenza OFL (Cinzel, Cormorant Garamond, IM Fell English, Uncial Antiqua, MedievalSharp, Antonio, PT Sans Narrow, Inter). Credit Valley è in `src/fonts`: su npm non c'è, ed è CC0 solo la versione della raccolta di pubblico dominio di Typodermic (quella gratuita desktop non si può includere in un'app). Un font caricato (`asset:<id>`) si registra con l'API `FontFace` sotto la famiglia `fs-font-<id>` la prima volta che serve, una volta per finestra (`app/assets/fontRegistry.ts`, `useFontFamily`); finché non c'è, e se il file non esiste più, vale Cinzel.
 - **Display** (`display/text/TextOverlayLayer.tsx`): sopra i programmi e sotto lo schermo nero. Mostra i testi della scena in onda con `textVisibility[id] === true` (solo in modalità scena) e il testo rapido (in basso al centro, in qualunque modalità), in dissolvenza di 0,5 s (0,2 s con movimento ridotto). Un testo va a capo prima di uscire dallo stage.
 - **Visibilità**: `GO_LIVE` parte dagli `autoShow`. Lo `autoHide` lo fa il Master (`app/show/textAutoHide.ts`, montato nella shell): un timer per testo visibile, con chiave cue + testo + durata, quindi mostrare di nuovo un testo, rimandare in onda la scena o cambiare la durata fa ripartire il conto. I timer emettono `SET_TEXT_VISIBLE false`, così gli interruttori del Master dicono sempre il vero.
 - **Regia**: sotto Schermo nero, gli interruttori dei testi della scena in onda (1–9) e "Testi" (T: li nasconde tutti se ce n'è uno visibile, altrimenti li mostra). Il testo rapido sta in un popover accanto a Schermo nero (testo, font, tre grandezze, "Mostra ai giocatori"; Ctrl+Invio), salvato in `show.quickText` anche quando è nascosto. L'anteprima della Regia mostra i testi che compaiono con la scena.
@@ -486,7 +487,7 @@ L'app segue la Fabula Ultima Third-Party Tabletop License 1.0 (copia in `docs/li
 
 - **Avvisi** (`settings/LicenseBlock.tsx`): in fondo alle Impostazioni. Lo schermo giocatori non li mostra.
 - **Link alla licenza** (`electron/license.ts`): è l'unico indirizzo che l'app desktop apre nel browser di sistema.
-- **Licenze dei componenti**: `licenses/libraries.md` lo scrive la build (`build.license` di Vite) e comprende i font; `public/licenses/pixelfx.txt` è scritto a mano, perché PixelFx è copiato nel codice. Si leggono anche offline.
+- **Licenze dei componenti**: `licenses/libraries.md` lo scrive la build (`build.license` di Vite) e comprende i font; `pixelfx.txt` e `credit-valley.txt`, in `public/licenses/`, sono scritti a mano, perché quei componenti sono copiati nel codice. Si leggono anche offline.
 
 ## Leaf Screen (fase 29)
 
@@ -529,3 +530,4 @@ Il progetto si chiama **Leaf Screen**: "Fable" era troppo vicino a "Fabula", che
 | 27   | Effetti pronti per ogni tipo, proposte in base all'abilità, esportazione di un singolo effetto                                                                                   | ✅    |
 | 28   | Licenza di Fabula Ultima: avvisi, link alla licenza, licenze dei componenti                                                                                                      | ✅    |
 | 29   | Nuovo nome **Leaf Screen**, file `.leaf`, via il supporto ai nomi e ai file precedenti                                                                                           | ✅    |
+| 30   | Font del manuale (Antonio e PT Sans Narrow nell'interfaccia), simboli di Fabula Ultima accanto ai termini di gioco, tipo delle abilità                                           | ✅    |

@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/shallow'
 import { library } from '@/app/library/library'
 import { battleStore, useBattleStore } from '@/app/store'
 import type { Combatant, Unit } from '@/domain'
+import { GameTerm } from '@/features/display'
 import { parseWholeNumber } from '@/shared/lib/numbers'
 import { Button } from '@/shared/ui/Button'
 import { NumberField, TextField } from '@/shared/ui/fields'
@@ -65,10 +66,13 @@ function DeleteSheet({ unit, onDeleted }: { unit: Unit; onDeleted: () => void })
 }
 
 /** A party member's live PV/PM while on the field: changed from the cockpit, not here. */
-function LiveValue({ label, value, max }: { label: string; value: number; max: number }) {
+function LiveValue({ id, value, max }: { id: 'hp' | 'mp'; value: number; max: number }) {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-1">
-      <span className={LABEL}>{label}</span>
+      <span className={LABEL}>
+        <GameTerm id={id}>{t(`library.fields.${id}`)}</GameTerm>
+      </span>
       <span className="flex h-10 items-center rounded-md bg-slate-900 px-3 text-slate-200 tabular-nums ring-1 ring-slate-700">
         {value} / {max}
       </span>
@@ -161,7 +165,11 @@ export function UnitEditor({ unit, autoFocusName, onDeleted }: Props) {
   const numberField = (field: DraftField & ('maxHp' | 'maxMp' | 'hp' | 'mp')) => (
     <div className="flex flex-col gap-1">
       <NumberField
-        label={t(`library.fields.${field}`)}
+        label={
+          <GameTerm id={field === 'hp' || field === 'maxHp' ? 'hp' : 'mp'}>
+            {t(`library.fields.${field}`)}
+          </GameTerm>
+        }
         value={draft[field]}
         min={field === 'maxHp' ? 1 : 0}
         onValueChange={(value) => set({ [field]: value })}
@@ -213,8 +221,8 @@ export function UnitEditor({ unit, autoFocusName, onDeleted }: Props) {
             {numberField('maxMp')}
             {party && !live && numberField('hp')}
             {party && !live && numberField('mp')}
-            {live && <LiveValue label={t('library.fields.hp')} value={live.hp} max={live.maxHp} />}
-            {live && <LiveValue label={t('library.fields.mp')} value={live.mp} max={live.maxMp} />}
+            {live && <LiveValue id="hp" value={live.hp} max={live.maxHp} />}
+            {live && <LiveValue id="mp" value={live.mp} max={live.maxMp} />}
           </div>
           {party && (
             <p className="text-sm text-slate-400">

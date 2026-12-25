@@ -21,6 +21,11 @@ const uniqueStatuses = z
   .array(StatusIdSchema)
   .refine((s) => new Set(s).size === s.length, { message: 'statuses must be unique' })
 
+/** What an ability is in the rules. An offensive spell has a mark of its own. */
+export const ABILITY_TYPES = ['melee', 'ranged', 'spell', 'offensiveSpell', 'other'] as const
+export const AbilityTypeSchema = z.enum(ABILITY_TYPES)
+export type AbilityType = z.infer<typeof AbilityTypeSchema>
+
 /**
  * A saved ability. Name, effect, kind and statuses prefill the action panel. MP cost and
  * amount are only reminders: the GM always types the real numbers (they depend on the roll).
@@ -32,6 +37,8 @@ export const AbilitySchema = z.object({
   effect: EffectRefSchema.nullable(),
   /** The ability's own sound; null = the effect's. Older sheets have none. */
   soundAssetId: z.string().min(1).nullable().default(null),
+  /** null = not said. Older sheets have none. */
+  type: AbilityTypeSchema.nullable().default(null),
   /** null = statuses only, no PV/PM change. */
   kind: ActionKindSchema.nullable(),
   statuses: uniqueStatuses,

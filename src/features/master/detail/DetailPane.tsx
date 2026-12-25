@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useUnit } from '@/app/library/hooks'
 import { useBattleStore } from '@/app/store'
 import type { Ability, Combatant, Unit } from '@/domain'
-import { ResourceGauge, StateTag, StatusIcons } from '@/features/display'
+import { GameTerm, KIND_SYMBOLS, ResourceGauge, StateTag, StatusIcons } from '@/features/display'
 import { Button } from '@/shared/ui/Button'
 import { Toggle } from '@/shared/ui/fields'
 
@@ -16,16 +16,37 @@ import { ActionComposer } from './ActionComposer'
 function AbilityMeta({ ability }: { ability: Ability }) {
   const { t } = useTranslation()
   const effectName = useEffectName()
-  const parts = [
-    ability.kind ? t(`master.action.kinds.${ability.kind}`) : t('master.action.kinds.none'),
-    effectName(ability.effect),
-    ability.mpCostHint !== null && t('master.ability.mpHint', { n: ability.mpCostHint }),
-    ability.amountHint !== null && t('master.ability.amountHint', { n: ability.amountHint }),
-  ].filter(Boolean)
+  const { type, element, kind, mpCostHint, amountHint, statuses } = ability
   return (
     <span className="flex flex-wrap items-center gap-x-2 text-sm text-slate-400 tabular-nums">
-      {parts.join(' · ')}
-      {ability.statuses.length > 0 && <StatusIcons statuses={ability.statuses} size={18} />}
+      <span>
+        {type && (
+          <>
+            <GameTerm id={type}>{t(`abilityTypes.${type}`)}</GameTerm>
+            {' · '}
+          </>
+        )}
+        {element && (
+          <>
+            <GameTerm id={element}>{t(`elements.${element}`)}</GameTerm>
+            {' · '}
+          </>
+        )}
+        {kind ? (
+          <GameTerm id={KIND_SYMBOLS[kind]}>{t(`master.action.kinds.${kind}`)}</GameTerm>
+        ) : (
+          t('master.action.kinds.none')
+        )}
+        {` · ${effectName(ability.effect)}`}
+        {mpCostHint !== null && (
+          <>
+            {' · '}
+            <GameTerm id="mp">{t('master.ability.mpHint', { n: mpCostHint })}</GameTerm>
+          </>
+        )}
+        {amountHint !== null && ` · ${t('master.ability.amountHint', { n: amountHint })}`}
+      </span>
+      {statuses.length > 0 && <StatusIcons statuses={statuses} size={18} />}
     </span>
   )
 }

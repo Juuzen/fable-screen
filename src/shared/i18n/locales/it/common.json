@@ -390,6 +390,7 @@
       "hintNote": "Costo PM e valore sono promemoria: compaiono come suggerimento, il numero vero lo scrivi tu in battaglia.",
       "label": "Abilità {{n}}",
       "sound": "Suono",
+      "type": "Tipo",
       "element": "Elemento",
       "multiple": "Colpisce più volte",
       "multipleHint": "Un bersaglio per ogni colpo, anche lo stesso.",
@@ -1038,6 +1039,14 @@
       "glitch-wipe": "Glitch",
       "crt-off": "Spegnimento CRT"
     }
+  },
+  "abilityTypes": {
+    "melee": "Attacco in mischia",
+    "ranged": "Attacco a distanza",
+    "spell": "Incantesimo",
+    "offensiveSpell": "Incantesimo offensivo",
+    "other": "Altra azione",
+    "none": "Nessuno"
   },
   "elements": {
     "none": "Nessuno",

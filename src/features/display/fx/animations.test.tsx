@@ -46,12 +46,14 @@ describe('FloatingTextLayer', () => {
     ])
     expect(screen.getByTestId('fx-heal')).toHaveTextContent('+5')
     expect(screen.getByTestId('fx-mpLoss')).toHaveTextContent('−8 PM')
+    expect(screen.getByTestId('fx-mpLoss').querySelector('[data-symbol="mp"]')).toBeInTheDocument()
   })
 
   it('announces an applied status by name, in a light tint of its badge colour', () => {
     renderLayer([{ id: 1, kind: 'status', targetId: 'orc', status: 'poisoned' }])
     const text = screen.getByTestId('fx-status')
     expect(text).toHaveTextContent('Avvelenato!')
+    expect(text.querySelector('[data-status="poisoned"]')).toBeInTheDocument()
     expect(text.className).toContain('text-emerald-300')
   })
 

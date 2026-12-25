@@ -7,6 +7,7 @@ import '@fontsource/cinzel/600.css'
 import '@fontsource/cinzel/700.css'
 import '@fontsource/antonio/latin-700.css'
 import './fonts/interface.css'
+import './fonts/fabula-ultima-icons.css'
 // The fonts players may read in scene texts (see features/display/text/fonts.ts).
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/im-fell-english/latin-400.css'

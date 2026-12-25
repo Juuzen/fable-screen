@@ -6,7 +6,9 @@ import type { TFunction } from 'i18next'
 import type { CombatantId } from '@/domain'
 
 import type { Fx } from './fx'
+import { StatusIcon } from '../hud/StatusIcons'
 import { STATUS_VISUALS } from '../hud/statusVisuals'
+import { GameSymbol } from '../symbols/GameTerm'
 import { useFx } from './fxContext'
 
 export type Anchor = { x: number; y: number }
@@ -43,6 +45,15 @@ function labelOf(fx: Fx, t: TFunction): string | null {
   }
 }
 
+/** What the text names: the badge of a status, the symbol of MP. */
+function FloatingSymbol({ fx }: { fx: Fx }) {
+  if (fx.kind === 'status' && fx.status) return <StatusIcon status={fx.status} size={48} />
+  if (fx.kind === 'mpLoss' || fx.kind === 'mpGain') {
+    return <GameSymbol id="mp" className="drop-shadow-[0_0_3px_rgba(10,10,25,.9)]" />
+  }
+  return null
+}
+
 function FloatingText({
   fx,
   label,
@@ -58,7 +69,7 @@ function FloatingText({
   return (
     <motion.div
       data-testid={`fx-${fx.kind}`}
-      className={`font-display absolute -translate-x-1/2 -translate-y-full font-black whitespace-nowrap [-webkit-text-stroke:6px_rgba(10,10,25,.9)] [paint-order:stroke_fill] ${STYLE[fx.kind]} ${colour}`}
+      className={`font-display absolute flex -translate-x-1/2 -translate-y-full items-center gap-3 font-black whitespace-nowrap [-webkit-text-stroke:6px_rgba(10,10,25,.9)] [paint-order:stroke_fill] ${STYLE[fx.kind]} ${colour}`}
       style={{ left: anchor.x, top: anchor.y }}
       // Stays in place: fades in, holds, fades out.
       initial={{ opacity: 0 }}
@@ -66,6 +77,7 @@ function FloatingText({
       transition={{ duration: 1.4, times: [0, 0.15, 0.7, 1], ease: 'easeInOut' }}
       onAnimationComplete={onDone}
     >
+      <FloatingSymbol fx={fx} />
       {label}
     </motion.div>
   )

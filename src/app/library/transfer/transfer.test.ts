@@ -83,6 +83,7 @@ async function seedPorto(lib: Library) {
         name: 'Fuoco',
         effect: customEffectRef('fiamma'),
         soundAssetId: null,
+        type: 'melee',
         element: null,
         iterations: null,
         kind: 'damage',
@@ -240,6 +241,7 @@ describe('import', () => {
     expect((await target.getAsset(goblin.spriteAssetId!))?.name).toBe('Goblin')
     const [effect] = await target.listEffects()
     expect(goblin.abilities[0]?.effect).toBe(customEffectRef(effect!.id))
+    expect(goblin.abilities[0]?.type).toBe('melee')
     const [videoId] = assetsIn(mapEffectAssets, effect!)
     expect((await target.getAsset(videoId!))?.name).toBe('Fiamma')
   })

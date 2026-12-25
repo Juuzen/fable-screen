@@ -26,6 +26,16 @@ colors:
   status-shaken: '#4f46e5'
   status-enraged: '#dc2626'
   status-poisoned: '#059669'
+  element-fire: '#e9a032'
+  element-ice: '#c4e3f8'
+  element-earth: '#cda34d'
+  element-air: '#cad23f'
+  element-poison: '#c97fa1'
+  element-bolt: '#ffef5a'
+  element-light: '#fff7ba'
+  element-dark: '#a78be0'
+  element-physical: '#dadada'
+  element-none: '#94a3b8'
   text-outline: '#0a0a19'
   dusk-sky-top: '#1a1440'
   dusk-sky-mid: '#3b2a63'
@@ -61,7 +71,7 @@ typography:
     fontWeight: 900
     lineHeight: 1
   page-title:
-    fontFamily: 'Cinzel, Georgia, serif'
+    fontFamily: 'Antonio, Arial Narrow, sans-serif'
     fontSize: '1.875rem'
     fontWeight: 700
     lineHeight: 1.2
@@ -78,6 +88,12 @@ typography:
     fontWeight: 600
     lineHeight: 1.55
     letterSpacing: '0.025em'
+  section-title:
+    fontFamily: 'Antonio, Arial Narrow, sans-serif'
+    fontSize: '1.125rem'
+    fontWeight: 700
+    lineHeight: 1.55
+    letterSpacing: '0.025em'
   nav-item:
     fontFamily: 'Cinzel, Georgia, serif'
     fontSize: '0.875rem'
@@ -85,36 +101,36 @@ typography:
     lineHeight: 1.375
     letterSpacing: '0.025em'
   gauge-value:
-    fontFamily: 'Inter Variable, system-ui, sans-serif'
+    fontFamily: 'Leaf Interface, Arial Narrow, system-ui, sans-serif'
     fontSize: '1.5rem'
     fontWeight: 600
     lineHeight: 1.33
     fontFeature: 'tnum'
   body:
-    fontFamily: 'Inter Variable, system-ui, sans-serif'
+    fontFamily: 'Leaf Interface, Arial Narrow, system-ui, sans-serif'
     fontSize: '0.875rem'
     fontWeight: 400
     lineHeight: 1.43
   section-label:
-    fontFamily: 'Inter Variable, system-ui, sans-serif'
+    fontFamily: 'Leaf Interface, Arial Narrow, system-ui, sans-serif'
     fontSize: '0.75rem'
     fontWeight: 600
     lineHeight: 1.33
     letterSpacing: '0.05em'
   label:
-    fontFamily: 'Inter Variable, system-ui, sans-serif'
+    fontFamily: 'Leaf Interface, Arial Narrow, system-ui, sans-serif'
     fontSize: '0.75rem'
     fontWeight: 500
     lineHeight: 1.33
     letterSpacing: '0.025em'
   tag:
-    fontFamily: 'Inter Variable, system-ui, sans-serif'
+    fontFamily: 'Leaf Interface, Arial Narrow, system-ui, sans-serif'
     fontSize: '0.875rem'
     fontWeight: 700
     lineHeight: 1.43
     letterSpacing: '0.1em'
   tally-tag:
-    fontFamily: 'Inter Variable, system-ui, sans-serif'
+    fontFamily: 'Leaf Interface, Arial Narrow, system-ui, sans-serif'
     fontSize: '0.75rem'
     fontWeight: 700
     lineHeight: 1.33
@@ -337,7 +353,8 @@ Due colori di segnale si dividono la plancia senza sovrapporsi: l'**indaco** dic
 - Finestra JRPG blu a doppio bordo bianco come contenitore firma, sul Display e nei due punti del Master che parlano di gioco: menu laterale e monitor in onda.
 - Semantica cromatica fissa sul Display: verde sano, ambra Crisi, rosso KO, azzurro PM.
 - Sul Master: indaco per ciò che il GM sceglie, rosa tally per ciò che i giocatori vedono.
-- Cinzel per tutto ciò che è nome o evento, Inter per numeri, etichette e controlli.
+- Cinzel per tutto ciò che è nome o evento, Antonio per i titoli delle sezioni, PT Sans Narrow per numeri, etichette e controlli. Il menu laterale tiene Cinzel e Inter.
+- Ogni termine di gioco (elemento, status, tipo di abilità, PV, PM) accompagnato dal suo simbolo.
 - Stato sempre doppio: colore più testo o forma, mai solo colore.
 - Movimento rapido e coreografato, con fallback statico per "riduci movimento".
 
@@ -362,6 +379,7 @@ Un blu da cartuccia saturo e una semantica di gioco ad alto contrasto sullo sche
 - **Ambra Crisi** (crisis-amber → crisis-amber-glint): barra PV in Crisi; crisis-amber-tag per l'etichetta "Crisi", crisis-amber-text per nome e valore in Crisi e il bagliore pulsante della cornice dello slot.
 - **Rosso KO** (ko-red → ko-red-bright): barra PV a zero; ko-red-tag per l'etichetta "KO", ko-red-text per nome e valore abbattuti, ring rosso semitrasparente sulla cornice.
 - **Colori degli status** (status-slow, status-dazed, status-weak, status-shaken, status-enraged, status-poisoned): il fondo dei sei badge (Lento azzurro, Confuso viola, Debole pietra, Scosso indaco, Furente rosso, Avvelenato smeraldo). Il testo fluttuante usa la tinta 300 della stessa tonalità.
+- **Colori degli elementi** (element-fire … element-none): simbolo e nome di ogni elemento. Sono i colori che il font dei simboli dà ai suoi glifi; solo Ombra è schiarita, per leggersi sull'ardesia, e Non elementale è grigio. Su un segmento selezionato (indaco) simbolo e nome diventano bianchi.
 
 ### Neutral
 
@@ -377,7 +395,7 @@ Un blu da cartuccia saturo e una semantica di gioco ad alto contrasto sullo sche
 
 ### Named Rules
 
-**La Regola del Semaforo.** Verde, ambra e rosso appartengono a PV, Crisi e KO. Non si usano per nient'altro sullo schermo dei giocatori, così il colore di una barra si legge da tre metri senza leggere il numero.
+**La Regola del Semaforo.** Verde, ambra e rosso appartengono a PV, Crisi e KO. Non si usano per nient'altro sullo schermo dei giocatori, salvo il cuore rosso accanto a "PV" (la scritta resta chiara), così il colore di una barra si legge da tre metri senza leggere il numero.
 
 **La Regola dell'Unico Comando.** Sul Master l'indaco pieno compare su un solo comando per schermata (in Regia "Manda in onda", o "Prepara la battaglia" / "Inizia battaglia"); la selezione usa l'indaco solo come tinta al 20% con ring. Rosso e verde dei pulsanti significano danno e cura, come sul Display.
 
@@ -386,28 +404,34 @@ Un blu da cartuccia saturo e una semantica di gioco ad alto contrasto sullo sche
 ## Typography
 
 **Display Font:** Cinzel (con Georgia, serif)
-**Body Font:** Inter Variable (con system-ui, sans-serif)
+**Heading Font:** Antonio (con Arial Narrow, sans-serif)
+**Body Font:** PT Sans Narrow, come "Leaf Interface" (con Arial Narrow, system-ui, sans-serif)
+**Sidebar Font:** Inter Variable, solo nel menu laterale
+**Symbol Font:** Fabula Ultima Icons
 
-**Character:** Cinzel dà l'incisione da titolo di JRPG fantasy a nomi, luoghi ed eventi; non ha minuscole, quindi le minuscole escono come maiuscoletto. Inter tiene numeri, etichette e controlli asciutti e tabellari. Entrambi sono inclusi via @fontsource, quindi funzionano offline.
+**Character:** Cinzel dà l'incisione da titolo di JRPG fantasy a nomi, luoghi ed eventi; non ha minuscole, quindi le minuscole escono come maiuscoletto. Antonio, stretto e pieno, intitola pagine, sezioni e pannelli. PT Sans Narrow tiene numeri, etichette e controlli: ha cifre tutte larghe uguali e solo i pesi 400 e 700 (500 esce normale, 600 in grassetto). Nell'interfaccia è ingrandito del 9% (`src/fonts/interface.css`), perché a 12–14px risulti grande come un font di larghezza normale. Sono tutti inclusi nell'app, quindi funzionano offline.
 
 ### Hierarchy
 
 - **Display** (Cinzel 700, 36px, tracking 0.05em): nome dell'abilità nel banner d'azione.
 - **Combat Number** (Cinzel 900, 72px; 48–60px per PM, Crisi, KO e status): testo fluttuante con contorno di 6px e `paint-order: stroke fill`.
-- **Page Title** (Cinzel 700, 30px, tracking 0.025em): titolo di pagina del Master (Impostazioni).
-- **Headline** (Cinzel 700, 24px, tracking 0.025em): nome del membro del party sullo slot; nome dell'area aperta in Regia; titolo dell'editor di scena (24px, con l'icona del tipo in indaco-300).
-- **Title** (Cinzel 600, 18px, tracking 0.025em): nome della scena sotto il monitor di anteprima, nomi nemici, titoli dei Panel. Il nome della scena nell'editor è un campo in Cinzel 600 a 20px.
+- **Page Title** (Antonio 700, 30px, tracking 0.025em): titolo di pagina del Master (Impostazioni).
+- **Section Title** (Antonio 700, 18px, tracking 0.025em; 16–24px secondo il contenitore): titoli di sezioni, Panel, popover e finestre di dialogo ("Statistiche", "Campo", "Musica"); a 24px il titolo dell'editor di scena, con l'icona del tipo in indaco-300.
+- **Headline** (Cinzel 700, 24px, tracking 0.025em): nome del membro del party sullo slot; nome dell'area aperta in Regia.
+- **Title** (Cinzel 600, 18px, tracking 0.025em): nome della scena sotto il monitor di anteprima, nomi nemici. Il nome della scena nell'editor è un campo in Cinzel 600 a 20px.
 - **Nav Item** (Cinzel 600, 14px, tracking 0.025em): voci del menu laterale e nome della scena in onda nell'intestazione del monitor. Il titolo del menu ("Plancia del Master") sale a Cinzel 700, 20px.
-- **Gauge Value** (Inter 600, 24px, cifre tabellari): "48 / 62" sopra le barre del party; il massimo scende a 16px.
-- **Body** (Inter 400–600, 14px): controlli, pulsanti, nomi delle aree (600) e delle scene (500) in Regia, testo operativo. Il comando "Manda in onda" sale a 16px.
-- **Section Label** (Inter 600, 12px, maiuscolo, tracking 0.05em, Grigio Silenzio): intestazioni di colonna della Regia ("Aree", "Anteprima"); in 500 e indaco-200 all'80% per i gruppi del menu laterale (Dal vivo, Preparazione, Libreria, Sistema).
-- **Label** (Inter 500, 12px, maiuscolo, tracking 0.025em): etichette dei campi; in minuscolo e 400 per conteggi e suggerimenti.
-- **Tag** (Inter 700, 14px, maiuscolo, tracking 0.1em; 12px nella taglia piccola): "KO" e "Crisi" sul Display.
-- **Tally Tag** (Inter 700, 12px, maiuscolo, tracking 0.05em): "IN ONDA" sulla card e nell'intestazione del monitor.
+- **Gauge Value** (PT Sans Narrow 700, 24px, cifre tabellari): "48 / 62" sopra le barre del party; il massimo scende a 16px.
+- **Body** (PT Sans Narrow 400–700, 14px): controlli, pulsanti, nomi delle aree (700) e delle scene (400) in Regia, testo operativo. Il comando "Manda in onda" sale a 16px.
+- **Section Label** (PT Sans Narrow 700, 12px, maiuscolo, tracking 0.05em, Grigio Silenzio): intestazioni di colonna della Regia ("Aree", "Anteprima"); in Inter 500 e indaco-200 all'80% per i gruppi del menu laterale (Dal vivo, Preparazione, Libreria, Sistema).
+- **Label** (PT Sans Narrow 400, 12px, maiuscolo, tracking 0.025em): etichette dei campi; in minuscolo e 400 per conteggi e suggerimenti.
+- **Tag** (PT Sans Narrow 700, 14px, maiuscolo, tracking 0.1em; 12px nella taglia piccola): "KO" e "Crisi" sul Display.
+- **Tally Tag** (PT Sans Narrow 700, 12px, maiuscolo, tracking 0.05em): "IN ONDA" sulla card e nell'intestazione del monitor.
 
 ### Named Rules
 
-**La Regola del Nome Inciso.** Ciò che ha un nome nel mondo di gioco (personaggi, nemici, abilità, luoghi, scene sui monitor, voci del menu) va in Cinzel. Ciò che si conta, si regola o si preme va in Inter.
+**La Regola del Nome Inciso.** Ciò che ha un nome nel mondo di gioco (personaggi, nemici, abilità, luoghi, scene sui monitor, voci del menu) va in Cinzel. Ciò che intitola una parte dell'interfaccia va in Antonio. Ciò che si conta, si regola o si preme va in PT Sans Narrow. Il menu laterale fa storia a sé: Cinzel per le voci, Inter per il resto.
+
+**La Regola del Simbolo.** Un termine di gioco scritto come etichetta o valore ha sempre il suo simbolo davanti (`GameTerm`): elementi e Cura con nome e simbolo colorati, tipi di abilità in tinta con il testo, PV e PM con il solo simbolo colorato. Gli status usano il loro badge. Fanno eccezione le frasi, le righe dei menu a tendina (il simbolo sta nel campo) e i badge senza spazio per il nome, che lo mostrano al passaggio del mouse. I simboli non si leggono da soli: gli screen reader leggono il nome.
 
 **La Regola dei Numeri in Fila.** Ogni valore numerico usa cifre tabellari (PV, PM, conteggi delle scene, secondi di dissolvenza), così una cifra che cambia non fa ballare la riga.
 
@@ -498,11 +522,11 @@ Binario nero al 60% con ring bianco al 30%, riempimento a gradiente orizzontale 
 
 ### Slot del party, tag e badge (Display)
 
-Slot: ritratto a tutta altezza, targhetta col nome su gradiente scuro, badge a 30px, gauge in basso; ring di 2px bianco al 35% a riposo, ambra pulsante in Crisi, rosso al 70% in KO con ritratto desaturato. Tag "KO" su rosso con testo bianco, "Crisi" su ambra con testo ambra-950 che pulsa, sempre testuali. Badge di status: cerchio o rombo nel colore dello status, ring bianco all'80%, icona Lucide bianca; sul Master gli stessi badge fanno da interruttori (spenti al 30% e in scala di grigi).
+Slot: ritratto a tutta altezza, targhetta col nome su gradiente scuro, badge a 30px, gauge in basso; ring di 2px bianco al 35% a riposo, ambra pulsante in Crisi, rosso al 70% in KO con ritratto desaturato. Tag "KO" su rosso con testo bianco, "Crisi" su ambra con testo ambra-950 che pulsa, sempre testuali. Badge di status: cerchio o rombo nel colore dello status, ring bianco all'80%, icona Lucide bianca; Lento lumaca, Confuso girandola, Debole doppia freccia giù, Scosso vibrazione, Furente volto arrabbiato, Avvelenato rischio biologico. Sul Master gli stessi badge, con il nome accanto dove c'è posto, fanno da interruttori (spenti in scala di grigi).
 
 ### Testo fluttuante e banner d'azione
 
-Testo in Cinzel 900 con contorno scuro di 6px, due corsie per combattente (numeri e testo), appare, resta e sfuma in 1,4s senza spostarsi. Il banner è una finestra JRPG con il nome dell'abilità in Display che entra dall'alto (16px) e si allarga da 85% a 100% in 220ms.
+Testo in Cinzel 900 con contorno scuro di 6px, due corsie per combattente (numeri e testo), appare, resta e sfuma in 1,4s senza spostarsi. Uno status ha davanti il suo badge da 48px, i PM la goccia. Il banner è una finestra JRPG con il nome dell'abilità in Display che entra dall'alto (16px) e si allarga da 85% a 100% in 220ms.
 
 ### Pulsanti (Master)
 
@@ -519,11 +543,11 @@ Fondo Nero Console, bordo da 1px ardesia-600, 6px di raggio, altezza 40px; al fo
 
 ### Testi sulle scene
 
-I testi per i giocatori usano i font inclusi (Cinzel, Cormorant Garamond, IM Fell English, Uncial Antiqua, MedievalSharp, Inter) o quelli caricati; contorno e ombra scalano con la grandezza (contorno 8% in nero-ardesia al 90%, ombra 4% / 12%). Nell'editor lo stage accanto ai campi è la superficie di lavoro: margine di sicurezza tratteggiato bianco al 20%, testo selezionato con contorno indaco-400, gli altri tratteggiati; i testi che partono nascosti sono al 55%; le guide d'aggancio sono linee indaco-300. L'inspector è un riquadro Ardesia Pannello al 60% con ring Linea Console: parole, poi aspetto (font col link "Carica un font", grandezza, colore, allineamento in segmenti icona, contorno e ombra), poi comportamento (compare con la scena, si nasconde dopo).
+I testi per i giocatori usano i font inclusi (Cinzel, Cormorant Garamond, IM Fell English, Uncial Antiqua, MedievalSharp, Credit Valley, Antonio, PT Sans Narrow, Inter) o quelli caricati; contorno e ombra scalano con la grandezza (contorno 8% in nero-ardesia al 90%, ombra 4% / 12%). Nell'editor lo stage accanto ai campi è la superficie di lavoro: margine di sicurezza tratteggiato bianco al 20%, testo selezionato con contorno indaco-400, gli altri tratteggiati; i testi che partono nascosti sono al 55%; le guide d'aggancio sono linee indaco-300. L'inspector è un riquadro Ardesia Pannello al 60% con ring Linea Console: parole, poi aspetto (font col link "Carica un font", grandezza, colore, allineamento in segmenti icona, contorno e ombra), poi comportamento (compare con la scena, si nasconde dopo).
 
 ### Panel, popover e menu
 
-Panel: Ardesia Pannello all'80%, bordo Linea Console, 12px di raggio, padding 16px, titolo in Title. Popover e guida scorciatoie: Ardesia Pannello pieno, bordo ardesia-700, 8–12px di raggio, padding 16px, ombra galleggiante; non sono modali, si chiudono con Esc o un clic fuori. Il popover è fisso sullo schermo, sotto o sopra il pulsante, e non viene mai tagliato dalle colonne con lo scroll. Il menu "⋯" ha voci in Body con padding 4px attorno.
+Panel: Ardesia Pannello all'80%, bordo Linea Console, 12px di raggio, padding 16px, titolo in Section Title. Popover e guida scorciatoie: Ardesia Pannello pieno, bordo ardesia-700, 8–12px di raggio, padding 16px, ombra galleggiante; non sono modali, si chiudono con Esc o un clic fuori. Il popover è fisso sullo schermo, sotto o sopra il pulsante, e non viene mai tagliato dalle colonne con lo scroll. Il menu "⋯" ha voci in Body con padding 4px attorno.
 
 ### Movimento
 

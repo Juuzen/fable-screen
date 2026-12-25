@@ -66,6 +66,7 @@ describe('Effect Studio', () => {
       name: 'Fuoco',
       effect: 'custom:fiamma',
       soundAssetId: null,
+      type: null,
       element: 'fire',
       iterations: null,
       kind: 'damage',
@@ -88,6 +89,12 @@ describe('Effect Studio', () => {
     await user.click(screen.getByRole('button', { name: 'Conferma: elimina Fiamma' }))
     await waitFor(async () => expect(await library.listEffects()).toHaveLength(1))
     expect((await library.getUnits(['u'])).get('u')?.abilities[0]?.effect).toBeNull()
+  })
+
+  it('shows each type with its symbol', async () => {
+    renderMaster('/master/effects')
+    const fire = await screen.findByRole('button', { name: 'Fuoco' })
+    expect(fire.querySelector('[data-symbol="fire"]')).toBeInTheDocument()
   })
 
   it('customises a ready effect, and offers those that suit the ability first', async () => {
