@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: no veil over the picture, no ground. Petals fall past the bottom edge.
+// Adapted from pixelfx for Leaf Screen: no veil over the picture, no ground. Petals fall past the bottom edge.
 // Things that flutter down (a fall timed to land as their time in the air runs out, a flip by squashing across,
 // a rest on the ground and a fade) after Sprite Fusion's open-source falling leaves
 // (https://www.spritefusion.com/pixel-art-vfx/falling-leaves), MIT License, Copyright (c) 2026 Hugo Duprez.

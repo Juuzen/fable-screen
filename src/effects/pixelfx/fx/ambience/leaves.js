@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: no veil over the picture, no ground. Leaves fall past the bottom edge.
+// Adapted from pixelfx for Leaf Screen: no veil over the picture, no ground. Leaves fall past the bottom edge.
 // The falling leaf (a pendulum swing that speeds through the bottom of each arc, a tilt that follows it, a flip
 // by squashing across, a rest on the ground, a litter of fallen leaves) is adapted from Sprite Fusion's
 // open-source falling leaves (https://www.spritefusion.com/pixel-art-vfx/falling-leaves), MIT License,

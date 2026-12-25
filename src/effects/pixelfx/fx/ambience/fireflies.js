@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: no veil over the picture, no ground.
+// Adapted from pixelfx for Leaf Screen: no veil over the picture, no ground.
 // The firefly (a wandering point that glows up and fades on its own rhythm, close ones drawn with a dark body,
 // beating wings and a lantern that throws a big soft light, grass blades swaying underneath) is adapted from
 // Sprite Fusion's open-source fireflies (https://www.spritefusion.com/pixel-art-vfx/fireflies), MIT License,

@@ -1,7 +1,7 @@
 import { desktopBridge } from './desktop'
 
 /**
- * Hands an exported .fable file to the GM: the desktop app asks where to save it (native
+ * Hands an exported .leaf file to the GM: the desktop app asks where to save it (native
  * dialog), the browser downloads it. Resolves false when the GM cancels the dialog.
  */
 export async function saveFableFile(name: string, bytes: Uint8Array): Promise<boolean> {

@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: no veil over the picture, no ground.
+// Adapted from pixelfx for Leaf Screen: no veil over the picture, no ground.
 // Snow driven near-flat by the wind (depth layers of streaks, a gusty wind) after Sprite Fusion's open-source snow
 // (https://www.spritefusion.com/pixel-art-vfx/snow), MIT License, Copyright (c) 2026 Hugo Duprez.
 import { fit, smooth, rand, wrap, TAU, WHITE } from "../../core/index.js";

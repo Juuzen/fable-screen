@@ -1,4 +1,4 @@
-# Fable Screen
+# Leaf Screen
 
 Schermo di gioco per il GM su doppio schermo: il Master (`#/master`) comanda, il Display (`#/display`) mostra. Architettura e decisioni: `docs/ARCHITECTURE.md`. Prodotto: `PRODUCT.md`. Stile: `DESIGN.md`.
 
@@ -8,7 +8,7 @@ Schermo di gioco per il GM su doppio schermo: il Master (`#/master`) comanda, il
 - Il Master è l'unica fonte di verità. Il Display non contiene regole di gioco.
 - `src/domain` è TypeScript puro e non importa altri livelli. I confini tra i livelli sono controllati da Oxlint (`.oxlintrc.json`): non si aggirano con commenti `disable`.
 - Gli schemi Zod sono l'unica fonte dei tipi. Tutto ciò che si legge da disco, file o canale passa da uno schema.
-- Cambiare un dato salvato richiede una migrazione e un test che parta dal formato vecchio: Dexie (`infra/library/libraryDb.ts`), `localStorage` (`app/store/migrations.ts`), sincronizzazione (`app/sync/protocol.ts`), file `.fable` (`app/library/transfer`).
+- Cambiare un dato salvato richiede una migrazione e un test che parta dal formato vecchio: Dexie (`infra/library/libraryDb.ts`), `localStorage` (`app/store/migrations.ts`), sincronizzazione (`app/sync/protocol.ts`), file `.leaf` (`app/library/transfer`).
 
 ## Licenza di Fabula Ultima
 

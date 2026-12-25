@@ -80,7 +80,7 @@ function webPreferences(extra: Electron.WebPreferences = {}): Electron.WebPrefer
 
 function createMasterWindow(): void {
   masterWindow = new BrowserWindow({
-    title: 'Fable Screen',
+    title: 'Leaf Screen',
     width: 1440,
     height: 900,
     minWidth: 1024,
@@ -128,7 +128,7 @@ async function openDisplayWindow(): Promise<void> {
     return
   }
   const win = new BrowserWindow({
-    title: 'Fable Screen — Display',
+    title: 'Leaf Screen — Display',
     width: 1280,
     height: 720,
     show: false,
@@ -199,12 +199,12 @@ function registerIpc(): void {
   handle('file:save-fable', (name, data) => saveFableFile(name, data))
 }
 
-/** Saves an exported .fable file where the GM chooses; false when they cancel. */
+/** Saves an exported .leaf file where the GM chooses; false when they cancel. */
 async function saveFableFile(name: unknown, data: unknown): Promise<boolean> {
   if (typeof name !== 'string' || !(data instanceof Uint8Array)) throw new Error('Bad file')
   const options: Electron.SaveDialogOptions = {
     defaultPath: path.join(app.getPath('documents'), path.basename(name)),
-    filters: [{ name: 'Fable Screen', extensions: ['fable'] }],
+    filters: [{ name: 'Leaf Screen', extensions: ['leaf'] }],
   }
   const { canceled, filePath } = masterWindow
     ? await dialog.showSaveDialog(masterWindow, options)
@@ -262,7 +262,7 @@ app.on('web-contents-created', (_event, contents) => lockDown(contents))
 app.on('window-all-closed', () => app.quit())
 
 void app.whenReady().then(() => {
-  if (process.platform === 'win32') app.setAppUserModelId('io.github.juuzen.fablescreen')
+  if (process.platform === 'win32') app.setAppUserModelId('io.github.juuzen.leafscreen')
   if (!DEV_SERVER_URL) Menu.setApplicationMenu(null)
   // Nothing in the app needs the camera, the microphone, notifications or the like.
   session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) =>

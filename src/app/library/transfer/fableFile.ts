@@ -8,23 +8,20 @@ import {
   ShowDefaultsSchema,
   SoundSettingsSchema,
   UnitSchema,
-  upgradeScene,
-  upgradeSceneAudio,
-  upgradeShowDefaults,
 } from '@/domain'
-import { StudioEffectSchema, upgradeVideoEffect } from '@/effects'
+import { StudioEffectSchema } from '@/effects'
 
 /** Extension of the files the app exports: a zip with a manifest and the files. */
-export const FABLE_EXTENSION = '.fable'
-export const FABLE_FORMAT = 'fable-screen'
+export const FABLE_EXTENSION = '.leaf'
+export const FABLE_FORMAT = 'leaf-screen'
 /** Bumped when the manifest changes in a way older apps cannot read. */
-export const FABLE_VERSION = 4
+export const FABLE_VERSION = 1
 
 const MANIFEST = 'manifest.json'
 const ASSET_DIR = 'assets/'
 
 /**
- * What a .fable file holds. `areas`: some areas with their scenes and what those use (sheets,
+ * What a .leaf file holds. `areas`: some areas with their scenes and what those use (sheets,
  * effects, files). `effects`: some effects with their files. `backup`: the whole library, with its sound settings and timings.
  */
 export const FableManifestSchema = z.object({
@@ -51,12 +48,12 @@ export type FableProblem = 'notFable' | 'newer' | 'invalid' | 'missingFile'
 export class FableFileError extends Error {
   readonly problem: FableProblem
   constructor(problem: FableProblem, detail?: unknown) {
-    super(`Cannot read .fable file: ${problem}`, { cause: detail })
+    super(`Cannot read .leaf file: ${problem}`, { cause: detail })
     this.problem = problem
   }
 }
 
-/** The bytes of a .fable file. Pictures and sounds are stored as they are (already compressed). */
+/** The bytes of a .leaf file. Pictures and sounds are stored as they are (already compressed). */
 export function packFable(
   manifest: FableManifest,
   files: ReadonlyMap<string, Uint8Array>,
@@ -69,24 +66,9 @@ export function packFable(
   return zipSync(entries)
 }
 
-/** v1 (phase 16): three music fades and a transition, now one. v2 (phase 20): one track.
- * v3 (phase 22): effects made of one video. */
-function upgradeManifest(json: unknown, version: unknown): unknown {
-  if (typeof version !== 'number' || version >= FABLE_VERSION) return json
-  const old = json as { scenes?: unknown; effects?: unknown; settings?: { show?: unknown } | null }
-  const upgrade = (scene: unknown) => upgradeSceneAudio(upgradeScene(scene))
-  return {
-    ...old,
-    version: FABLE_VERSION,
-    scenes: Array.isArray(old.scenes) ? old.scenes.map(upgrade) : old.scenes,
-    effects: Array.isArray(old.effects) ? old.effects.map(upgradeVideoEffect) : old.effects,
-    settings: old.settings && { ...old.settings, show: upgradeShowDefaults(old.settings.show) },
-  }
-}
-
 export type FableContents = { manifest: FableManifest; files: Map<string, Uint8Array> }
 
-/** Reads and checks a .fable file; throws a FableFileError saying what is wrong with it. */
+/** Reads and checks a .leaf file; throws a FableFileError saying what is wrong with it. */
 export function unpackFable(bytes: Uint8Array): FableContents {
   let entries: Record<string, Uint8Array>
   try {
@@ -108,7 +90,7 @@ export function unpackFable(bytes: Uint8Array): FableContents {
   if (typeof head.version === 'number' && head.version > FABLE_VERSION) {
     throw new FableFileError('newer')
   }
-  const parsed = FableManifestSchema.safeParse(upgradeManifest(json, head.version))
+  const parsed = FableManifestSchema.safeParse(json)
   if (!parsed.success) throw new FableFileError('invalid', parsed.error)
 
   const files = new Map<string, Uint8Array>()

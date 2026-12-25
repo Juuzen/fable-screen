@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Fable Screen"
+    "title": "Leaf Screen"
   },
   "master": {
     "title": "Plancia del Master",
@@ -664,7 +664,7 @@
       "empty": "Un'area è un luogo della campagna (un porto, una foresta, una città) e raccoglie le sue scene. Crea la prima per cominciare.",
       "firstName": "Prima area",
       "createFirst": "Crea la prima area",
-      "importInstead": "Hai un file .fable? Importalo",
+      "importInstead": "Hai un file .leaf? Importalo",
       "none": "Senza area",
       "deleteKeep": "Tieni le scene",
       "deleteAll": "Elimina anche le scene"
@@ -820,14 +820,14 @@
   },
   "transfer": {
     "title": "Backup e trasferimento",
-    "hint": "Un file .fable porta aree, scene, schede e file da un dispositivo all’altro (anche dal browser all’app desktop) o da un master all’altro. Il backup contiene tutta la libreria.",
+    "hint": "Un file .leaf porta aree, scene, schede e file da un dispositivo all’altro (anche dal browser all’app desktop) o da un master all’altro. Il backup contiene tutta la libreria.",
     "exportAll": "Esporta tutto",
     "exporting": "Esporto…",
     "exportArea": "Esporta area",
-    "exportAreaHint": "Un file .fable con l’area, le sue scene e tutto ciò che usano",
+    "exportAreaHint": "Un file .leaf con l’area, le sue scene e tutto ciò che usano",
     "exported": "Salvato {{name}} ({{size}}).",
     "exportFailed": "Esportazione non riuscita: riprova.",
-    "pick": "Importa un file .fable",
+    "pick": "Importa un file .leaf",
     "reading": "Leggo il file…",
     "review": "Contenuto di {{name}}",
     "counts": {
@@ -846,8 +846,8 @@
     "import": "Importa",
     "importing": "Importo…",
     "problems": {
-      "notFable": "Questo non è un file .fable di Fable Screen.",
-      "newer": "Il file viene da una versione più recente di Fable Screen: aggiorna l’app per importarlo.",
+      "notFable": "Questo non è un file .leaf di Leaf Screen.",
+      "newer": "Il file viene da una versione più recente di Leaf Screen: aggiorna l’app per importarlo.",
       "invalid": "Il file è danneggiato e non si può importare.",
       "missingFile": "Al file manca parte del contenuto: esportalo di nuovo.",
       "unknown": "Importazione non riuscita: niente è stato cambiato."
@@ -1178,7 +1178,7 @@
     "customizeName": "Personalizza {{name}}",
     "mine": "I tuoi effetti",
     "export": "Esporta",
-    "importHint": "Per importare un effetto apri il suo file .fable nelle Impostazioni, in Backup e trasferimento.",
+    "importHint": "Per importare un effetto apri il suo file .leaf nelle Impostazioni, in Backup e trasferimento.",
     "noMatch": "Nessun effetto tuo di questo tipo."
   },
   "pixelEffects": {

@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Fable Screen"
+    "title": "Leaf Screen"
   },
   "master": {
     "title": "Game Master Dashboard",
@@ -664,7 +664,7 @@
       "empty": "An area is a place of the campaign (a harbour, a forest, a city) and holds its scenes. Create the first one to begin.",
       "firstName": "First area",
       "createFirst": "Create the first area",
-      "importInstead": "Have a .fable file? Import it",
+      "importInstead": "Have a .leaf file? Import it",
       "none": "No area",
       "deleteKeep": "Keep the scenes",
       "deleteAll": "Delete the scenes too"
@@ -820,14 +820,14 @@
   },
   "transfer": {
     "title": "Backup and transfer",
-    "hint": "A .fable file carries areas, scenes, sheets and files from one device to another (also from the browser to the desktop app) or from one GM to another. The backup holds the whole library.",
+    "hint": "A .leaf file carries areas, scenes, sheets and files from one device to another (also from the browser to the desktop app) or from one GM to another. The backup holds the whole library.",
     "exportAll": "Export everything",
     "exporting": "Exporting…",
     "exportArea": "Export area",
-    "exportAreaHint": "A .fable file with the area, its scenes and everything they use",
+    "exportAreaHint": "A .leaf file with the area, its scenes and everything they use",
     "exported": "Saved {{name}} ({{size}}).",
     "exportFailed": "Export failed: try again.",
-    "pick": "Import a .fable file",
+    "pick": "Import a .leaf file",
     "reading": "Reading the file…",
     "review": "Contents of {{name}}",
     "counts": {
@@ -846,8 +846,8 @@
     "import": "Import",
     "importing": "Importing…",
     "problems": {
-      "notFable": "This is not a Fable Screen .fable file.",
-      "newer": "The file comes from a newer Fable Screen: update the app to import it.",
+      "notFable": "This is not a Leaf Screen .leaf file.",
+      "newer": "The file comes from a newer Leaf Screen: update the app to import it.",
       "invalid": "The file is damaged and cannot be imported.",
       "missingFile": "Part of the file is missing: export it again.",
       "unknown": "Import failed: nothing was changed."
@@ -1178,7 +1178,7 @@
     "customizeName": "Customise {{name}}",
     "mine": "Your effects",
     "export": "Export",
-    "importHint": "To import an effect open its .fable file in Settings, under Backup and transfer.",
+    "importHint": "To import an effect open its .leaf file in Settings, under Backup and transfer.",
     "noMatch": "No effect of yours of this type."
   },
   "pixelEffects": {

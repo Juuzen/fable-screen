@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: no veil over the picture, no ground. Flakes fall past the bottom edge.
+// Adapted from pixelfx for Leaf Screen: no veil over the picture, no ground. Flakes fall past the bottom edge.
 // The snow recipe (depth layers falling at their own speeds with a sway, a gusty wind, flakes that settle on a
 // drift for a while) is adapted from Sprite Fusion's open-source snow (https://www.spritefusion.com/pixel-art-vfx/snow),
 // MIT License, Copyright (c) 2026 Hugo Duprez.

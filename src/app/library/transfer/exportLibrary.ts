@@ -42,7 +42,7 @@ export function slugify(name: string): string {
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
 /**
- * Packs part or all of the library into a .fable file. An area brings its scenes, the sheets
+ * Packs part or all of the library into a .leaf file. An area brings its scenes, the sheets
  * its battles use, the custom effects of their abilities and every file any of them shows or
  * plays; a backup brings everything, with the sound settings and the scene timings.
  */
@@ -112,8 +112,8 @@ export async function exportLibrary(
 
 /** One area or one effect gives its name to the file; anything more, the day. */
 function fileNameOf({ scope, areas, effects, exportedAt }: FableManifest): string {
-  if (scope === 'backup') return `fable-screen-backup-${day(exportedAt)}`
+  if (scope === 'backup') return `leaf-screen-backup-${day(exportedAt)}`
   const [only, ...others] = scope === 'areas' ? areas : effects
   if (only && others.length === 0) return slugify(only.name)
-  return `fable-screen-${scope === 'areas' ? 'aree' : 'effetti'}-${day(exportedAt)}`
+  return `leaf-screen-${scope === 'areas' ? 'aree' : 'effetti'}-${day(exportedAt)}`
 }

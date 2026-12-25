@@ -4,7 +4,7 @@ import { DEFAULT_SHOW_DEFAULTS } from './showDefaults'
 
 /**
  * Data written before phases 20 and 22, brought to the current shape. Shared by everything that reads
- * old data: the library database, the state kept by the Master, the .fable files. The input is
+ * old data: the library database and the state kept by the Master. The input is
  * unvalidated; the result still goes through its schema.
  */
 type Raw = Record<string, unknown>

@@ -146,7 +146,7 @@ describe('export', () => {
       { kind: 'areas', areaIds: [porto.id] },
       { library: source, now: () => Date.UTC(2026, 11, 7) },
     )
-    expect(fileName).toBe('porto-di-nerea.fable')
+    expect(fileName).toBe('porto-di-nerea.leaf')
     expect(manifest.areas.map((a) => a.name)).toEqual(['Porto di Nerea'])
     expect(manifest.scenes.map((s) => s.name).sort()).toEqual(['Agguato', 'Il molo'])
     expect(manifest.units.map((u) => u.name).sort()).toEqual(['Goblin', 'Lyra'])
@@ -171,7 +171,7 @@ describe('export', () => {
       { kind: 'backup' },
       { library: source, now: () => Date.UTC(2026, 11, 7) },
     )
-    expect(fileName).toBe('fable-screen-backup-2026-12-07.fable')
+    expect(fileName).toBe('leaf-screen-backup-2026-12-07.leaf')
     expect(manifest.areas).toHaveLength(2)
     expect(manifest.scenes).toHaveLength(3)
     expect(manifest.units).toHaveLength(3)
@@ -271,7 +271,7 @@ describe('import', () => {
       { kind: 'effects', effectIds: [effect!.id] },
       { library: source },
     )
-    expect(fileName).toBe('fiamma-nera.fable')
+    expect(fileName).toBe('fiamma-nera.leaf')
     const result = await importFable(unpackFable(bytes), {}, { library: target })
     expect(result).toMatchObject({
       areaIds: [],
@@ -328,50 +328,7 @@ describe('import', () => {
   })
 })
 
-describe('reading a .fable file', () => {
-  it('reads files of the first version, with their old fades and effects', () => {
-    const scene = {
-      ...createNarrativeScene('molo', 'Molo'),
-      areaId: 'porto',
-      order: 0,
-      updatedAt: 0,
-      audio: { assetId: 'sea', fadeInSeconds: 1, fadeOutSeconds: null, crossfadeSeconds: 5 },
-      transitionSeconds: 3,
-      fadeSeconds: undefined,
-    }
-    const show = { transitionSeconds: 2, fadeInSeconds: 1, fadeOutSeconds: 1, crossfadeSeconds: 7 }
-    const old = {
-      format: 'fable-screen',
-      version: 1,
-      scope: 'backup',
-      exportedAt: 0,
-      areas: [{ id: 'porto', name: 'Porto', coverAssetId: null, order: 0, updatedAt: 0 }],
-      scenes: [scene],
-      units: [],
-      effects: [
-        {
-          id: 'e',
-          name: 'Fiamma',
-          videoAssetId: 'v',
-          durationMs: 1000,
-          impactAt: 0.5,
-          scale: 1,
-          soundAssetId: null,
-          updatedAt: 0,
-        },
-      ],
-      assets: [],
-      settings: { sounds: createDefaultSoundSettings(), show },
-    }
-    const { manifest } = unpackFable(zipSync({ 'manifest.json': strToU8(JSON.stringify(old)) }))
-    expect(manifest.scenes[0]).toMatchObject({
-      fadeSeconds: 3,
-      audio: singleTrack('sea', { fadeSeconds: 5 }),
-    })
-    expect(manifest.settings?.show).toMatchObject({ fadeSeconds: 2, musicFadeSeconds: 7 })
-    expect(manifest.effects[0]?.clips.at(-1)).toMatchObject({ source: 'video:v' })
-  })
-
+describe('reading a .leaf file', () => {
   it('refuses what is not one', () => {
     const problem = (bytes: Uint8Array) => {
       try {
@@ -388,7 +345,7 @@ describe('reading a .fable file', () => {
       zipSync({
         'manifest.json': strToU8(
           JSON.stringify({
-            format: 'fable-screen',
+            format: 'leaf-screen',
             version: 1,
             scope: 'areas',
             exportedAt: 0,
@@ -403,6 +360,7 @@ describe('reading a .fable file', () => {
         ),
       })
     expect(problem(manifest({}))).toBeNull()
+    expect(problem(manifest({ format: 'fable-screen' }))).toBe('notFable')
     expect(problem(manifest({ version: 99 }))).toBe('newer')
     expect(problem(manifest({ areas: [{ id: 'x' }] }))).toBe('invalid')
     expect(

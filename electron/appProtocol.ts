@@ -1,12 +1,12 @@
 import path from 'node:path'
 
 /**
- * The packaged app serves its pages from `app://fable-screen/…` rather than `file://`: a real,
+ * The packaged app serves its pages from `app://leaf-screen/…` rather than `file://`: a real,
  * stable origin, so IndexedDB, localStorage and BroadcastChannel behave between the Master and
  * the player screen exactly as they do in the browser.
  */
 export const APP_SCHEME = 'app'
-export const APP_HOST = 'fable-screen'
+export const APP_HOST = 'leaf-screen'
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`
 
 /**

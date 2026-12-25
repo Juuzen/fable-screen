@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: pale and translucent, high in the picture; no moon.
+// Adapted from pixelfx for Leaf Screen: pale and translucent, high in the picture; no moon.
 // Banded volumes with a lit crest (light on the top edge, tones stepping down into the body, Bayer at the steps)
 // after Sprite Fusion's open-source fog (https://www.spritefusion.com/pixel-art-vfx/fog), MIT License,
 // Copyright (c) 2026 Hugo Duprez.

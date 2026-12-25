@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: only the light: no dark air around it, no floor.
+// Adapted from pixelfx for Leaf Screen: only the light: no dark air around it, no floor.
 // The banded light (posterized steps from a hot core to the edges, fine strands through it, light laid over the top)
 // is adapted from Sprite Fusion's open-source holy light (https://www.spritefusion.com/pixel-art-vfx/holy-light),
 // MIT License, Copyright (c) 2026 Hugo Duprez.

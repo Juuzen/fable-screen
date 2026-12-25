@@ -62,7 +62,7 @@ const sameContent = (value: { id: string; updatedAt: number }) =>
   JSON.stringify({ ...value, id: '', updatedAt: 0 })
 
 /**
- * Adds a .fable file to the library. Everything gets a new id, so nothing in the library is
+ * Adds a .leaf file to the library. Everything gets a new id, so nothing in the library is
  * ever overwritten; a file already in the library (same bytes) is not stored twice, nor is a
  * sheet or a custom effect identical to one already there. The imported areas go after the
  * existing ones. A backup's sound settings and timings replace these only with `settings`.

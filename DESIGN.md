@@ -1,5 +1,5 @@
 ---
-name: Fable Screen
+name: Leaf Screen
 description: Schermo di gioco per il GM di Fabula Ultima (scene, musica e battaglie JRPG), con la Regia del Master e la proiezione per i giocatori.
 colors:
   cartridge-blue: '#2a3f9e'
@@ -320,7 +320,7 @@ components:
     padding: '16px'
 ---
 
-# Design System: Fable Screen
+# Design System: Leaf Screen
 
 ## Overview
 

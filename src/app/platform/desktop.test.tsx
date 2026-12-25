@@ -51,7 +51,7 @@ describe('opening the player screen', () => {
     expect(await openPlayerScreen()).toBe(false)
     expect(open).toHaveBeenCalledWith(
       expect.stringContaining('#/display'),
-      'fable-screen-display',
+      'leaf-screen-display',
       expect.any(String),
     )
   })

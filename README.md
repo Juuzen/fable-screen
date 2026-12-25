@@ -1,4 +1,4 @@
-# Fable Screen
+# Leaf Screen
 
 Lo schermo di gioco per il GM, pensato per il doppio schermo: la regia del Master su un monitor, quello che vedono i giocatori sull'altro. Scene a tutto schermo con musica e testi in sovrimpressione, e battaglie in stile JRPG per **Fabula Ultima**. Funziona offline, come PWA nel browser o come app desktop (Windows e Linux).
 
@@ -34,17 +34,17 @@ Apri `http://localhost:5173/#/master` e premi **Apri schermo giocatori**.
 
 La stessa app, impacchettata con [Electron](https://www.electronjs.org/). Rispetto al browser apre lo schermo giocatori **a schermo intero sul secondo monitor** (scelto dalla barra dei comandi; “Automatico” usa il primo monitor secondario), avvia la musica senza il clic iniziale e si aggiorna da sola.
 
-| Comando                        | Descrizione                                                               |
-| ------------------------------ | ------------------------------------------------------------------------- |
-| `npm run electron:dev`         | App desktop sul server di sviluppo (le pagine si ricaricano al volo)      |
-| `npm run electron:build:win`   | Installer (`Fable-Screen-Setup-*.exe`) e versione portable, in `release/` |
-| `npm run electron:build:linux` | AppImage, in `release/` (da Linux o dalla CI)                             |
+| Comando                        | Descrizione                                                              |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| `npm run electron:dev`         | App desktop sul server di sviluppo (le pagine si ricaricano al volo)     |
+| `npm run electron:build:win`   | Installer (`Leaf-Screen-Setup-*.exe`) e versione portable, in `release/` |
+| `npm run electron:build:linux` | AppImage, in `release/` (da Linux o dalla CI)                            |
 
 **Rilasci e aggiornamenti.** Si porta `version` di `package.json` al numero nuovo, si fa il commit e si pubblica un tag uguale (`git tag v0.2.0 && git push origin v0.2.0`): il workflow `Release` costruisce Windows e Linux e pubblica i file in una GitHub Release. L'app installata e l'AppImage controllano le release all'avvio, scaricano l'aggiornamento in sottofondo e offrono **Riavvia e aggiorna** nella barra dei comandi: non si riavviano mai da sole. La versione portable non si aggiorna, si scarica quella nuova. Gli aggiornamenti funzionano solo se le release del repository sono pubbliche.
 
 **Firma.** Gli eseguibili non sono firmati: al primo avvio Windows mostra l'avviso di SmartScreen (“Ulteriori informazioni” → “Esegui comunque”).
 
-**Dati.** Il browser e l'app desktop non condividono i dati: ognuno ha la propria libreria. Per spostarli: Impostazioni → Backup e trasferimento → "Esporta tutto" da una parte e "Importa un file .fable" dall'altra.
+**Dati.** Il browser e l'app desktop non condividono i dati: ognuno ha la propria libreria. Per spostarli: Impostazioni → Backup e trasferimento → "Esporta tutto" da una parte e "Importa un file .leaf" dall'altra.
 
 ## Hook di commit
 
@@ -63,12 +63,12 @@ L'architettura e le decisioni sono descritte in [`docs/ARCHITECTURE.md`](docs/AR
 
 ## Licenza e avvisi
 
-Fable Screen è una produzione indipendente di Michele Rega e non è affiliata a Need Games né a Rooster Games. È pubblicata secondo la [Fabula Ultima Third-Party Tabletop License 1.0](https://need.games/wp-content/uploads/2024/06/Fabula-Ultima-Third-Party-Tabletop-License-1.0.pdf) ([copia](docs/licenses/fabula-ultima-third-party-tabletop-license-1.0.pdf)). Fabula Ultima è un gioco di ruolo creato da Emanuele Galletto e pubblicato da Need Games. Fabula Ultima è © Need Games e Rooster Games.
+Leaf Screen è una produzione indipendente di Michele Rega e non è affiliata a Need Games né a Rooster Games. È pubblicata secondo la [Fabula Ultima Third-Party Tabletop License 1.0](https://need.games/wp-content/uploads/2024/06/Fabula-Ultima-Third-Party-Tabletop-License-1.0.pdf) ([copia](docs/licenses/fabula-ultima-third-party-tabletop-license-1.0.pdf)). Fabula Ultima è un gioco di ruolo creato da Emanuele Galletto e pubblicato da Need Games. Fabula Ultima è © Need Games e Rooster Games.
 
-Fable Screen richiede il Manuale Base di Fabula Ultima.
+Leaf Screen richiede il Manuale Base di Fabula Ultima.
 
 Questo progetto contiene materiale generato con l'intelligenza artificiale: codice, testi dell'interfaccia e icona.
 
-> Fable Screen is an independent production by Michele Rega and is not affiliated with Need Games or Rooster Games. It is published under the Fabula Ultima Third-Party Tabletop License 1.0. Fabula Ultima is a roleplaying game created by Emanuele Galletto and published by Need Games. Fabula Ultima is © Need Games and Rooster Games. Fable Screen requires the Fabula Ultima Core Rulebook. This project contains AI-generated content: code, interface texts and icon.
+> Leaf Screen is an independent production by Michele Rega and is not affiliated with Need Games or Rooster Games. It is published under the Fabula Ultima Third-Party Tabletop License 1.0. Fabula Ultima is a roleplaying game created by Emanuele Galletto and published by Need Games. Fabula Ultima is © Need Games and Rooster Games. Leaf Screen requires the Fabula Ultima Core Rulebook. This project contains AI-generated content: code, interface texts and icon.
 
 Gli stessi avvisi vanno riportati nella pagina di vendita e nelle note di ogni rilascio. Le licenze di font, effetti e librerie si leggono nell'app, in Impostazioni → Informazioni e licenza.

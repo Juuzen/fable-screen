@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: stars only in the upper part of the picture, no milky band.
+// Adapted from pixelfx for Leaf Screen: stars only in the upper part of the picture, no milky band.
 // The glints (a cross of rays with a white heart and soft light, little twinkling stars around it) are adapted from
 // Sprite Fusion's open-source sparkle (https://www.spritefusion.com/pixel-art-vfx/sparkle), MIT License,
 // Copyright (c) 2026 Hugo Duprez.

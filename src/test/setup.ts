@@ -7,7 +7,7 @@ import { afterEach } from 'vitest'
 
 import i18n from '@/shared/i18n'
 
-// jsdom has no crypto.subtle, which the .fable import uses to recognise files.
+// jsdom has no crypto.subtle, which the .leaf import uses to recognise files.
 Object.defineProperty(globalThis, 'crypto', { value: webcrypto, configurable: true })
 
 // jsdom draws nothing: canvases get no context, and what draws on them must cope.

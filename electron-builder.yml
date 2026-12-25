@@ -1,7 +1,7 @@
 # Desktop packages: `npm run electron:build:win` / `npm run electron:build:linux`.
 # Releases are published by .github/workflows/release.yml when a v* tag is pushed.
-appId: io.github.juuzen.fablescreen
-productName: Fable Screen
+appId: io.github.juuzen.leafscreen
+productName: Leaf Screen
 directories:
   output: release
   buildResources: build
@@ -20,15 +20,15 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  artifactName: Fable-Screen-Setup-${version}.${ext}
+  artifactName: Leaf-Screen-Setup-${version}.${ext}
 portable:
-  artifactName: Fable-Screen-${version}-portable.${ext}
+  artifactName: Leaf-Screen-${version}-portable.${ext}
 linux:
   target:
     - AppImage
   category: Utility
   icon: build/icon.png
-  artifactName: Fable-Screen-${version}-${arch}.${ext}
+  artifactName: Leaf-Screen-${version}-${arch}.${ext}
 publish:
   provider: github
   owner: Juuzen

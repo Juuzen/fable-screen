@@ -1,4 +1,4 @@
-// Made for Fable Screen, in the manner of pixelfx's weather: embers carried up by the heat of a fire out of sight.
+// Made for Leaf Screen, in the manner of pixelfx's weather: embers carried up by the heat of a fire out of sight.
 import { fit, rand, wrap, TAU } from "../../core/index.js";
 import { clip, trips } from "./_lib.js";
 

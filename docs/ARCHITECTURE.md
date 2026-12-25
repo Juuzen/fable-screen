@@ -55,7 +55,7 @@ Dalla fase 18 i confini di `domain`, `shared`, `infra` e `display` sono controll
 
 - `dispatch(command)` applica il comando e pubblica un `BattleChange` sul bus `battleStore.changes`, a cui si collega la sincronizzazione. I comandi senza effetto non pubblicano nulla.
 - Non c'è annullamento: le operazioni distruttive chiedono conferma (rimuovere un combattente, terminare la battaglia, sostituire il campo con una scena) e ogni valore si corregge con un'azione del GM.
-- Lo stato della battaglia viene salvato in `localStorage` (`fable-screen.battle`) ed è versionato: ora è alla v8, e `migrations.ts` aggiorna i salvataggi delle versioni precedenti (v2: PM e ritratti; v3: fase della battaglia; v4: sfondo della schermata di attesa; v5: scheda di provenienza dei combattenti; v6: musica, volumi e muto; v7: posizione e profondità dal layout della scena; v8: esito della battaglia). Al ricaricamento viene validato con Zod; se è corrotto viene scartato.
+- Lo stato della battaglia viene salvato in `localStorage` (`leaf-screen.battle`) ed è versionato: ora è alla v8, e `migrations.ts` aggiorna i salvataggi delle versioni precedenti (v2: PM e ritratti; v3: fase della battaglia; v4: sfondo della schermata di attesa; v5: scheda di provenienza dei combattenti; v6: musica, volumi e muto; v7: posizione e profondità dal layout della scena; v8: esito della battaglia). Al ricaricamento viene validato con Zod; se è corrotto viene scartato.
 - Gli hook per React sono `useBattleStore`, `useBattleActions`, `useCombatants(side)` e `useCombatant(id)`.
 
 ## Display statico (fase 2)
@@ -103,7 +103,7 @@ Dalla fase 18 i confini di `domain`, `shared`, `infra` e `display` sono controll
   - nessuno selezionato: **Azione del GM**, senza attore (trappole, pozioni, correzioni);
   - combattente selezionato: intestazione con PV/PM, status e note del GM della scheda; elenco delle abilità salvate (tipo, effetto, promemoria) più "Azione libera";
   - scelta un'abilità, il **compositore**: nome, effetto (anche "Nessun effetto"), costo PM se l'attore ha PM, e la lista dei bersagli. Ogni bersaglio spuntato ha il suo esito: tipo (Danno PV, Cura PV, Danno PM, Recupero PM), valore facoltativo e status da aggiungere o togliere (un clic su un'icona aggiunge lo status, o lo toglie se il bersaglio lo ha già). "Agisci" esegue `PERFORM_ACTION`; Invio in un campo fa lo stesso; Esc torna indietro di un livello.
-- **Anteprima flottante** (`master/preview`): lo schermo dei giocatori in una finestra sopra la plancia, in tutte le sezioni. Si trascina dalla barra del titolo (o con le frecce), si ridimensiona dall'angolo in 16:9, si riduce alla sola barra. Aperta/chiusa, posizione e dimensione restano nel browser (`fable-screen.preview-window`); il pulsante "Anteprima" della barra in alto la mostra o la nasconde.
+- **Anteprima flottante** (`master/preview`): lo schermo dei giocatori in una finestra sopra la plancia, in tutte le sezioni. Si trascina dalla barra del titolo (o con le frecce), si ridimensiona dall'angolo in 16:9, si riduce alla sola barra. Aperta/chiusa, posizione e dimensione restano nel browser (`leaf-screen.preview-window`); il pulsante "Anteprima" della barra in alto la mostra o la nasconde.
 - **Battaglia:** "Inizia battaglia" è disattivato se non ci sono nemici; "Termina battaglia" apre la scelta dell'esito (fase 8); "Termina scena" chiede una conferma in due passi. In preparazione i nemici mostrano l'etichetta "Nascosti ai giocatori".
 - **Libreria in battaglia:** le schede Party e Nemici restano modificabili anche a battaglia in corso. Ogni salvataggio manda `SYNC_UNIT`, così chi è in campo da quella scheda si aggiorna subito. Per un personaggio in campo i PV/PM attuali sono in sola lettura nella scheda (si cambiano dalla plancia e tornano sulla scheda quando esce); una scheda in campo non si può eliminare.
 - **Errori di dominio:** compaiono in un banner localizzato in base al codice, che si può chiudere.
@@ -142,7 +142,7 @@ Si usa l'hash routing, che funziona offline e su qualsiasi host statico:
 
 ## Sincronizzazione Master → Display (fase 4)
 
-- **Trasporto:** `SyncTransport` (`src/app/sync/transport.ts`). L'implementazione reale è su `BroadcastChannel('fable-screen.sync')` (`src/infra/sync`); ce n'è una in memoria per i test. Si può sostituire, per esempio con un WebSocket per un Display su un altro PC, senza toccare la logica.
+- **Trasporto:** `SyncTransport` (`src/app/sync/transport.ts`). L'implementazione reale è su `BroadcastChannel('leaf-screen.sync')` (`src/infra/sync`); ce n'è una in memoria per i test. Si può sostituire, per esempio con un WebSocket per un Display su un altro PC, senza toccare la logica.
 - **Protocollo** (`protocol.ts`, v2 dalla fase 11): ogni messaggio in arrivo è validato con Zod e quelli non validi vengono ignorati, compresi quelli di un'altra versione.
 
 ```ts
@@ -204,7 +204,7 @@ Il passo corrente si trova in `useChoreoStore`.
 
 ## Libreria asset e audio (fase 7)
 
-**Dove stanno i file.** Tutto è nel database `fable-screen-library` (Dexie, versione 3: la v3 sposta lo specchia dalle schede al layout delle scene), accanto a schede e scene:
+**Dove stanno i file.** Tutto è nel database `leaf-screen-library` (Dexie, versione 3: la v3 sposta lo specchia dalle schede al layout delle scene), accanto a schede e scene:
 
 - `assets`: i metadati di ogni file (`AssetMeta`: nome, tipo, scaffale, MIME, dimensione, pixel, durata);
 - `assetBlobs`: i byte, come `ArrayBuffer` + MIME, separati dai metadati così gli elenchi non li caricano (e l'`ArrayBuffer` si clona in modo affidabile in ogni browser e nei test);
@@ -274,6 +274,8 @@ I testi lunghi vanno a capo su due righe bilanciate. Con "Termina scena" il bann
 
 ## Nome e salvataggi (fase 9)
 
+_Superata dalla fase 29: nome cambiato di nuovo e migrazione dai vecchi nomi rimossa. Resta la regola di un solo posto per i nomi._
+
 Il progetto diventa **Fable Screen**: non più solo uno schermo di battaglia, ma lo schermo di gioco del GM (scene fuori dal combattimento, musica, testi, battaglie).
 
 - **Un solo posto per i nomi.** Tutti i nomi che l'app salva o condivide tra le finestre stanno in `src/shared/lib/storageKeys.ts`, con il prefisso `fable-screen`: le chiavi di `localStorage` (`fable-screen.battle`, `.lang`, `.preview-window`), il database `fable-screen-library`, il canale `fable-screen.sync` e il nome della finestra Display.
@@ -287,13 +289,13 @@ Il progetto diventa **Fable Screen**: non più solo uno schermo di battaglia, ma
 La stessa web app, impacchettata con Electron per Windows (installer NSIS e portable) e Linux (AppImage). La PWA resta: il codice delle pagine è identico, l'app desktop aggiunge solo ciò che il browser non può fare.
 
 - **Struttura.** `electron/` contiene il processo principale (`main.ts`, ESM), il preload (`preload.cts`, CommonJS perché gira in sandbox e può richiedere solo `electron`) e moduli puri testati con Vitest: `appProtocol.ts` (file serviti e CSP), `displayPlacement.ts` (scelta del monitor), `desktopSettings.ts` (preferenze in `userData`). Si compilano con `tsc` (`electron/tsconfig.build.json` → `dist-electron/`); `electron/tsconfig.json` è nel `tsc -b` della CI.
-- **Origine stabile.** Le pagine non si aprono da `file://` ma dal protocollo privilegiato `app://fable-screen/` (standard e sicuro), che serve `dist/` con una Content-Security-Policy restrittiva (`blob:` ammesso per i file della libreria). Master e schermo giocatori hanno così la stessa origine: IndexedDB, `localStorage` e BroadcastChannel funzionano come nel browser, senza cambiare nulla nella sincronizzazione.
+- **Origine stabile.** Le pagine non si aprono da `file://` ma dal protocollo privilegiato `app://leaf-screen/` (standard e sicuro), che serve `dist/` con una Content-Security-Policy restrittiva (`blob:` ammesso per i file della libreria). Master e schermo giocatori hanno così la stessa origine: IndexedDB, `localStorage` e BroadcastChannel funzionano come nel browser, senza cambiare nulla nella sincronizzazione.
 - **Build.** `vite build --mode electron` disattiva vite-plugin-pwa (niente service worker né manifest; `virtual:pwa-register` resta risolto e non fa nulla). Le librerie delle pagine sono `devDependencies`, perché Vite le mette già nel bundle; in `dependencies` resta solo ciò che serve al processo principale (`electron-updater`), così `electron-builder` non copia `node_modules` inutili nell'app.
-- **Ponte** (`electron/bridge.ts`, solo tipi). Il preload espone `window.fableScreen`: versione, monitor, monitor preferito, apri/chiudi schermo giocatori, stato degli aggiornamenti. Il processo principale accetta IPC solo dalle pagine dell'app. Nel renderer `src/app/platform/desktop.ts` lo legge (`null` nel browser) e `displayWindow.ts` (`openPlayerScreen`) decide: IPC nel desktop, `window.open` nel browser.
+- **Ponte** (`electron/bridge.ts`, solo tipi). Il preload espone `window.leafScreen`: versione, monitor, monitor preferito, apri/chiudi schermo giocatori, stato degli aggiornamenti. Il processo principale accetta IPC solo dalle pagine dell'app. Nel renderer `src/app/platform/desktop.ts` lo legge (`null` nel browser) e `displayWindow.ts` (`openPlayerScreen`) decide: IPC nel desktop, `window.open` nel browser.
 - **Schermo giocatori.** Senza bordi e a schermo intero sul monitor scelto (`chooseDisplay`: quello preferito se collegato, altrimenti il primo non principale); con un solo monitor si apre come finestra 1280×720. F11 alterna lo schermo intero, Esc lo lascia. Se un monitor viene scollegato la finestra torna visibile. La finestra ammette l'autoplay, quindi il Display salta "Premi per iniziare" e sblocca l'audio da solo. Il monitor si sceglie dalla barra dei comandi (`DesktopControls`, solo con più monitor) e resta in `desktop-settings.json`.
 - **Sicurezza.** `contextIsolation`, `sandbox`, niente `nodeIntegration`; nessuna nuova finestra né navigazione fuori dall'app; permessi negati tranne lo schermo intero; un'istanza sola (due Master si contenderebbero lo stesso schermo e la stessa libreria); menu nascosto fuori dallo sviluppo.
 - **Aggiornamenti.** `electron-updater` controlla le GitHub Release all'avvio e ogni 6 ore, solo nell'app installata e nell'AppImage (non nella portable né in sviluppo). Scarica in sottofondo; la barra dei comandi mostra il download e poi **Riavvia e aggiorna**: l'app non si riavvia mai da sola durante una sessione. Il workflow `release.yml` parte dai tag `v*`, verifica che il tag corrisponda a `package.json`, esegue i test e pubblica Windows e Linux.
-- **Dati separati.** Browser e app desktop hanno origini diverse, quindi librerie diverse: i dati si spostano con un backup `.fable` (fase 16).
+- **Dati separati.** Browser e app desktop hanno origini diverse, quindi librerie diverse: i dati si spostano con un backup `.leaf` (fase 16).
 
 ## Aree, scene e messa in onda (fase 11)
 
@@ -306,7 +308,7 @@ Il modello dati della Regia. In questa fase non cambia niente di visibile: le pa
 - **Default** (`domain/showDefaults.ts`): transizione 1 s, fade in e fade out 2 s, dissolvenza incrociata 2 s. Si salvano nelle impostazioni della libreria (chiave `show`).
 - **Testi** (`TextOverlay`): stile (font, grandezza, colore `#rrggbb`, allineamento, contorno, ombra), posizione sullo stage 1920×1080 con un punto di ancoraggio, `autoShow` e `autoHideSeconds`. Il font è `builtin:<nome>` oppure `asset:<id>`.
 - **Font nella libreria**: nuovo tipo e scaffale `font` (la pagina arriva nella fase 15). I file si riconoscono dall'estensione (.ttf, .otf, .woff, .woff2), perché i browser spesso danno un tipo vuoto, e si salvano con il tipo giusto (`font/ttf`…).
-- **In onda** (`domain/show.ts`): `ShowState` è lo stato autorevole del Master, in `showStore` (persistito in `fable-screen.show`, così una ricarica del Master non cambia lo schermo).
+- **In onda** (`domain/show.ts`): `ShowState` è lo stato autorevole del Master, in `showStore` (persistito in `leaf-screen.show`, così una ricarica del Master non cambia lo schermo).
   - `mode`: `scene` o `battle`. Durante la battaglia la scena narrativa resta in `live`, e `EXIT_BATTLE` ci torna.
   - `live`: lo snapshot della scena (`LiveScene`), con le durate già risolte sui default (`resolveLiveScene`): il Display non legge né la libreria delle scene né le impostazioni.
   - `cue`: cresce a ogni cambio di immagine (`GO_LIVE`, `ENTER_BATTLE`, `EXIT_BATTLE`) ed è la chiave della dissolvenza incrociata.
@@ -382,12 +384,12 @@ I testi di una scena (`TextOverlay` in `domain/text.ts`): parole, stile (font, g
 
 ## Import/export (fase 16)
 
-Un file `.fable` è uno zip (`fflate`): `manifest.json` e un file `assets/<id>` per ogni asset, salvati senza ricomprimere (immagini, video e audio sono già compressi). Codice in `app/library/transfer/`.
+Un file `.leaf` è uno zip (`fflate`): `manifest.json` e un file `assets/<id>` per ogni asset, salvati senza ricomprimere (immagini, video e audio sono già compressi). Codice in `app/library/transfer/`.
 
-- **Manifest** (`fableFile.ts`): `format: 'fable-screen'`, `version: 1`, `scope` (`areas` o `backup`), aree, scene, schede, effetti personalizzati, metadati dei file e, solo nei backup, le impostazioni (suoni e tempi delle scene; il monitor no, è del dispositivo). Validato con Zod; i problemi (`notFable`, `newer`, `invalid`, `missingFile`) diventano un `FableFileError`.
-- **Export** (`exportLibrary.ts`): un'area porta le sue scene, le schede usate dalle sue battaglie, gli effetti personalizzati delle loro abilità e ogni file che tutti questi mostrano o suonano (`references.ts`); il backup porta tutto. Nome del file: l'area in slug (`porto-di-nerea.fable`) o `fable-screen-backup-AAAA-MM-GG.fable`.
+- **Manifest** (`leafFile.ts`): `format: 'leaf-screen'`, `version: 1`, `scope` (`areas` o `backup`), aree, scene, schede, effetti personalizzati, metadati dei file e, solo nei backup, le impostazioni (suoni e tempi delle scene; il monitor no, è del dispositivo). Validato con Zod; i problemi (`notLeaf`, `newer`, `invalid`, `missingFile`) diventano un `LeafFileError`.
+- **Export** (`exportLibrary.ts`): un'area porta le sue scene, le schede usate dalle sue battaglie, gli effetti personalizzati delle loro abilità e ogni file che tutti questi mostrano o suonano (`references.ts`); il backup porta tutto. Nome del file: l'area in slug (`porto-di-nerea.leaf`) o `leaf-screen-backup-AAAA-MM-GG.leaf`.
 - **Import** (`importLibrary.ts`): ogni elemento prende un id nuovo, quindi nulla viene sovrascritto, e ogni riferimento lo segue: area delle scene, schede di party e nemici, chiavi del layout (`party:<id>`, `enemy:<id>:<n>`), effetti delle abilità, file di copertine, scene, testi (font), schede, effetti e suoni. Un riferimento a qualcosa che il file non porta cade (un'immagine diventa nessuna, un font torna Cinzel). I file si riconoscono dal contenuto (SHA-256 con `crypto.subtle`; si calcola solo per i file della libreria con la stessa dimensione), le schede e gli effetti identici dal contenuto: reimportare non duplica nulla tranne aree e scene. Le aree vanno in fondo. Tutto si scrive in una transazione Dexie, dopo aver calcolato gli hash (fuori dalla transazione, che non sopporta promesse non Dexie). Le impostazioni del backup si applicano solo se il master lo chiede.
-- **Dove**: "Esporta area" nel modulo di modifica dell'area (Regia); in Impostazioni → Backup e trasferimento "Esporta tutto" e "Importa un file .fable", che mostra cosa contiene prima di importare e poi porta alla prima area importata. La Regia vuota rimanda lì. Il salvataggio passa da `saveFableFile`: nell'app desktop il dialogo nativo (IPC `file:save-fable`, il main scrive il file), nel browser un download.
+- **Dove**: "Esporta area" nel modulo di modifica dell'area (Regia); in Impostazioni → Backup e trasferimento "Esporta tutto" e "Importa un file .leaf", che mostra cosa contiene prima di importare e poi porta alla prima area importata. La Regia vuota rimanda lì. Il salvataggio passa da `saveLeafFile`: nell'app desktop il dialogo nativo (IPC `file:save-leaf`, il main scrive il file), nel browser un download.
 - **Limiti**: lo zip si costruisce e si legge in memoria, nel thread della pagina. Va bene per librerie da qualche centinaio di MB; per video molto grandi servirebbe uno zip in streaming.
 
 ## Libreria per entità e riferimenti ai file (fase 19)
@@ -476,7 +478,7 @@ Sezione Effetti (`#/master/effects`), in `features/master/studio`. Sta dentro la
 - **Effetti pronti** (`src/effects/core/ready.ts`): 30 composizioni, almeno una per tipo, di cui tre a più colpi. Sono codice e non righe di libreria: le abilità li citano con `ready:<id>`, i nomi stanno nei testi (`readyEffects`). "Personalizza" ne crea una copia nella libreria.
 - **Scelta** (`EffectSelect`): prima quelli adatti all'abilità (tipo Cura se cura PV o recupera PM, altrimenti il suo elemento), poi quelli del GM, i pronti e i disegni.
 - **Colpi da mischia**: PixelFx li disegna da chi colpisce; `reach` dice quanto più avanti sta il bersaglio, e `planEffect` li arretra di altrettanto.
-- **Condivisione**: un `.fable` con `scope: 'effects'` porta un effetto con i suoi file. Si importa dalle Impostazioni come gli altri.
+- **Condivisione**: un `.leaf` con `scope: 'effects'` porta un effetto con i suoi file. Si importa dalle Impostazioni come gli altri.
 
 ## Licenza e avvisi (fase 28)
 
@@ -485,6 +487,14 @@ L'app segue la Fabula Ultima Third-Party Tabletop License 1.0 (copia in `docs/li
 - **Avvisi** (`settings/LicenseBlock.tsx`): in fondo alle Impostazioni. Lo schermo giocatori non li mostra.
 - **Link alla licenza** (`electron/license.ts`): è l'unico indirizzo che l'app desktop apre nel browser di sistema.
 - **Licenze dei componenti**: `licenses/libraries.md` lo scrive la build (`build.license` di Vite) e comprende i font; `public/licenses/pixelfx.txt` è scritto a mano, perché PixelFx è copiato nel codice. Si leggono anche offline.
+
+## Leaf Screen (fase 29)
+
+Il progetto si chiama **Leaf Screen**: "Fable" era troppo vicino a "Fabula", che la licenza vieta nel titolo, e al marchio di un'altra serie di giochi.
+
+- **Nessuna compatibilità con i nomi di prima**, perché l'app non era ancora usata da nessuno. Chiavi, database, canale, `appId` e origine `app://leaf-screen` partono da zero, e i dati salvati come `fable-screen` o `fu-battle` non si leggono.
+- **File `.leaf`**: `format: 'leaf-screen'`, versione di nuovo 1. I `.fable` sono rifiutati.
+- **Aggiornamenti interni** (versioni Dexie, `app/store/migrations.ts`, `domain/legacy.ts`): restano come erano. Da qui in poi ogni cambio di formato richiede di nuovo la sua migrazione.
 
 ## Roadmap
 
@@ -518,3 +528,4 @@ L'app segue la Fabula Ultima Third-Party Tabletop License 1.0 (copia in `docs/li
 | 26   | Effect Studio: libreria, timeline, anteprima con posizioni libere, 166 effetti in pixel art, palette e suoni                                                                     | ✅    |
 | 27   | Effetti pronti per ogni tipo, proposte in base all'abilità, esportazione di un singolo effetto                                                                                   | ✅    |
 | 28   | Licenza di Fabula Ultima: avvisi, link alla licenza, licenze dei componenti                                                                                                      | ✅    |
+| 29   | Nuovo nome **Leaf Screen**, file `.leaf`, via il supporto ai nomi e ai file precedenti                                                                                           | ✅    |

@@ -29,8 +29,8 @@ export default defineConfig(({ mode }) => ({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Fable Screen',
-        short_name: 'Fable Screen',
+        name: 'Leaf Screen',
+        short_name: 'Leaf Screen',
         description: 'Second-screen scenes, music and JRPG-style battles for tabletop game masters',
         theme_color: '#14112b',
         background_color: '#14112b',

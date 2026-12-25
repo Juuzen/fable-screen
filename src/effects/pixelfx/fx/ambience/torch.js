@@ -1,4 +1,4 @@
-// Made for Fable Screen, in the manner of pixelfx's weather: the light of torches out of sight, not the torches.
+// Made for Leaf Screen, in the manner of pixelfx's weather: the light of torches out of sight, not the torches.
 import { fit, loopNoise, TAU } from "../../core/index.js";
 import { rows, bayer } from "./_lib.js";
 

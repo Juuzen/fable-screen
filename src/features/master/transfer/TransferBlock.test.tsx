@@ -21,7 +21,7 @@ async function reset() {
   useRegia.setState({ areaId: null, sceneId: null })
 }
 
-/** A .fable file holding the area "Porto" with one scene and its picture. */
+/** A .leaf file holding the area "Porto" with one scene and its picture. */
 async function portoFile(): Promise<File> {
   const picture = await library.addAsset({
     name: 'Alba',
@@ -32,7 +32,7 @@ async function portoFile(): Promise<File> {
   await library.addScene(createNarrativeScene('molo', 'Molo'), porto.id)
   const { bytes } = await exportLibrary({ kind: 'areas', areaIds: [porto.id] })
   await reset()
-  return new File([bytes as BlobPart], 'porto.fable', { type: 'application/zip' })
+  return new File([bytes as BlobPart], 'porto.leaf', { type: 'application/zip' })
 }
 
 describe('backup and transfer', () => {
@@ -47,8 +47,8 @@ describe('backup and transfer', () => {
     const router = renderMaster('/master/settings')
     const block = await screen.findByRole('region', { name: 'Backup e trasferimento' })
 
-    await user.upload(within(block).getByLabelText('Importa un file .fable'), file)
-    const review = await within(block).findByRole('region', { name: 'Contenuto di porto.fable' })
+    await user.upload(within(block).getByLabelText('Importa un file .leaf'), file)
+    const review = await within(block).findByRole('region', { name: 'Contenuto di porto.leaf' })
     expect(within(review).getByText('Porto')).toBeInTheDocument()
     expect(within(review).getByText('1 file, 4 B')).toBeInTheDocument()
     // An area export has no settings to replace.
@@ -67,16 +67,16 @@ describe('backup and transfer', () => {
     expect(useRegia.getState().areaId).toBe(area!.id)
   })
 
-  it('refuses a file that is not a .fable, changing nothing', async () => {
+  it('refuses a file that is not a .leaf, changing nothing', async () => {
     const user = userEvent.setup()
     renderMaster('/master/settings')
     const block = await screen.findByRole('region', { name: 'Backup e trasferimento' })
     await user.upload(
-      within(block).getByLabelText('Importa un file .fable'),
-      new File(['hello'], 'notes.fable'),
+      within(block).getByLabelText('Importa un file .leaf'),
+      new File(['hello'], 'notes.leaf'),
     )
     expect(await within(block).findByRole('alert')).toHaveTextContent(
-      'Questo non è un file .fable di Fable Screen.',
+      'Questo non è un file .leaf di Leaf Screen.',
     )
     expect(await library.listAreas()).toEqual([])
   })
@@ -106,10 +106,10 @@ describe('backup and transfer', () => {
     await user.click(within(areas).getByRole('button', { name: 'Esporta area' }))
 
     expect(await within(areas).findByRole('status')).toHaveTextContent(
-      /Salvato porto-di-nerea\.fable/,
+      /Salvato porto-di-nerea\.leaf/,
     )
     const [name, bytes] = saveFableFile.mock.calls[0]!
-    expect(name).toBe('porto-di-nerea.fable')
+    expect(name).toBe('porto-di-nerea.leaf')
     expect(unpackFable(bytes).manifest.scenes.map((s) => s.name)).toEqual(['Molo'])
   })
 })

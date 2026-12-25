@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: no veil over the picture, no clouds, no ground; the bolt comes from above it. `rain: false` leaves the lightning alone.
+// Adapted from pixelfx for Leaf Screen: no veil over the picture, no clouds, no ground; the bolt comes from above it. `rain: false` leaves the lightning alone.
 // The bolt (a branching path, a stepped leader, strokes that flicker frame by frame, light along the channel) and
 // the rain (streaks with lit heads, splashes that throw droplets) are adapted from Sprite Fusion's open-source
 // lightning (https://www.spritefusion.com/pixel-art-vfx/lightning), MIT License, Copyright (c) 2026 Hugo Duprez.

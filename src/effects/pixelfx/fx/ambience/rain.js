@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: no veil over the picture, no ground. Drops fall past the bottom edge.
+// Adapted from pixelfx for Leaf Screen: no veil over the picture, no ground. Drops fall past the bottom edge.
 // The rain recipe (depth layers of two-tone streaks, far drops that end in the air, near ones that splash and
 // throw droplets, mist low on the ground) is adapted from Sprite Fusion's open-source rain
 // (https://www.spritefusion.com/pixel-art-vfx/rain), MIT License, Copyright (c) 2026 Hugo Duprez.

@@ -134,7 +134,7 @@ function Done({ result, onOpen }: { result: ImportResult; onOpen: () => void }) 
 }
 
 /**
- * Backup and transfer: the whole library to a .fable file, and a .fable file (a backup, or
+ * Backup and transfer: the whole library to a .leaf file, and a .leaf file (a backup, or
  * areas from another device or another GM) into this library.
  */
 export function TransferBlock() {
@@ -183,7 +183,7 @@ export function TransferBlock() {
         <input
           ref={input}
           type="file"
-          accept=".fable,application/zip"
+          accept=".leaf,application/zip"
           className="sr-only"
           tabIndex={-1}
           aria-label={t('transfer.pick')}

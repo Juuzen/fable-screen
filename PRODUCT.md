@@ -15,7 +15,7 @@ I GM di Fabula Ultima e i loro gruppi di gioco. Nato per la campagna del suo aut
 
 ## Product Purpose
 
-**Fable Screen** è lo schermo di gioco del GM. Fuori dal combattimento fa da regia: scene a tutto schermo (immagini, gif, video in loop) organizzate per area, con la loro musica, dissolvenze incrociate tra una scena e l'altra e testi in sovrimpressione come il nome del luogo. In combattimento trasforma lo scontro di Fabula Ultima in una scena da JRPG: il GM tiene i conti sulla plancia, i giocatori vedono sprite, barre, numeri e sequenze d'azione animate. Il successo è un secondo schermo che accompagna tutta la sessione, e che resta veloce e affidabile da condurre per il GM.
+**Leaf Screen** è lo schermo di gioco del GM. Fuori dal combattimento fa da regia: scene a tutto schermo (immagini, gif, video in loop) organizzate per area, con la loro musica, dissolvenze incrociate tra una scena e l'altra e testi in sovrimpressione come il nome del luogo. In combattimento trasforma lo scontro di Fabula Ultima in una scena da JRPG: il GM tiene i conti sulla plancia, i giocatori vedono sprite, barre, numeri e sequenze d'azione animate. Il successo è un secondo schermo che accompagna tutta la sessione, e che resta veloce e affidabile da condurre per il GM.
 
 ## Positioning
 

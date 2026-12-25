@@ -1,4 +1,4 @@
-// Adapted from pixelfx for Fable Screen: stars only in the upper part of the picture, and no curtain below the horizon.
+// Adapted from pixelfx for Leaf Screen: stars only in the upper part of the picture, and no curtain below the horizon.
 // The banded light (posterized steps from a white-hot core out to deep color, fine strands running through it,
 // pulses travelling along, light laid over the top) is adapted from Sprite Fusion's open-source holy light
 // (https://www.spritefusion.com/pixel-art-vfx/holy-light), MIT License, Copyright (c) 2026 Hugo Duprez.

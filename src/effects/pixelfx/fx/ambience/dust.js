@@ -1,4 +1,4 @@
-// Made for Fable Screen, in the manner of pixelfx's weather: dust hanging in the air of a closed place.
+// Made for Leaf Screen, in the manner of pixelfx's weather: dust hanging in the air of a closed place.
 import { fit, rand, TAU } from "../../core/index.js";
 import { clip } from "./_lib.js";
 

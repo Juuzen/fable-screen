@@ -1,4 +1,4 @@
-/** Only what Fable Screen uses. */
+/** Only what Leaf Screen uses. */
 export type Frame = {
   w: number
   h: number

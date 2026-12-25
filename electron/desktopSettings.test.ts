@@ -10,7 +10,7 @@ import { createDesktopSettings } from './desktopSettings.js'
 let dir: string
 
 beforeEach(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), 'fable-screen-settings-'))
+  dir = await mkdtemp(path.join(tmpdir(), 'leaf-screen-settings-'))
 })
 
 afterEach(async () => {
