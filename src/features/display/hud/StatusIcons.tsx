@@ -1,13 +1,20 @@
 import { useTranslation } from 'react-i18next'
 
 import { sortStatuses, STATUS_TIER, type StatusId } from '@/domain'
+import { useTheme } from '@/shared/theme/themeStore'
+import { PixelIcon } from '@/shared/ui/PixelIcon'
 
 import { STATUS_VISUALS } from './statusVisuals'
 
 export function StatusIcon({ status, size }: { status: StatusId; size: number }) {
   const { t } = useTranslation()
   const { icon: Icon, colour } = STATUS_VISUALS[status]
+  const pixel = useTheme((theme) => theme.finish === 'pixel')
   const label = t(`status.${status}`)
+  const drawing = {
+    className: 'relative text-on-signal',
+    style: { width: size * 0.6, height: size * 0.6 },
+  }
   const major = STATUS_TIER[status] === 'major'
 
   return (
@@ -25,12 +32,11 @@ export function StatusIcon({ status, size }: { status: StatusId; size: number })
           major ? 'inset-[12%] rotate-45 rounded-[3px]' : 'inset-0 rounded-full'
         }`}
       />
-      <Icon
-        aria-hidden="true"
-        className="relative text-on-signal"
-        strokeWidth={2.5}
-        style={{ width: size * 0.6, height: size * 0.6 }}
-      />
+      {pixel ? (
+        <PixelIcon name={status} {...drawing} />
+      ) : (
+        <Icon aria-hidden="true" strokeWidth={2.5} {...drawing} />
+      )}
     </span>
   )
 }

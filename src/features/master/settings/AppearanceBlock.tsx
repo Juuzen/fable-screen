@@ -1,14 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  MODES,
-  PALETTES,
-  paletteWith,
-  STYLES,
-  type Palette,
-  type Style,
-} from '@/shared/theme/theme'
+import { FINISHES, MODES, PALETTES, paletteWith, STYLES, type Theme } from '@/shared/theme/theme'
 import { setStyle, setTheme, useTheme } from '@/shared/theme/themeStore'
 
 import { LibraryBlock } from '../assets/LibraryPage'
@@ -64,17 +57,18 @@ function Choices<T extends string>({
 const SAMPLES = 'grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3'
 
 /** A game window on the console, as a style and a palette draw it. */
-function Sample({ style, palette }: { style: Style; palette: Palette }) {
+function Sample({ style, finish, palette }: Omit<Theme, 'mode'>) {
   return (
     <span
       aria-hidden="true"
       data-style={style}
+      data-finish={finish}
       data-palette={palette}
       className="flex flex-col gap-2.5 rounded-md bg-canvas p-3 ring-1 ring-line"
     >
-      <span className="jrpg-window flex h-20! flex-col items-center justify-center gap-2 p-0! [--ornament-zoom:0.6]">
+      <span className="jrpg-window flex h-20! flex-col items-center justify-center gap-2 p-0! [--ornament-zoom:var(--ornament-tight)]">
         <span className="font-display text-xl leading-none font-bold">Aa</span>
-        <span className="h-1.5 w-12 rounded-full bg-linear-to-r from-hp to-hp-glint" />
+        <span className="gauge gauge-fill h-1.5 w-12 rounded-full bg-linear-to-r from-hp to-hp-glint" />
       </span>
       <span className="flex gap-1.5">
         <span className="control relief h-5 flex-1 bg-command" />
@@ -88,7 +82,7 @@ function Sample({ style, palette }: { style: Style; palette: Palette }) {
 export function AppearanceBlock() {
   const { t } = useTranslation()
   const theme = useTheme()
-  const { style, palette, mode } = theme
+  const { style, finish, palette, mode } = theme
   return (
     <LibraryBlock title={t('appearance.title')} hint={t('appearance.hint')}>
       <Choices
@@ -101,8 +95,23 @@ export function AppearanceBlock() {
       >
         {(option) => (
           <>
-            <Sample style={option} palette={paletteWith(theme, option)} />
+            <Sample style={option} finish={finish} palette={paletteWith(theme, option)} />
             {t(`appearance.styles.${option}`)}
+          </>
+        )}
+      </Choices>
+      <Choices
+        name="finish"
+        legend={t('appearance.finish')}
+        options={FINISHES}
+        value={finish}
+        onChange={(option) => setTheme({ finish: option })}
+        className={SAMPLES}
+      >
+        {(option) => (
+          <>
+            <Sample style={style} finish={option} palette={palette} />
+            {t(`appearance.finishes.${option}`)}
           </>
         )}
       </Choices>
@@ -116,7 +125,7 @@ export function AppearanceBlock() {
       >
         {(option) => (
           <>
-            <Sample style={style} palette={option} />
+            <Sample style={style} finish={finish} palette={option} />
             {t(`appearance.palettes.${option}`)}
           </>
         )}

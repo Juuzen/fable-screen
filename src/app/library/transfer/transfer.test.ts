@@ -332,14 +332,19 @@ describe('import', () => {
   })
 
   it('a backup brings the look of the app, with the settings', async () => {
-    setTheme({ style: 'natural', palette: 'teal', mode: 'light' })
+    setTheme({ style: 'natural', finish: 'pixel', palette: 'teal', mode: 'light' })
     const { bytes } = await exportLibrary({ kind: 'backup' }, { library: source })
     setTheme(DEFAULT_THEME)
 
     await importLeaf(unpackLeaf(bytes), {}, { library: target })
     expect(useTheme.getState()).toEqual(DEFAULT_THEME)
     await importLeaf(unpackLeaf(bytes), { settings: true }, { library: target })
-    expect(useTheme.getState()).toEqual({ style: 'natural', palette: 'teal', mode: 'light' })
+    expect(useTheme.getState()).toEqual({
+      style: 'natural',
+      finish: 'pixel',
+      palette: 'teal',
+      mode: 'light',
+    })
   })
 
   it('a backup from before the themes leaves the look as it is', async () => {

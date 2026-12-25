@@ -61,7 +61,7 @@ function Bar({ ratio, colour, label, value, max, height }: BarProps) {
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className={`relative overflow-hidden rounded-full bg-black/60 ring-1 ring-white/30 ${height}`}
+      className={`gauge relative overflow-hidden rounded-full bg-black/60 ring-1 ring-white/30 ${height}`}
     >
       <div
         data-testid="gauge-trail"
@@ -74,7 +74,7 @@ function Bar({ ratio, colour, label, value, max, height }: BarProps) {
       />
       <div
         data-testid="gauge-fill"
-        className={`absolute inset-y-0 left-0 rounded-full bg-linear-to-r motion-reduce:transition-none ${colour}`}
+        className={`gauge-fill absolute inset-y-0 left-0 rounded-full bg-linear-to-r motion-reduce:transition-none ${colour}`}
         style={{
           width,
           transition: direction === 'up' ? 'width 550ms ease-out 300ms' : 'width 200ms ease-out',

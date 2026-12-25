@@ -35,16 +35,27 @@ describe('theme', () => {
 
   it('is the classic, blue, dark one until the GM chooses', () => {
     start()
-    expect(root.dataset).toMatchObject({ style: 'classic', palette: 'blue', mode: 'dark' })
+    expect(root.dataset).toMatchObject({
+      style: 'classic',
+      finish: 'soft',
+      palette: 'blue',
+      mode: 'dark',
+    })
   })
 
   it('writes the choice on the page at once, and keeps it', () => {
     start()
     setTheme({ palette: 'teal' })
-    setTheme({ mode: 'light', style: 'high' })
-    expect(root.dataset).toMatchObject({ style: 'high', palette: 'teal', mode: 'light' })
+    setTheme({ mode: 'light', style: 'high', finish: 'pixel' })
+    expect(root.dataset).toMatchObject({
+      style: 'high',
+      finish: 'pixel',
+      palette: 'teal',
+      mode: 'light',
+    })
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.theme)!).state).toEqual({
       style: 'high',
+      finish: 'pixel',
       palette: 'teal',
       mode: 'light',
     })

@@ -3,12 +3,22 @@ import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 
 import { useBattleStore } from '@/app/store'
+import { useTheme } from '@/shared/theme/themeStore'
 import { LanguageSwitcher } from '@/shared/ui/LanguageSwitcher'
+import { PixelIcon } from '@/shared/ui/PixelIcon'
 
 import { SECTION_GROUPS, SECTIONS, sectionPath, type Section } from './sections'
 
 /** Classic JRPG menu cursor: a white wedge with a dark outline, drawn beside the active row. */
-function MenuCursor() {
+function MenuCursor({ pixel }: { pixel: boolean }) {
+  if (pixel) {
+    return (
+      <PixelIcon
+        name="cursor"
+        className="pointer-events-none absolute top-1/2 left-0.5 h-3.5 w-2.5 -translate-y-1/2 text-window-frame min-[1440px]:left-1.5"
+      />
+    )
+  }
   return (
     <svg
       viewBox="0 0 12 14"
@@ -30,6 +40,7 @@ function SidebarItem({ section, index, live }: { section: Section; index: number
   const label = t(`master.nav.${section.id}`)
   const shortcut = t('master.nav.shortcut', { n: (index + 1) % 10 })
   const Icon = section.icon
+  const pixel = useTheme((theme) => theme.finish === 'pixel')
 
   return (
     <li>
@@ -47,8 +58,12 @@ function SidebarItem({ section, index, live }: { section: Section; index: number
       >
         {({ isActive }) => (
           <>
-            {isActive && <MenuCursor />}
-            <Icon className="h-5 w-5 shrink-0" aria-hidden="true" strokeWidth={2} />
+            {isActive && <MenuCursor pixel={pixel} />}
+            {pixel ? (
+              <PixelIcon name={section.id} className="h-6 w-6 shrink-0" />
+            ) : (
+              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" strokeWidth={2} />
+            )}
             <span className="font-display text-sm leading-snug font-semibold tracking-wide max-[1439px]:sr-only">
               {label}
             </span>
@@ -80,7 +95,7 @@ export function MasterSidebar() {
 
   return (
     <div className="sticky top-0 flex h-screen shrink-0 p-3 pr-0 font-sidebar">
-      <div className="jrpg-window flex h-full w-[4.5rem] flex-col px-2 py-4 [--ornament-zoom:0.5] min-[1440px]:w-64 min-[1440px]:px-3">
+      <div className="jrpg-window flex h-full w-[4.5rem] flex-col px-2 py-4 [--ornament-zoom:var(--ornament-tight)] min-[1440px]:w-64 min-[1440px]:px-3">
         <div className="mb-5 flex items-center justify-center gap-2 min-[1440px]:justify-start min-[1440px]:pl-6">
           <MonitorPlay
             className="h-5 w-5 shrink-0 text-window-soft min-[1440px]:hidden"

@@ -143,7 +143,7 @@ export function OnAirPanel() {
   return (
     <section
       aria-labelledby="regia-on-air"
-      className="jrpg-window flex h-auto flex-col gap-2.5 px-4 py-3 [--ornament-zoom:0.5]"
+      className="jrpg-window flex h-auto flex-col gap-2.5 px-4 py-3 [--ornament-zoom:var(--ornament-tight)]"
     >
       <header className="flex items-center gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

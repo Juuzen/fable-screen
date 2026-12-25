@@ -34,3 +34,12 @@
   size-adjust: 124%;
   src: url('@fontsource/smythe/files/smythe-latin-400-normal.woff2') format('woff2');
 }
+
+/* Every style, in the pixel finish. */
+@font-face {
+  font-family: 'Jersey 10';
+  font-weight: 400 900;
+  font-display: swap;
+  size-adjust: 128%;
+  src: url('@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2') format('woff2');
+}

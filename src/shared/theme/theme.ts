@@ -4,6 +4,9 @@ import { z } from 'zod'
 export const STYLES = ['classic', 'high', 'techno', 'natural', 'steampunk'] as const
 export type Style = (typeof STYLES)[number]
 
+/** Smooth, or drawn on a grid of squares (see src/styles/finish.css): for every style. */
+export const FINISHES = ['soft', 'pixel'] as const
+
 /** The colours of the game windows and, toned down, of the console (see src/styles/palettes.css). */
 export const PALETTES = ['blue', 'violet', 'teal', 'burgundy', 'brass', 'graphite'] as const
 export type Palette = (typeof PALETTES)[number]
@@ -14,6 +17,7 @@ export type Mode = (typeof MODES)[number]
 
 export const DEFAULT_THEME = {
   style: 'classic',
+  finish: 'soft',
   palette: 'blue',
   mode: 'dark',
 } as const satisfies Theme
@@ -21,6 +25,7 @@ export const DEFAULT_THEME = {
 /** How the app looks. A value this version does not know falls back to the default. */
 export const ThemeSchema = z.object({
   style: z.enum(STYLES).catch('classic'),
+  finish: z.enum(FINISHES).catch('soft'),
   palette: z.enum(PALETTES).catch('blue'),
   mode: z.enum(MODES).catch('dark'),
 })

@@ -2,6 +2,7 @@
 @import './styles/palettes.css';
 @import './styles/tokens.css';
 @import './styles/styles.css';
+@import './styles/finish.css';
 
 @theme {
   /* Bundled (see main.tsx), so they work offline. */
@@ -18,15 +19,13 @@
   /* The game window: the palette's gradient, in the frame of the style. */
   .jrpg-window {
     @apply relative h-full rounded-xl px-7 py-5 text-window-strong scheme-dark;
-    background:
-      var(--motif),
-      linear-gradient(180deg, var(--window-top) 0%, var(--window-mid) 55%, var(--window-deep) 100%);
+    background: var(--motif), var(--window-fill);
     border: var(--window-border);
     box-shadow:
       var(--window-relief),
       0 0 0 var(--frame-edge) var(--window-top),
-      0 10px 30px var(--float-shadow);
-    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+      var(--float-drop) var(--float-shadow);
+    text-shadow: var(--window-text-shadow);
   }
 
   /*
@@ -57,6 +56,7 @@
   .panel {
     @apply rounded-xl border border-line bg-panel/80;
     background-image: var(--motif);
+    box-shadow: var(--panel-drop) var(--float-shadow);
   }
 
   /* A row or a block inside a panel. */
@@ -66,7 +66,8 @@
 
   /* Popovers and menus. */
   .floating {
-    @apply rounded-xl border border-edge bg-panel text-ink shadow-[0_10px_30px_var(--float-shadow)];
+    @apply rounded-xl border border-edge bg-panel text-ink;
+    box-shadow: var(--float-drop) var(--float-shadow);
   }
 
   /* What is typed or chosen in. */
@@ -83,6 +84,16 @@
   .relief {
     --tw-inset-shadow: var(--control-relief);
     box-shadow: var(--tw-inset-shadow);
+  }
+
+  /* PV and PM. The rounding reaches the parts inside. */
+  .gauge {
+    --pill-radius: var(--gauge-radius);
+  }
+
+  /* The coloured part of a gauge. */
+  .gauge-fill {
+    box-shadow: var(--gauge-relief);
   }
 
   /* KO fades in smoothly instead of snapping. */
@@ -166,6 +177,10 @@
   --frame-edge: 1px;
 }
 
+:root[data-mode='light'][data-finish='pixel'] {
+  --frame-edge: 3px;
+}
+
 /* The stage looks the same whatever the console's mode. */
 .scheme-dark {
   --float-shadow: rgba(0, 0, 0, 0.55);
@@ -179,9 +194,17 @@
     corner-shape: var(--corner);
   }
 
-  .rounded-full {
-    corner-shape: round;
+  /* The line icons: round ends, or square ones in the pixel finish. */
+  .lucide {
+    stroke-linecap: var(--line-cap);
+    stroke-linejoin: var(--line-join);
   }
+}
+
+/* Round shapes (dots, gauges, switches) are round or square, whatever the style. */
+.rounded-full {
+  border-radius: var(--pill-radius);
+  corner-shape: var(--pill-corner);
 }
 
 html,

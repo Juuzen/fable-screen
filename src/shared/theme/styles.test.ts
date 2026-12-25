@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { STYLES } from './theme'
 
 const styles = readFileSync('src/styles/styles.css', 'utf8')
+const finish = readFileSync('src/styles/finish.css', 'utf8')
 const fonts = readFileSync('src/fonts/styles.css', 'utf8')
 // Cinzel comes with its own package (see main.tsx).
 const included = ['Cinzel', ...[...fonts.matchAll(/font-family: '([^']+)'/g)].map((m) => m[1])]
@@ -14,6 +15,11 @@ describe('the styles', () => {
     const block = styles.split(`[data-style='${style}'] {`)[1]?.split('\n  }')[0]
     const font = /--font-display: '([^']+)'/.exec(block ?? '')?.[1]
     expect(included).toContain(font)
+  })
+
+  it('have a pixel finish, with a font the app includes', () => {
+    const block = finish.split("[data-finish='pixel'] {")[1]?.split('\n  }')[0]
+    expect(included).toContain(/--font-display: '([^']+)'/.exec(block ?? '')?.[1])
   })
 
   // The build lists the licenses of what JavaScript imports: it does not see these fonts.

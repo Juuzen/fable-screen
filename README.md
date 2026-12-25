@@ -67,8 +67,8 @@ Leaf Screen è una produzione indipendente di Michele Rega e non è affiliata a 
 
 Leaf Screen richiede il Manuale Base di Fabula Ultima.
 
-Questo progetto contiene materiale generato con l'intelligenza artificiale: codice, testi dell'interfaccia, icona, cornici e motivi degli stili.
+Questo progetto contiene materiale generato con l'intelligenza artificiale: codice, testi dell'interfaccia, icone, cornici e motivi degli stili.
 
-> Leaf Screen is an independent production by Michele Rega and is not affiliated with Need Games or Rooster Games. It is published under the Fabula Ultima Third-Party Tabletop License 1.0. Fabula Ultima is a roleplaying game created by Emanuele Galletto and published by Need Games. Fabula Ultima is © Need Games and Rooster Games. Leaf Screen requires the Fabula Ultima Core Rulebook. This project contains AI-generated content: code, interface texts, icon, frames and patterns of the styles.
+> Leaf Screen is an independent production by Michele Rega and is not affiliated with Need Games or Rooster Games. It is published under the Fabula Ultima Third-Party Tabletop License 1.0. Fabula Ultima is a roleplaying game created by Emanuele Galletto and published by Need Games. Fabula Ultima is © Need Games and Rooster Games. Leaf Screen requires the Fabula Ultima Core Rulebook. This project contains AI-generated content: code, interface texts, icons, frames and patterns of the styles.
 
 Gli stessi avvisi vanno riportati nella pagina di vendita e nelle note di ogni rilascio. Le licenze di font, effetti e librerie si leggono nell'app, in Impostazioni → Informazioni e licenza.

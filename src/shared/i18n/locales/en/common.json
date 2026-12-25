@@ -740,6 +740,11 @@
       "natural": "Natural Fantasy",
       "steampunk": "Steampunk"
     },
+    "finish": "Finish",
+    "finishes": {
+      "soft": "Smooth",
+      "pixel": "Pixel"
+    },
     "palette": "Colours",
     "palettes": {
       "blue": "Cartridge blue",
@@ -772,7 +777,7 @@
     "title": "About and license",
     "notice": "$t(app.title) is an independent production by Michele Rega and is not affiliated with Need Games or Rooster Games. It is published under the Fabula Ultima Third-Party Tabletop License 1.0. Fabula Ultima is a roleplaying game created by Emanuele Galletto and published by Need Games. Fabula Ultima is © Need Games and Rooster Games.",
     "requires": "$t(app.title) requires the Fabula Ultima Core Rulebook.",
-    "ai": "This app contains AI-generated content: code, interface texts, icon, frames and patterns of the styles.",
+    "ai": "This app contains AI-generated content: code, interface texts, icons, frames and patterns of the styles.",
     "read": "Text of the license:",
     "components": "Licenses of fonts, effects and libraries",
     "componentsFailed": "Licenses not available."

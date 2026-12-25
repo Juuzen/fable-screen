@@ -30,6 +30,16 @@ describe('Appearance', () => {
     expect((await group('Colori')).getByRole('radio', { name: 'Ottone' })).toBeChecked()
   })
 
+  it('changes the finish and leaves the rest as it is', async () => {
+    renderMaster('/master/settings')
+    await userEvent.click((await group('Finitura')).getByRole('radio', { name: 'Pixel' }))
+    expect(useTheme.getState()).toMatchObject({
+      finish: 'pixel',
+      style: 'classic',
+      palette: 'blue',
+    })
+  })
+
   it('works from the keyboard', async () => {
     renderMaster('/master/settings')
     const colours = await group('Colori')

@@ -348,7 +348,7 @@ Il Master è la cabina di regia dietro quel gioco: una console ardesia scura, de
 
 Due colori di segnale si dividono la plancia senza sovrapporsi: l'**indaco** dice "questo l'ho scelto io" (selezione, focus, comando primario), il **rosa tally** dice "questo lo vedono i giocatori adesso" (cornice del monitor, etichetta IN ONDA sulla card, punto sull'area). I componenti sono netti e giocosi: premere "Manda in onda" deve dare la sensazione di premere A sul pad. Le transizioni sono brevi, la profondità viene dalle cornici e il bagliore è riservato agli stati.
 
-Blu cartuccia e indaco sono il **tema predefinito**, non l'unico: il GM sceglie tra cinque stili, sei tavolozze e tra plancia scura e chiara (vedi Temi). In questo documento "blu cartuccia" vale per il colore della finestra di gioco e "indaco" per quello del comando, qualunque sia la tavolozza.
+Blu cartuccia e indaco sono il **tema predefinito**, non l'unico: il GM sceglie tra cinque stili, due finiture, sei tavolozze e tra plancia scura e chiara (vedi Temi). In questo documento "blu cartuccia" vale per il colore della finestra di gioco e "indaco" per quello del comando, qualunque sia la tavolozza.
 
 **Key Characteristics:**
 
@@ -418,8 +418,16 @@ Lo **stile** decide la forma, la tavolozza il colore: si combinano liberamente. 
 
 - **La forma vale per tutto:** pulsanti, campi, card e pannelli prendono gli angoli dello stile. Restano tonde barre, punti di stato e badge.
 - **Il motivo sta in sottofondo:** grigio al 13% al massimo, su pannelli e finestre, mai nei campi.
-- **I fregi non coprono niente:** pieni sullo schermo giocatori, a metà nel menu e nel monitor "In onda", assenti nell'anteprima mobile, che ha i comandi negli angoli.
-- **In questo documento** misure, raggi e "Cinzel" descrivono il Classico.
+- **I fregi non coprono niente:** pieni sullo schermo giocatori, ridotti nel menu e nel monitor "In onda", assenti nell'anteprima mobile, che ha i comandi negli angoli.
+- **In questo documento** misure, raggi e "Cinzel" descrivono il Classico in finitura morbida.
+
+La **finitura** vale per ogni stile. Quella morbida è il resto di questo documento; quella **pixel** segue una griglia di 3px:
+
+- Angoli a gradini (3, 6 o 9px), ombre nette e spostate, mai sfocate; gradiente della finestra in sei fasce; luce sopra e ombra sotto sui pulsanti.
+- Nomi e titoli in Jersey 10. Numeri, etichette e controlli restano in PT Sans Narrow.
+- Barre squadrate con una riga di luce; punti, interruttori e badge semplici con angoli smussati da 2px. I badge maggiori restano rombi.
+- Icone a quadretti per ciò che identifica qualcosa (sezioni del menu 12×12 a 24px, status 10×10, cursore); le altre restano al tratto, con estremità squadrate.
+
 - **I segnali non cambiano:** verde, ambra, rosso, azzurro e rosa significano la stessa cosa in ogni tema. Sulla plancia chiara si scuriscono solo quanto serve a leggerli.
 - **Il chiaro riguarda la plancia.** Schermo giocatori, monitor, card del campo e finestre di gioco restano scuri, perché hanno immagini sotto.
 - **Contrasti:** testo almeno 4,5:1, bordi dei campi e focus almeno 3:1 (fa eccezione il bordo dei campi nel tema predefinito).

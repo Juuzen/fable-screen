@@ -27,9 +27,10 @@ export const setStyle = (style: Style) =>
 export function startTheme(): () => void {
   const systemLight = window.matchMedia?.('(prefers-color-scheme: light)')
   const apply = () => {
-    const { style, palette, mode } = useTheme.getState()
+    const { style, finish, palette, mode } = useTheme.getState()
     const { dataset } = document.documentElement
     dataset.style = style
+    dataset.finish = finish
     dataset.palette = palette
     dataset.mode = mode === 'system' ? (systemLight?.matches ? 'light' : 'dark') : mode
   }
