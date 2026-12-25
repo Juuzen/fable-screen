@@ -1,0 +1,36 @@
+/*
+ * The fonts of names and events in each style, resized so that a name takes about the room it
+ * takes in Cinzel. One weight each: declared for all, or the browser would thicken it again.
+ * A letter they lack (names may hold any) falls back to the next font of the stack.
+ */
+@font-face {
+  font-family: 'Cinzel Decorative';
+  font-weight: 400 900;
+  font-display: swap;
+  size-adjust: 92%;
+  src: url('@fontsource/cinzel-decorative/files/cinzel-decorative-latin-700-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Oxanium';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource/oxanium/files/oxanium-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Almendra';
+  font-weight: 400 900;
+  font-display: swap;
+  size-adjust: 112%;
+  src: url('@fontsource/almendra/files/almendra-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Smythe';
+  font-weight: 400 900;
+  font-display: swap;
+  size-adjust: 124%;
+  src: url('@fontsource/smythe/files/smythe-latin-400-normal.woff2') format('woff2');
+}

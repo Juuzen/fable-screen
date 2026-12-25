@@ -138,7 +138,7 @@ export function FloatingPreview() {
     <section
       aria-label={t('master.preview.title')}
       data-testid="floating-preview"
-      className="jrpg-window fixed z-40 flex h-auto! flex-col p-0! [text-shadow:none]"
+      className="jrpg-window fixed z-40 flex h-auto! flex-col p-0! [--ornaments:none] [text-shadow:none]"
       style={{ left: x, top: y, width: w }}
     >
       <div className="flex h-[34px] shrink-0 items-center gap-1 pr-1 pl-1">

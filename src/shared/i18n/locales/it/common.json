@@ -732,6 +732,14 @@
   "appearance": {
     "title": "Aspetto",
     "hint": "Vale per la plancia e per lo schermo giocatori, e si applica subito.",
+    "style": "Stile",
+    "styles": {
+      "classic": "Classico",
+      "high": "High Fantasy",
+      "techno": "Techno Fantasy",
+      "natural": "Natural Fantasy",
+      "steampunk": "Steampunk"
+    },
     "palette": "Colori",
     "palettes": {
       "blue": "Blu cartuccia",
@@ -764,7 +772,7 @@
     "title": "Informazioni e licenza",
     "notice": "$t(app.title) è una produzione indipendente di Michele Rega e non è affiliata a Need Games né a Rooster Games. È pubblicata secondo la Fabula Ultima Third-Party Tabletop License 1.0. Fabula Ultima è un gioco di ruolo creato da Emanuele Galletto e pubblicato da Need Games. Fabula Ultima è © Need Games e Rooster Games.",
     "requires": "$t(app.title) richiede il Manuale Base di Fabula Ultima.",
-    "ai": "Questa app contiene materiale generato con l’intelligenza artificiale: codice, testi dell’interfaccia e icona.",
+    "ai": "Questa app contiene materiale generato con l’intelligenza artificiale: codice, testi dell’interfaccia, icona, cornici e motivi degli stili.",
     "read": "Testo della licenza:",
     "components": "Licenze di font, effetti e librerie",
     "componentsFailed": "Licenze non disponibili."

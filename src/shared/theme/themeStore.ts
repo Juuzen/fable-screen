@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 
 import { STORAGE_KEYS } from '@/shared/lib/storageKeys'
 
-import { DEFAULT_THEME, ThemeSchema, type Theme } from './theme'
+import { DEFAULT_THEME, paletteWith, ThemeSchema, type Style, type Theme } from './theme'
 
 /** The theme in use: one for the whole app, kept in localStorage like the language. */
 export const useTheme = create<Theme>()(
@@ -16,6 +16,9 @@ export const useTheme = create<Theme>()(
 
 export const setTheme = (changes: Partial<Theme>) => useTheme.setState(changes)
 
+export const setStyle = (style: Style) =>
+  useTheme.setState((theme) => ({ style, palette: paletteWith(theme, style) }))
+
 /**
  * Writes the theme on the page, where the stylesheets read it, and keeps it up to date: with the
  * GM's choices, with those made in the other window, with the computer's setting. Runs before the
@@ -24,8 +27,9 @@ export const setTheme = (changes: Partial<Theme>) => useTheme.setState(changes)
 export function startTheme(): () => void {
   const systemLight = window.matchMedia?.('(prefers-color-scheme: light)')
   const apply = () => {
-    const { palette, mode } = useTheme.getState()
+    const { style, palette, mode } = useTheme.getState()
     const { dataset } = document.documentElement
+    dataset.style = style
     dataset.palette = palette
     dataset.mode = mode === 'system' ? (systemLight?.matches ? 'light' : 'dark') : mode
   }

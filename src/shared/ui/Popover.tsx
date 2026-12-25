@@ -28,7 +28,7 @@ type Props = {
 }
 
 const TRIGGER =
-  'control inline-flex h-10 shrink-0 items-center justify-center gap-1.5 bg-raised px-4 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover'
+  'control relief inline-flex h-10 shrink-0 items-center justify-center gap-1.5 bg-raised px-4 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover'
 
 const GAP = 8
 const MARGIN = 8

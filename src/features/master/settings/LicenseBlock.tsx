@@ -10,6 +10,7 @@ const COMPONENT_LICENSES = [
   'licenses/pixelfx.txt',
   'licenses/credit-valley.txt',
   'licenses/fabula-ultima-icons.txt',
+  'licenses/style-fonts.txt',
   'licenses/libraries.md',
 ]
 

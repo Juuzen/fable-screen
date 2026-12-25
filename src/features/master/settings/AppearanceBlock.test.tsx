@@ -20,7 +20,14 @@ describe('Appearance', () => {
     await userEvent.click(
       (await group('Sfondo della plancia')).getByRole('radio', { name: 'Chiaro' }),
     )
-    expect(useTheme.getState()).toEqual({ palette: 'brass', mode: 'light' })
+    expect(useTheme.getState()).toMatchObject({ palette: 'brass', mode: 'light' })
+  })
+
+  it('changes the style, with the colours it comes with', async () => {
+    renderMaster('/master/settings')
+    await userEvent.click((await group('Stile')).getByRole('radio', { name: 'Steampunk' }))
+    expect(useTheme.getState()).toMatchObject({ style: 'steampunk', palette: 'brass' })
+    expect((await group('Colori')).getByRole('radio', { name: 'Ottone' })).toBeChecked()
   })
 
   it('works from the keyboard', async () => {

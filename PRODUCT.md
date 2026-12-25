@@ -41,7 +41,7 @@ Una regia per il tavolo da gioco: scene, musica e testi mandati in onda con un c
 - Stage logico 16:9 a 1920×1080, scalato alla finestra.
 - UI localizzata: italiano predefinito, inglese. Codice in inglese.
 - Rispetto di "riduci movimento" del sistema operativo.
-- Temi: sei tavolozze per plancia e schermo giocatori, plancia scura, chiara o come il computer.
+- Temi: cinque stili e sei tavolozze per plancia e schermo giocatori, plancia scura, chiara o come il computer.
 - Libreria asset nel browser (IndexedDB, offline): immagini, video e audio caricati dalle schede, dalle scene o dalle sezioni Audio e Video, riutilizzabili ovunque. Sfondi anche video in loop; video come parti degli effetti composti nell'Effect Studio.
 - Audio dallo schermo giocatori: musica della scena (parte con la battaglia, in loop), cambio brano dal vivo in dissolvenza, volumi separati di musica ed effetti, silenzia. Suoni per abilità, per effetto visivo e di sistema (colpo, cura, KO, inizio battaglia).
 - Fine della battaglia: il GM sceglie l'esito (vittoria, sconfitta, fuga o un testo suo) e il banner compare ai giocatori; lo schermo resta com'è finché non termina la scena. Scorciatoia in un clic quando tutti i nemici, o tutto il party, sono KO. Musica di vittoria e di sconfitta, in loop o una volta.

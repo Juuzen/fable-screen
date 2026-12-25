@@ -91,7 +91,7 @@ export function EncounterPicker({ ref }: { ref: RefObject<HTMLDivElement | null>
       <Popover
         label={t('encounters.recall')}
         title={t('encounters.recallHint')}
-        triggerClassName="control inline-flex h-8 shrink-0 items-center gap-1.5 bg-raised px-3 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted"
+        triggerClassName="control relief inline-flex h-8 shrink-0 items-center gap-1.5 bg-raised px-3 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted"
         trigger={
           <>
             <Swords className="h-4 w-4" aria-hidden="true" />

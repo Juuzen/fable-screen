@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEYS } from '@/shared/lib/storageKeys'
 
 import { DEFAULT_THEME } from './theme'
-import { setTheme, startTheme, useTheme } from './themeStore'
+import { setStyle, setTheme, startTheme, useTheme } from './themeStore'
 
 const root = document.documentElement
 const save = (state: unknown) =>
@@ -33,30 +33,39 @@ describe('theme', () => {
     vi.unstubAllGlobals()
   })
 
-  it('is the blue, dark one until the GM chooses', () => {
+  it('is the classic, blue, dark one until the GM chooses', () => {
     start()
-    expect(root.dataset).toMatchObject({ palette: 'blue', mode: 'dark' })
+    expect(root.dataset).toMatchObject({ style: 'classic', palette: 'blue', mode: 'dark' })
   })
 
   it('writes the choice on the page at once, and keeps it', () => {
     start()
     setTheme({ palette: 'teal' })
-    setTheme({ mode: 'light' })
-    expect(root.dataset).toMatchObject({ palette: 'teal', mode: 'light' })
+    setTheme({ mode: 'light', style: 'high' })
+    expect(root.dataset).toMatchObject({ style: 'high', palette: 'teal', mode: 'light' })
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.theme)!).state).toEqual({
+      style: 'high',
       palette: 'teal',
       mode: 'light',
     })
   })
 
   it.each([
-    ['an unknown value', { palette: 'pink', mode: 'light' }, { palette: 'blue', mode: 'light' }],
-    ['a missing value', { palette: 'brass' }, { palette: 'brass', mode: 'dark' }],
-    ['something else entirely', 'oops', { palette: 'blue', mode: 'dark' }],
+    ['an unknown value', { palette: 'pink', mode: 'light' }, { ...DEFAULT_THEME, mode: 'light' }],
+    ['a missing value', { palette: 'brass' }, { ...DEFAULT_THEME, palette: 'brass' }],
+    ['something else entirely', 'oops', DEFAULT_THEME],
   ])('reads %s without breaking', async (_, saved, expected) => {
     save(saved)
     await useTheme.persist.rehydrate()
     expect(useTheme.getState()).toEqual(expected)
+  })
+
+  it('brings the palette of the new style, unless the GM chose another', () => {
+    setStyle('steampunk')
+    expect(useTheme.getState()).toMatchObject({ style: 'steampunk', palette: 'brass' })
+    setTheme({ palette: 'burgundy' })
+    setStyle('natural')
+    expect(useTheme.getState()).toMatchObject({ style: 'natural', palette: 'burgundy' })
   })
 
   it('follows a change made in the other window', () => {

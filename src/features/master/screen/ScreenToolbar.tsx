@@ -62,7 +62,7 @@ function ScreenSettings() {
     <Popover
       label={t('master.settings.title')}
       panelClassName="w-[min(22rem,calc(100vw-2rem))]"
-      triggerClassName="control inline-flex h-10 w-10 shrink-0 items-center justify-center bg-raised text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover"
+      triggerClassName="control relief inline-flex h-10 w-10 shrink-0 items-center justify-center bg-raised text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover"
       trigger={<Settings2 className="h-4 w-4" aria-hidden="true" />}
     >
       <div className="flex flex-col gap-4">

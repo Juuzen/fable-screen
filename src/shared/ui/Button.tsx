@@ -4,10 +4,13 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'success' | 'ghost'
 type Size = 'sm' | 'md'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-command text-on-command hover:bg-command-hover focus-visible:outline-focus',
-  secondary: 'bg-raised text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted',
-  danger: 'bg-danger text-on-signal hover:bg-danger-hover focus-visible:outline-danger-focus',
-  success: 'bg-success text-on-signal hover:bg-success-hover focus-visible:outline-success-focus',
+  primary: 'relief bg-command text-on-command hover:bg-command-hover focus-visible:outline-focus',
+  secondary:
+    'relief bg-raised text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted',
+  danger:
+    'relief bg-danger text-on-signal hover:bg-danger-hover focus-visible:outline-danger-focus',
+  success:
+    'relief bg-success text-on-signal hover:bg-success-hover focus-visible:outline-success-focus',
   ghost: 'text-soft hover:bg-raised hover:text-ink-strong focus-visible:outline-muted',
 }
 

@@ -1,9 +1,11 @@
 @import 'tailwindcss';
 @import './styles/palettes.css';
 @import './styles/tokens.css';
+@import './styles/styles.css';
 
 @theme {
   /* Bundled (see main.tsx), so they work offline. */
+  /* Names and events: each style has its own (see styles/styles.css). */
   --font-display: 'Cinzel', Georgia, serif;
   --font-heading: 'Antonio', 'Arial Narrow', sans-serif;
   --font-sans: 'Leaf Interface', 'Arial Narrow', system-ui, sans-serif;
@@ -13,21 +15,39 @@
 }
 
 @layer components {
-  /* Classic JRPG dialogue window: deep blue gradient, bright double border. */
+  /* The game window: the palette's gradient, in the frame of the style. */
   .jrpg-window {
-    @apply h-full rounded-xl px-7 py-5 text-window-strong scheme-dark;
-    background: linear-gradient(
-      180deg,
-      var(--window-top) 0%,
-      var(--window-mid) 55%,
-      var(--window-deep) 100%
-    );
-    border: 3px solid var(--window-frame);
+    @apply relative h-full rounded-xl px-7 py-5 text-window-strong scheme-dark;
+    background:
+      var(--motif),
+      linear-gradient(180deg, var(--window-top) 0%, var(--window-mid) 55%, var(--window-deep) 100%);
+    border: var(--window-border);
     box-shadow:
-      inset 0 0 0 2px var(--window-deep),
-      inset 0 0 0 4px rgba(255, 255, 255, 0.18),
+      var(--window-relief),
+      0 0 0 var(--frame-edge) var(--window-top),
       0 10px 30px var(--float-shadow);
     text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  }
+
+  /*
+   * The ornaments of the style, in the corners of the frame. A window with little room around its
+   * content draws them smaller (--ornament-zoom), one with controls in its corners has none.
+   */
+  .jrpg-window::before {
+    content: '';
+    display: var(--ornaments);
+    position: absolute;
+    inset: var(--ornament-inset);
+    zoom: var(--ornament-zoom, 1);
+    pointer-events: none;
+    background: var(--window-frame);
+    mask:
+      var(--ornament-tl) top left,
+      var(--ornament-tr) top right,
+      var(--ornament-bl) bottom left,
+      var(--ornament-br) bottom right;
+    mask-size: var(--ornament-size);
+    mask-repeat: no-repeat;
   }
 
   /*
@@ -36,6 +56,7 @@
    */
   .panel {
     @apply rounded-xl border border-line bg-panel/80;
+    background-image: var(--motif);
   }
 
   /* A row or a block inside a panel. */
@@ -56,6 +77,12 @@
   /* What is pressed: buttons and what opens a popover. */
   .control {
     @apply rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  /* On top of a control that has a fill of its own. */
+  .relief {
+    --tw-inset-shadow: var(--control-relief);
+    box-shadow: var(--tw-inset-shadow);
   }
 
   /* KO fades in smoothly instead of snapping. */
@@ -129,11 +156,32 @@
   color-scheme: dark;
   /* Under what floats on the console, game windows included: they are dark in both modes. */
   --float-shadow: rgba(0, 0, 0, 0.55);
+  /* A line around the frame of the game windows, which is light: only a light console needs it. */
+  --frame-edge: 0px;
 }
 
 :root[data-mode='light'] {
   color-scheme: light;
   --float-shadow: rgba(0, 0, 0, 0.22);
+  --frame-edge: 1px;
+}
+
+/* The stage looks the same whatever the console's mode. */
+.scheme-dark {
+  --float-shadow: rgba(0, 0, 0, 0.55);
+  --frame-edge: 0px;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    corner-shape: var(--corner);
+  }
+
+  .rounded-full {
+    corner-shape: round;
+  }
 }
 
 html,

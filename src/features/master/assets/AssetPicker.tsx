@@ -217,7 +217,7 @@ export function AssetPicker({
               title={t('assets.choose')}
               align="start"
               panelClassName="w-[min(24rem,calc(100vw-2rem))]"
-              triggerClassName="control inline-flex h-8 shrink-0 items-center justify-center gap-1.5 bg-raised px-2.5 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover"
+              triggerClassName="control relief inline-flex h-8 shrink-0 items-center justify-center gap-1.5 bg-raised px-2.5 text-sm font-medium text-ink ring-1 ring-stroke hover:bg-hover focus-visible:outline-muted aria-expanded:bg-hover"
               trigger={
                 <>
                   <Library className="h-4 w-4" aria-hidden="true" />

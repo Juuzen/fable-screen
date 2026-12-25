@@ -1,8 +1,15 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { MODES, PALETTES, type Palette } from '@/shared/theme/theme'
-import { setTheme, useTheme } from '@/shared/theme/themeStore'
+import {
+  MODES,
+  PALETTES,
+  paletteWith,
+  STYLES,
+  type Palette,
+  type Style,
+} from '@/shared/theme/theme'
+import { setStyle, setTheme, useTheme } from '@/shared/theme/themeStore'
 
 import { LibraryBlock } from '../assets/LibraryPage'
 
@@ -54,21 +61,24 @@ function Choices<T extends string>({
   )
 }
 
-/** A game window on the console, drawn in the colours of a palette. */
-function PaletteSample({ palette }: { palette: Palette }) {
+const SAMPLES = 'grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3'
+
+/** A game window on the console, as a style and a palette draw it. */
+function Sample({ style, palette }: { style: Style; palette: Palette }) {
   return (
     <span
       aria-hidden="true"
+      data-style={style}
       data-palette={palette}
-      className="flex flex-col gap-2 rounded-md bg-canvas p-2 ring-1 ring-line"
+      className="flex flex-col gap-2.5 rounded-md bg-canvas p-3 ring-1 ring-line"
     >
-      <span className="jrpg-window flex h-auto! flex-col gap-1.5 px-3! py-2!">
-        <span className="font-display text-sm leading-none font-semibold">Aa</span>
-        <span className="h-1.5 rounded-full bg-linear-to-r from-hp to-hp-glint" />
+      <span className="jrpg-window flex h-20! flex-col items-center justify-center gap-2 p-0! [--ornament-zoom:0.6]">
+        <span className="font-display text-xl leading-none font-bold">Aa</span>
+        <span className="h-1.5 w-12 rounded-full bg-linear-to-r from-hp to-hp-glint" />
       </span>
       <span className="flex gap-1.5">
-        <span className="h-4 flex-1 rounded bg-command" />
-        <span className="h-4 flex-1 rounded bg-raised ring-1 ring-stroke" />
+        <span className="control relief h-5 flex-1 bg-command" />
+        <span className="control relief h-5 flex-1 bg-raised ring-1 ring-stroke" />
       </span>
     </span>
   )
@@ -77,20 +87,36 @@ function PaletteSample({ palette }: { palette: Palette }) {
 /** How the app looks, on both screens. Every choice applies at once. */
 export function AppearanceBlock() {
   const { t } = useTranslation()
-  const { palette, mode } = useTheme()
+  const theme = useTheme()
+  const { style, palette, mode } = theme
   return (
     <LibraryBlock title={t('appearance.title')} hint={t('appearance.hint')}>
+      <Choices
+        name="style"
+        legend={t('appearance.style')}
+        options={STYLES}
+        value={style}
+        onChange={setStyle}
+        className={SAMPLES}
+      >
+        {(option) => (
+          <>
+            <Sample style={option} palette={paletteWith(theme, option)} />
+            {t(`appearance.styles.${option}`)}
+          </>
+        )}
+      </Choices>
       <Choices
         name="palette"
         legend={t('appearance.palette')}
         options={PALETTES}
         value={palette}
         onChange={(next) => setTheme({ palette: next })}
-        className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3"
+        className={SAMPLES}
       >
         {(option) => (
           <>
-            <PaletteSample palette={option} />
+            <Sample style={style} palette={option} />
             {t(`appearance.palettes.${option}`)}
           </>
         )}

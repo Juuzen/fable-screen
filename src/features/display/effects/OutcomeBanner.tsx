@@ -18,7 +18,7 @@ function VictoryBanner({ text }: { text: string }) {
         transition={{ duration: 0.9, ease: 'easeOut' }}
       />
       <motion.div
-        className="jrpg-window relative h-auto! overflow-hidden px-24! py-8!"
+        className="jrpg-window h-auto! px-24! py-8!"
         initial={{ opacity: 0, scaleX: 0.3, scaleY: 0.6 }}
         animate={{ opacity: 1, scaleX: 1, scaleY: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
@@ -26,7 +26,12 @@ function VictoryBanner({ text }: { text: string }) {
         <span className="block max-w-[1500px] text-center font-display text-8xl leading-tight font-bold tracking-[0.12em] text-balance [text-shadow:0_3px_0_rgba(0,0,0,0.6),0_0_28px_color-mix(in_srgb,var(--color-window-frame)_55%,transparent)]">
           {text}
         </span>
-        <span aria-hidden="true" className="outcome-shine pointer-events-none absolute inset-0" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg"
+        >
+          <span className="outcome-shine absolute inset-0" />
+        </span>
       </motion.div>
     </div>
   )

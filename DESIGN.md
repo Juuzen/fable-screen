@@ -348,7 +348,7 @@ Il Master è la cabina di regia dietro quel gioco: una console ardesia scura, de
 
 Due colori di segnale si dividono la plancia senza sovrapporsi: l'**indaco** dice "questo l'ho scelto io" (selezione, focus, comando primario), il **rosa tally** dice "questo lo vedono i giocatori adesso" (cornice del monitor, etichetta IN ONDA sulla card, punto sull'area). I componenti sono netti e giocosi: premere "Manda in onda" deve dare la sensazione di premere A sul pad. Le transizioni sono brevi, la profondità viene dalle cornici e il bagliore è riservato agli stati.
 
-Blu cartuccia e indaco sono il **tema predefinito**, non l'unico: il GM sceglie tra sei tavolozze e tra plancia scura e chiara (vedi Temi). In questo documento "blu cartuccia" vale per il colore della finestra di gioco e "indaco" per quello del comando, qualunque sia la tavolozza.
+Blu cartuccia e indaco sono il **tema predefinito**, non l'unico: il GM sceglie tra cinque stili, sei tavolozze e tra plancia scura e chiara (vedi Temi). In questo documento "blu cartuccia" vale per il colore della finestra di gioco e "indaco" per quello del comando, qualunque sia la tavolozza.
 
 **Key Characteristics:**
 
@@ -406,6 +406,20 @@ Un blu da cartuccia saturo e una semantica di gioco ad alto contrasto sullo sche
 | Ottone (`brass`)       | ottone brunito    | pergamena, lontano dall'ambra         |
 | Grafite (`graphite`)   | grigio            | bianco su scuro, nero su chiaro       |
 
+Lo **stile** decide la forma, la tavolozza il colore: si combinano liberamente. Cambiando stile arriva la sua tavolozza, a meno che il GM ne abbia scelta un'altra.
+
+| Stile                       | Angoli e cornice                                        | Motivo di sfondo   | Font dei nomi     | Tavolozza     |
+| --------------------------- | ------------------------------------------------------- | ------------------ | ----------------- | ------------- |
+| Classico (`classic`)        | tondi, bordo da 3px e doppio filetto                    | nessuno            | Cinzel            | Blu cartuccia |
+| High Fantasy (`high`)       | concavi, filetto interno con riccioli negli angoli      | losanghe miniate   | Cinzel Decorative | Viola         |
+| Techno Fantasy (`techno`)   | due angoli tagliati, linea sottile con tacche           | tracce di circuito | Oxanium           | Grafite       |
+| Natural Fantasy (`natural`) | a foglia: due molto tondi e due vivi, tralcio sul bordo | venature           | Almendra          | Verde acqua   |
+| Steampunk (`steampunk`)     | a targa, bordo spesso con rivetti                       | metallo spazzolato | Smythe            | Ottone        |
+
+- **La forma vale per tutto:** pulsanti, campi, card e pannelli prendono gli angoli dello stile. Restano tonde barre, punti di stato e badge.
+- **Il motivo sta in sottofondo:** grigio al 13% al massimo, su pannelli e finestre, mai nei campi.
+- **I fregi non coprono niente:** pieni sullo schermo giocatori, a metà nel menu e nel monitor "In onda", assenti nell'anteprima mobile, che ha i comandi negli angoli.
+- **In questo documento** misure, raggi e "Cinzel" descrivono il Classico.
 - **I segnali non cambiano:** verde, ambra, rosso, azzurro e rosa significano la stessa cosa in ogni tema. Sulla plancia chiara si scuriscono solo quanto serve a leggerli.
 - **Il chiaro riguarda la plancia.** Schermo giocatori, monitor, card del campo e finestre di gioco restano scuri, perché hanno immagini sotto.
 - **Contrasti:** testo almeno 4,5:1, bordi dei campi e focus almeno 3:1 (fa eccezione il bordo dei campi nel tema predefinito).

@@ -23,7 +23,7 @@ const OUTCOME_ICONS: Record<OutcomeKind, LucideIcon> = {
 }
 
 const DANGER_TRIGGER =
-  'control inline-flex h-10 shrink-0 items-center justify-center gap-1.5 bg-danger px-4 text-sm font-medium text-on-signal hover:bg-danger-hover focus-visible:outline-danger-focus aria-expanded:bg-danger-hover'
+  'control relief inline-flex h-10 shrink-0 items-center justify-center gap-1.5 bg-danger px-4 text-sm font-medium text-on-signal hover:bg-danger-hover focus-visible:outline-danger-focus aria-expanded:bg-danger-hover'
 
 /** Two-step "End scene": everyone leaves the field and the players go back to the scene. */
 function EndSceneButton({ quiet = false }: { quiet?: boolean }) {
