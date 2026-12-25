@@ -19,6 +19,9 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    // The first browsers with light-dark(). For older ones the build would rewrite it so that the
+    // whole page shares one mode, and what stays dark on a light console would turn light.
+    cssTarget: ['chrome123', 'firefox120', 'safari17.5'],
     // The licenses of the bundled fonts and libraries, shown in Settings next to public/licenses.
     license: { fileName: 'licenses/libraries.md' },
   },

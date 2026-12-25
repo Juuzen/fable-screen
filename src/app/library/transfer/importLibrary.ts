@@ -11,6 +11,7 @@ import {
   type Unit,
 } from '@/domain'
 import { mapEffectAssets, type StudioEffect } from '@/effects'
+import { setTheme } from '@/shared/theme/themeStore'
 
 import type { LeafContents } from './leafFile'
 import { assetIn, remapScene, remapUnit, type IdMaps } from './references'
@@ -65,7 +66,8 @@ const sameContent = (value: { id: string; updatedAt: number }) =>
  * Adds a .leaf file to the library. Everything gets a new id, so nothing in the library is
  * ever overwritten; a file already in the library (same bytes) is not stored twice, nor is a
  * sheet or a custom effect identical to one already there. The imported areas go after the
- * existing ones. A backup's sound settings and timings replace these only with `settings`.
+ * existing ones. A backup's sound settings, timings and look replace these only with
+ * `settings`.
  */
 export async function importLeaf(
   { manifest, files }: LeafContents,
@@ -188,6 +190,8 @@ export async function importLeaf(
       }
     },
   )
+
+  if (applySettings && manifest.settings?.theme) setTheme(manifest.settings.theme)
 
   return {
     areaIds: newAreas.map((a) => a.id),

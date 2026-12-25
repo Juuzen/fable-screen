@@ -20,10 +20,12 @@ import {
 } from '@/domain'
 import { mapEffectAssets, simpleEffect } from '@/effects'
 import { LibraryDb } from '@/infra/library/libraryDb'
+import { DEFAULT_THEME } from '@/shared/theme/theme'
+import { setTheme, useTheme } from '@/shared/theme/themeStore'
 
 import { createLibrary, type Library } from '../library'
 import { exportLibrary, slugify } from './exportLibrary'
-import { LeafFileError, unpackLeaf } from './leafFile'
+import { LeafFileError, packLeaf, unpackLeaf } from './leafFile'
 import { importLeaf, previewImport } from './importLibrary'
 
 let dbCount = 0
@@ -327,6 +329,26 @@ describe('import', () => {
     expect((await target.getShowDefaults()).fadeSeconds).toBe(4)
     const victory = (await target.getSoundSettings()).outcomes.victory.assetId
     expect((await target.getAsset(victory!))?.name).toBe('Tema')
+  })
+
+  it('a backup brings the look of the app, with the settings', async () => {
+    setTheme({ palette: 'teal', mode: 'light' })
+    const { bytes } = await exportLibrary({ kind: 'backup' }, { library: source })
+    setTheme(DEFAULT_THEME)
+
+    await importLeaf(unpackLeaf(bytes), {}, { library: target })
+    expect(useTheme.getState()).toEqual(DEFAULT_THEME)
+    await importLeaf(unpackLeaf(bytes), { settings: true }, { library: target })
+    expect(useTheme.getState()).toEqual({ palette: 'teal', mode: 'light' })
+  })
+
+  it('a backup from before the themes leaves the look as it is', async () => {
+    const { manifest } = await exportLibrary({ kind: 'backup' }, { library: source })
+    const { theme: _, ...settings } = manifest.settings!
+    const bytes = packLeaf({ ...manifest, settings }, new Map())
+    setTheme({ palette: 'brass', mode: 'dark' })
+    await importLeaf(unpackLeaf(bytes), { settings: true }, { library: target })
+    expect(useTheme.getState()).toEqual({ palette: 'brass', mode: 'dark' })
   })
 })
 

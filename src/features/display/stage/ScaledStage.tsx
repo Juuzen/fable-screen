@@ -24,7 +24,7 @@ export function ScaledStage({ children }: { children?: ReactNode }) {
   return (
     <div
       ref={boxRef}
-      className="relative w-full overflow-hidden rounded-lg bg-black"
+      className="relative w-full overflow-hidden rounded-lg bg-black text-ink scheme-dark"
       style={{ aspectRatio: `${STAGE_WIDTH} / ${STAGE_HEIGHT}` }}
     >
       <div

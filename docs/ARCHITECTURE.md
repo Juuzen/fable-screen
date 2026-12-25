@@ -500,6 +500,10 @@ Il progetto si chiama **Leaf Screen**: "Fable" era troppo vicino a "Fabula", che
 ## Temi (fasi 31–34)
 
 - **Colori per ruolo** (`src/styles/tokens.css`): i componenti usano classi come `bg-panel`, `text-ink` o `bg-command`, che dicono a cosa serve un colore. Il valore sta solo lì. `shared/theme/tokens.test.ts` fallisce se in `app`, `features` o `shared` ricompare una classe della tavolozza di Tailwind o un esadecimale; le poche eccezioni (demo, sagome, fondale) sono elencate nel test.
+- **Tema** (`shared/theme`): tavolozza e modo (scuro, chiaro, come il computer), uno solo per tutta l'app, in `localStorage`. `startTheme()` lo scrive come `data-palette` e `data-mode` su `<html>` prima del primo render. L'altra finestra lo segue con l'evento `storage`, come la lingua: il protocollo non cambia, ma uno schermo giocatori su un altro computer avrebbe un tema suo.
+- **Tavolozze** (`src/styles/palettes.css`): per ognuna i grigi della plancia, i colori del comando e quelli della finestra di gioco. `palettes.test.ts` controlla i contrasti in entrambi i modi e che il comando non somigli a un segnale (in onda, PV, Crisi, KO).
+- **Chiaro e scuro**: ogni ruolo è `light-dark(chiaro, scuro)` e sceglie il browser secondo `color-scheme`. La classe `scheme-dark` tiene scura un'area qualunque sia il modo: stage, monitor, card del campo e finestre di gioco. La build non deve riscrivere `light-dark()` per i browser più vecchi (`cssTarget` in `vite.config.ts`): servono Chrome 123, Firefox 120 o Safari 17.5.
+- **Backup**: il tema viaggia con suoni e tempi, e si applica solo se il GM lo chiede. Nei file di prima manca, e il tema resta com'è.
 - **Superfici condivise** (`index.css`): `panel`, `card`, `floating`, `field` e `control` decidono come si disegna una superficie della plancia, `jrpg-window` la finestra di gioco. Le pagine aggiungono solo misure e spazi.
 - **Due colori sullo stesso elemento**: tra due classi dello stesso tipo vince quella che viene dopo nel CSS, non nel codice. Chi cambia il colore di un `Button` da fuori usa `!`.
 
@@ -538,3 +542,4 @@ Il progetto si chiama **Leaf Screen**: "Fable" era troppo vicino a "Fabula", che
 | 29   | Nuovo nome **Leaf Screen**, file `.leaf`, via il supporto ai nomi e ai file precedenti                                                                                           | ✅    |
 | 30   | Font del manuale (Antonio e PT Sans Narrow nell'interfaccia), simboli di Fabula Ultima accanto ai termini di gioco, tipo delle abilità                                           | ✅    |
 | 31   | Colori per ruolo e superfici condivise, senza cambi visibili: la base dei temi                                                                                                   | ✅    |
+| 32   | Temi: sei tavolozze, plancia chiara o scura, blocco "Aspetto" nelle Impostazioni                                                                                                 | ✅    |

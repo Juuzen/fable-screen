@@ -7,6 +7,7 @@ import {
   mapUnitAssets,
 } from '@/domain'
 import { mapEffectAssets } from '@/effects'
+import { useTheme } from '@/shared/theme/themeStore'
 import { library as defaultLibrary, type Library } from '@/app/library/library'
 
 import { LEAF_EXTENSION, LEAF_FORMAT, LEAF_VERSION, packLeaf, type LeafManifest } from './leafFile'
@@ -38,7 +39,8 @@ const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 /**
  * Packs part or all of the library into a .leaf file. An area brings its scenes, the sheets
  * its battles use, the custom effects of their abilities and every file any of them shows or
- * plays; a backup brings everything, with the sound settings and the scene timings.
+ * plays; a backup brings everything, with the sound settings, the scene timings
+ * and the look of the app.
  */
 export async function exportLibrary(
   scope: ExportScope,
@@ -68,7 +70,11 @@ export async function exportLibrary(
   const effects = backup ? allEffects : allEffects.filter((e) => effectIds.has(e.id))
 
   const settings = backup
-    ? { sounds: await library.getSoundSettings(), show: await library.getShowDefaults() }
+    ? {
+        sounds: await library.getSoundSettings(),
+        show: await library.getShowDefaults(),
+        theme: useTheme.getState(),
+      }
     : null
   const used = new Set([
     ...areas.flatMap((a) => assetsIn(mapAreaAssets, a)),

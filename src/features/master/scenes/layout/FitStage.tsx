@@ -31,7 +31,7 @@ export function FitStage({
   return (
     <div ref={areaRef} className="relative flex h-full w-full items-center justify-center">
       <div
-        className="relative overflow-hidden bg-black shadow-[0_10px_30px_rgba(0,0,0,.55)] ring-1 ring-edge"
+        className="relative overflow-hidden bg-black text-ink scheme-dark shadow-[0_10px_30px_var(--float-shadow)] ring-1 ring-edge"
         style={{ width: STAGE_WIDTH * scale, height: STAGE_HEIGHT * scale }}
       >
         <div

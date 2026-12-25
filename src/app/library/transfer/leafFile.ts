@@ -10,6 +10,7 @@ import {
   UnitSchema,
 } from '@/domain'
 import { StudioEffectSchema } from '@/effects'
+import { ThemeSchema } from '@/shared/theme/theme'
 
 /** Extension of the files the app exports: a zip with a manifest and the files. */
 export const LEAF_EXTENSION = '.leaf'
@@ -22,7 +23,7 @@ const ASSET_DIR = 'assets/'
 
 /**
  * What a .leaf file holds. `areas`: some areas with their scenes and what those use (sheets,
- * effects, files). `effects`: some effects with their files. `backup`: the whole library, with its sound settings and timings.
+ * effects, files). `effects`: some effects with their files. `backup`: the whole library, with its sound settings, timings and the look of the app.
  */
 export const LeafManifestSchema = z.object({
   format: z.literal(LEAF_FORMAT),
@@ -34,7 +35,14 @@ export const LeafManifestSchema = z.object({
   units: z.array(UnitSchema),
   effects: z.array(StudioEffectSchema),
   assets: z.array(AssetMetaSchema),
-  settings: z.object({ sounds: SoundSettingsSchema, show: ShowDefaultsSchema }).nullable(),
+  settings: z
+    .object({
+      sounds: SoundSettingsSchema,
+      show: ShowDefaultsSchema,
+      /** Missing in the files made before the themes. */
+      theme: ThemeSchema.optional(),
+    })
+    .nullable(),
 })
 export type LeafManifest = z.infer<typeof LeafManifestSchema>
 

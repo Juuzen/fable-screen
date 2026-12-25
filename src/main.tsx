@@ -18,9 +18,11 @@ import '@fontsource/pt-sans-narrow/latin-700.css'
 
 import { App } from '@/app/App'
 import '@/shared/i18n'
+import { startTheme } from '@/shared/theme/themeStore'
 import './index.css'
 
 registerSW({ immediate: true })
+startTheme()
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element #root not found')

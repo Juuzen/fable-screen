@@ -1,0 +1,34 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { DEFAULT_THEME } from '@/shared/theme/theme'
+import { setTheme, useTheme } from '@/shared/theme/themeStore'
+
+import { renderMaster } from '../renderMaster.test-utils'
+
+describe('Appearance', () => {
+  beforeEach(() => setTheme(DEFAULT_THEME))
+
+  const group = async (name: string) => within(await screen.findByRole('group', { name }))
+
+  it('changes colours and background at once', async () => {
+    renderMaster('/master/settings')
+    const colours = await group('Colori')
+    expect(colours.getByRole('radio', { name: 'Blu cartuccia' })).toBeChecked()
+    await userEvent.click(colours.getByRole('radio', { name: 'Ottone' }))
+    await userEvent.click(
+      (await group('Sfondo della plancia')).getByRole('radio', { name: 'Chiaro' }),
+    )
+    expect(useTheme.getState()).toEqual({ palette: 'brass', mode: 'light' })
+  })
+
+  it('works from the keyboard', async () => {
+    renderMaster('/master/settings')
+    const colours = await group('Colori')
+    colours.getByRole('radio', { name: 'Blu cartuccia' }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(colours.getByRole('radio', { name: 'Viola' })).toHaveFocus()
+    expect(useTheme.getState().palette).toBe('violet')
+  })
+})

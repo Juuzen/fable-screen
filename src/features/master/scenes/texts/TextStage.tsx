@@ -143,7 +143,7 @@ export function TextStage({ scene, texts, selectedId, onSelect, onMove }: Props)
     <div
       ref={box}
       data-testid="text-stage"
-      className="relative w-full touch-none overflow-hidden rounded-lg bg-black ring-1 ring-edge select-none"
+      className="relative w-full touch-none overflow-hidden rounded-lg bg-black scheme-dark ring-1 ring-edge select-none"
       style={{ aspectRatio: `${STAGE_WIDTH} / ${STAGE_HEIGHT}` }}
       onPointerDown={(e) => {
         if (e.button === 0) onSelect(null)

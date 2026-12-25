@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './styles/palettes.css';
 @import './styles/tokens.css';
 
 @theme {
@@ -14,18 +15,18 @@
 @layer components {
   /* Classic JRPG dialogue window: deep blue gradient, bright double border. */
   .jrpg-window {
-    @apply h-full rounded-xl px-7 py-5 text-window-strong;
+    @apply h-full rounded-xl px-7 py-5 text-window-strong scheme-dark;
     background: linear-gradient(
       180deg,
-      var(--color-window-top) 0%,
-      var(--color-window-mid) 55%,
-      var(--color-window-deep) 100%
+      var(--window-top) 0%,
+      var(--window-mid) 55%,
+      var(--window-deep) 100%
     );
-    border: 3px solid var(--color-window-frame);
+    border: 3px solid var(--window-frame);
     box-shadow:
-      inset 0 0 0 2px var(--color-window-deep),
+      inset 0 0 0 2px var(--window-deep),
       inset 0 0 0 4px rgba(255, 255, 255, 0.18),
-      0 10px 30px rgba(0, 0, 0, 0.55);
+      0 10px 30px var(--float-shadow);
     text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
   }
 
@@ -44,7 +45,7 @@
 
   /* Popovers and menus. */
   .floating {
-    @apply rounded-xl border border-edge bg-panel shadow-[0_10px_30px_rgba(0,0,0,0.55)];
+    @apply rounded-xl border border-edge bg-panel text-ink shadow-[0_10px_30px_var(--float-shadow)];
   }
 
   /* What is typed or chosen in. */
@@ -122,6 +123,17 @@
     animation: none;
     filter: drop-shadow(0 0 10px rgba(255, 60, 40, 0.8));
   }
+}
+
+:root {
+  color-scheme: dark;
+  /* Under what floats on the console, game windows included: they are dark in both modes. */
+  --float-shadow: rgba(0, 0, 0, 0.55);
+}
+
+:root[data-mode='light'] {
+  color-scheme: light;
+  --float-shadow: rgba(0, 0, 0, 0.22);
 }
 
 html,

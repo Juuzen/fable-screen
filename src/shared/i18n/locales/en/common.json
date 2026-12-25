@@ -729,8 +729,28 @@
     "videoSoundHint": "The video plays its sound along with the music, at the same volumes and with the same fades.",
     "noFade": "None"
   },
+  "appearance": {
+    "title": "Appearance",
+    "hint": "For the console and the player screen alike. It applies at once.",
+    "palette": "Colours",
+    "palettes": {
+      "blue": "Cartridge blue",
+      "violet": "Violet",
+      "teal": "Teal",
+      "burgundy": "Burgundy",
+      "brass": "Brass",
+      "graphite": "Graphite"
+    },
+    "mode": "Console background",
+    "modes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Same as the computer"
+    },
+    "modeHint": "The player screen and the game windows stay dark."
+  },
   "settings": {
-    "intro": "Default picture and music timings of the scenes, backup and transfer of the library and, in the desktop app, the monitor of the player screen.",
+    "intro": "The look of the app, default picture and music timings of the scenes, backup and transfer of the library and, in the desktop app, the monitor of the player screen.",
     "scenes": "Scenes",
     "scenesHint": "They apply to every scene that sets none of its own.",
     "transition": "Crossfade between scenes",
@@ -842,8 +862,8 @@
       "effectsLabel": "Effects"
     },
     "addsHint": "Everything is added to your library: nothing is overwritten. Files and sheets you already have are not duplicated.",
-    "withSettings": "Also replace sounds and timings",
-    "withSettingsHint": "System sounds, victory and defeat music and the scenes’ default timings take the backup’s.",
+    "withSettings": "Also replace sounds, timings and look",
+    "withSettingsHint": "System sounds, victory and defeat music and the scenes’ default timings take the backup’s, and so do the app’s colours if the backup has them.",
     "import": "Import",
     "importing": "Importing…",
     "problems": {

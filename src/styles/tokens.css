@@ -1,56 +1,63 @@
 /*
  * Every colour of the interface by what it is for, never by its hue: components use these names
  * only (tokens.test.ts checks it), so a palette can change them all.
+ *
+ * light-dark(a, b): a when the console is light, b when it is dark. The browser chooses by the
+ * element's `color-scheme`, so `scheme-dark` on an element keeps all of it dark: whatever sits
+ * on a picture, on the stage or in a game window. A single value is the same in both.
+ *
+ * `inline` puts the values in the classes themselves, instead of reading them once at the root:
+ * without it an element could not have a palette or a mode of its own.
  */
-@theme static {
+@theme static inline {
   /* The Master's console: surfaces, from the page up. */
-  --color-canvas: var(--color-slate-950);
-  --color-panel: var(--color-slate-900);
+  --color-canvas: light-dark(var(--neutral-100), var(--neutral-950));
+  --color-panel: light-dark(#fff, var(--neutral-900));
   /* Cards set into a panel (used with an opacity). */
-  --color-sunken: var(--color-slate-950);
+  --color-sunken: light-dark(var(--neutral-100), var(--neutral-950));
   /* Buttons and chips at rest, and under the pointer. */
-  --color-raised: var(--color-slate-800);
-  --color-hover: var(--color-slate-700);
-  --color-field: var(--color-slate-950);
+  --color-raised: light-dark(var(--neutral-200), var(--neutral-800));
+  --color-hover: light-dark(var(--neutral-300), var(--neutral-700));
+  --color-field: light-dark(#fff, var(--neutral-950));
   /* Behind a picture that does not fill its box. */
-  --color-well: var(--color-slate-950);
+  --color-well: light-dark(var(--neutral-200), var(--neutral-950));
 
   /* Lines: a divider, the edge of what floats, the outline of a control. */
-  --color-line: var(--color-slate-800);
-  --color-edge: var(--color-slate-700);
-  --color-stroke: var(--color-slate-600);
+  --color-line: light-dark(var(--neutral-200), var(--neutral-800));
+  --color-edge: light-dark(var(--neutral-300), var(--neutral-700));
+  --color-stroke: light-dark(var(--neutral-500), var(--neutral-600));
 
   /* Text, from the strongest. */
-  --color-ink-strong: #fff;
-  --color-ink-bright: var(--color-slate-50);
-  --color-ink: var(--color-slate-100);
-  --color-ink-soft: var(--color-slate-200);
-  --color-soft: var(--color-slate-300);
-  --color-muted: var(--color-slate-400);
-  --color-faint: var(--color-slate-500);
-  --color-dim: var(--color-slate-600);
+  --color-ink-strong: light-dark(var(--neutral-950), #fff);
+  --color-ink-bright: light-dark(var(--neutral-950), var(--neutral-50));
+  --color-ink: light-dark(var(--neutral-900), var(--neutral-100));
+  --color-ink-soft: light-dark(var(--neutral-800), var(--neutral-200));
+  --color-soft: light-dark(var(--neutral-700), var(--neutral-300));
+  --color-muted: light-dark(var(--neutral-600), var(--neutral-400));
+  --color-faint: var(--neutral-500);
+  --color-dim: light-dark(var(--neutral-400), var(--neutral-600));
 
   /* What the GM picks and presses: the one primary command, selections, focus, links. */
-  --color-command: var(--color-indigo-600);
-  --color-command-hover: var(--color-indigo-500);
-  --color-command-deep: var(--color-indigo-950);
-  --color-command-deep-ink: var(--color-indigo-100);
-  --color-on-command: #fff;
-  --color-accent: var(--color-indigo-500);
-  --color-accent-ink: var(--color-indigo-300);
-  --color-accent-ink-strong: var(--color-indigo-200);
-  --color-focus: var(--color-indigo-400);
+  --color-command: var(--command);
+  --color-command-hover: var(--command-hover);
+  --color-command-deep: var(--command-deep);
+  --color-command-deep-ink: var(--command-deep-ink);
+  --color-on-command: var(--on-command);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-ink-strong: var(--accent-ink-strong);
+  --color-focus: var(--focus);
 
   /* The JRPG window: its gradient from the top, its frame, what is written in it. */
-  --color-window-top: #2a3f9e;
-  --color-window-mid: #16226a;
-  --color-window-deep: #0c1446;
-  --color-window-frame: #eef1ff;
+  --color-window-top: var(--window-top);
+  --color-window-mid: var(--window-mid);
+  --color-window-deep: var(--window-deep);
+  --color-window-frame: var(--window-frame);
   --color-window-strong: #fff;
-  --color-window-ink: var(--color-indigo-50);
-  --color-window-soft: var(--color-indigo-100);
-  --color-window-muted: var(--color-indigo-200);
-  --color-window-focus: var(--color-indigo-300);
+  --color-window-ink: var(--window-ink);
+  --color-window-soft: var(--window-soft);
+  --color-window-muted: var(--window-muted);
+  --color-window-focus: var(--window-focus);
   --color-window-note: var(--color-amber-200);
 
   /* Text on any of the solid signals below. */
@@ -64,33 +71,33 @@
   /* Damage and what cannot be undone, or went wrong. */
   --color-danger: var(--color-rose-700);
   --color-danger-hover: var(--color-rose-600);
-  --color-danger-focus: var(--color-rose-400);
-  --color-danger-ink: var(--color-rose-300);
-  --color-danger-note: var(--color-rose-200);
-  --color-danger-text: var(--color-rose-100);
-  --color-danger-line: var(--color-rose-800);
-  --color-danger-soft: var(--color-rose-950);
-  --color-danger-soft-hover: var(--color-rose-900);
+  --color-danger-focus: light-dark(var(--color-rose-600), var(--color-rose-400));
+  --color-danger-ink: light-dark(var(--color-rose-700), var(--color-rose-300));
+  --color-danger-note: light-dark(var(--color-rose-800), var(--color-rose-200));
+  --color-danger-text: light-dark(var(--color-rose-900), var(--color-rose-100));
+  --color-danger-line: light-dark(var(--color-rose-300), var(--color-rose-800));
+  --color-danger-soft: light-dark(var(--color-rose-100), var(--color-rose-950));
+  --color-danger-soft-hover: light-dark(var(--color-rose-200), var(--color-rose-900));
 
   /* Healing and what went well. */
   --color-success: var(--color-emerald-700);
   --color-success-hover: var(--color-emerald-600);
-  --color-success-focus: var(--color-emerald-400);
-  --color-success-ink: var(--color-emerald-300);
-  --color-success-text: var(--color-emerald-200);
-  --color-success-strong: var(--color-emerald-100);
-  --color-success-line: var(--color-emerald-800);
-  --color-success-soft: var(--color-emerald-950);
-  --color-success-soft-hover: var(--color-emerald-900);
+  --color-success-focus: light-dark(var(--color-emerald-700), var(--color-emerald-400));
+  --color-success-ink: light-dark(var(--color-emerald-800), var(--color-emerald-300));
+  --color-success-text: light-dark(var(--color-emerald-900), var(--color-emerald-200));
+  --color-success-strong: light-dark(var(--color-emerald-950), var(--color-emerald-100));
+  --color-success-line: light-dark(var(--color-emerald-300), var(--color-emerald-800));
+  --color-success-soft: light-dark(var(--color-emerald-100), var(--color-emerald-950));
+  --color-success-soft-hover: light-dark(var(--color-emerald-200), var(--color-emerald-900));
 
   /* What the GM should notice. */
-  --color-warning: var(--color-amber-400);
-  --color-warning-ink: var(--color-amber-300);
-  --color-warning-note: var(--color-amber-200);
-  --color-warning-text: var(--color-amber-100);
-  --color-warning-line: var(--color-amber-700);
-  --color-warning-soft: var(--color-amber-950);
-  --color-info-ink: var(--color-sky-300);
+  --color-warning: light-dark(var(--color-amber-600), var(--color-amber-400));
+  --color-warning-ink: light-dark(var(--color-amber-800), var(--color-amber-300));
+  --color-warning-note: light-dark(var(--color-amber-800), var(--color-amber-200));
+  --color-warning-text: light-dark(var(--color-amber-900), var(--color-amber-100));
+  --color-warning-line: light-dark(var(--color-amber-400), var(--color-amber-700));
+  --color-warning-soft: light-dark(var(--color-amber-100), var(--color-amber-950));
+  --color-info-ink: light-dark(var(--color-sky-700), var(--color-sky-300));
 
   /* Over a picture, whatever the picture; and around the stage in the full-window editors. */
   --color-scrim: var(--color-slate-950);
@@ -137,22 +144,22 @@
   --color-status-poisoned-ink: var(--color-emerald-300);
 
   /* Symbols beside the game terms. */
-  --color-symbol-hp: var(--color-red-400);
-  --color-symbol-mp: var(--color-sky-400);
-  --color-symbol-heal: var(--color-green-400);
-  --color-symbol-offense: var(--color-red-400);
+  --color-symbol-hp: light-dark(var(--color-red-600), var(--color-red-400));
+  --color-symbol-mp: light-dark(var(--color-sky-700), var(--color-sky-400));
+  --color-symbol-heal: light-dark(var(--color-green-700), var(--color-green-400));
+  --color-symbol-offense: light-dark(var(--color-red-600), var(--color-red-400));
 
   /* The colours the icon font gives its symbols; dark is lighter here, to read on slate. */
-  --color-element-fire: #e9a032;
-  --color-element-ice: #c4e3f8;
-  --color-element-earth: #cda34d;
-  --color-element-air: #cad23f;
-  --color-element-poison: #c97fa1;
-  --color-element-bolt: #ffef5a;
-  --color-element-light: #fff7ba;
-  --color-element-dark: #a78be0;
-  --color-element-physical: #dadada;
-  --color-element-none: #94a3b8;
+  --color-element-fire: light-dark(oklch(52% 0.12 60), #e9a032);
+  --color-element-ice: light-dark(oklch(50% 0.09 235), #c4e3f8);
+  --color-element-earth: light-dark(oklch(48% 0.09 80), #cda34d);
+  --color-element-air: light-dark(oklch(48% 0.11 115), #cad23f);
+  --color-element-poison: light-dark(oklch(50% 0.12 350), #c97fa1);
+  --color-element-bolt: light-dark(oklch(50% 0.1 95), #ffef5a);
+  --color-element-light: light-dark(oklch(48% 0.07 95), #fff7ba);
+  --color-element-dark: light-dark(oklch(48% 0.15 295), #a78be0);
+  --color-element-physical: light-dark(oklch(45% 0 0), #dadada);
+  --color-element-none: light-dark(var(--color-slate-600), #94a3b8);
 
   /* The Studio's timeline. */
   --color-clip-motion: var(--color-sky-800);
@@ -161,6 +168,6 @@
   --color-clip-visual-line: var(--color-indigo-400);
   --color-clip-sound: var(--color-emerald-700);
   --color-clip-sound-line: var(--color-emerald-400);
-  --color-marker: var(--color-amber-300);
+  --color-marker: light-dark(var(--color-amber-500), var(--color-amber-300));
   --color-on-marker: var(--color-slate-950);
 }

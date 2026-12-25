@@ -12,6 +12,8 @@ export const STORAGE_KEYS = {
   show: `${APP_STORAGE_PREFIX}.show`,
   /** localStorage: UI language, shared by Master and Display. */
   language: `${APP_STORAGE_PREFIX}.lang`,
+  /** localStorage: how the app looks, shared by Master and Display. */
+  theme: `${APP_STORAGE_PREFIX}.theme`,
   /** localStorage: position and size of the floating preview. */
   previewWindow: `${APP_STORAGE_PREFIX}.preview-window`,
 } as const

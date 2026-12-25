@@ -12,6 +12,7 @@ import { SecondsSelect } from '../scenes/SecondsSelect'
 import { TransitionSelect } from '../scenes/TransitionSelect'
 import { MonitorPicker } from '../shell/DesktopControls'
 import { TransferBlock } from '../transfer/TransferBlock'
+import { AppearanceBlock } from './AppearanceBlock'
 import { LicenseBlock } from './LicenseBlock'
 
 type Key = 'fadeSeconds' | 'musicFadeSeconds'
@@ -83,7 +84,7 @@ function HeadingDefaults() {
 }
 
 /**
- * The app's own settings: defaults of the scenes, backup and transfer of the library, in the
+ * The app's own settings: its look, defaults of the scenes, backup and transfer of the library, in the
  * desktop app the monitor, and the notices about the app.
  */
 export function SettingsPage() {
@@ -103,6 +104,7 @@ export function SettingsPage() {
         </h2>
         <p className="text-sm text-muted">{t('settings.intro')}</p>
       </header>
+      <AppearanceBlock />
       <LibraryBlock title={t('settings.scenes')} hint={t('settings.scenesHint')}>
         <SceneDefaults part="picture" />
       </LibraryBlock>

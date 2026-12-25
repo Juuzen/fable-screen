@@ -188,7 +188,7 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
                             })}
                             title={name}
                             className={`h-full w-full cursor-grab touch-none overflow-hidden rounded px-1.5 text-left text-xs whitespace-nowrap text-on-signal ring-1 ring-inset focus-visible:outline-2 focus-visible:outline-white ${LOOKS[clip.kind]} ${
-                              selectedId === clip.id ? 'ring-2 ring-white! brightness-125' : ''
+                              selectedId === clip.id ? 'ring-2 ring-ink-strong! brightness-125' : ''
                             }`}
                             onClick={() => onSelect(clip.id)}
                             onPointerDown={(e) => {
@@ -258,7 +258,7 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
                 setImpact(effect.impactMs + by)
               }}
             >
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 rounded bg-marker px-1.5 text-[11px] leading-4 font-semibold text-on-marker group-focus-visible:ring-2 group-focus-visible:ring-white">
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 rounded bg-marker px-1.5 text-[11px] leading-4 font-semibold text-on-marker group-focus-visible:ring-2 group-focus-visible:ring-ink-strong">
                 {t('studio.timeline.impact')}
               </span>
               <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-marker" />
@@ -271,7 +271,7 @@ export function Timeline({ effect, plan, clock, selectedId, onSelect, onChange }
               aria-valuemin={0}
               aria-valuemax={Math.round(span)}
               aria-valuenow={0}
-              className="absolute inset-y-0 left-0 w-0.5 bg-white focus-visible:outline-2 focus-visible:outline-focus"
+              className="absolute inset-y-0 left-0 w-0.5 bg-ink-strong focus-visible:outline-2 focus-visible:outline-focus"
               onKeyDown={(e) => {
                 const by = nudge(e)
                 if (by === 0) return

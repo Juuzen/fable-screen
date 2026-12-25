@@ -729,8 +729,28 @@
     "videoSoundHint": "Il video suona insieme alla musica, con gli stessi volumi e le stesse dissolvenze.",
     "noFade": "Nessuna"
   },
+  "appearance": {
+    "title": "Aspetto",
+    "hint": "Vale per la plancia e per lo schermo giocatori, e si applica subito.",
+    "palette": "Colori",
+    "palettes": {
+      "blue": "Blu cartuccia",
+      "violet": "Viola",
+      "teal": "Verde acqua",
+      "burgundy": "Borgogna",
+      "brass": "Ottone",
+      "graphite": "Grafite"
+    },
+    "mode": "Sfondo della plancia",
+    "modes": {
+      "dark": "Scuro",
+      "light": "Chiaro",
+      "system": "Come il computer"
+    },
+    "modeHint": "Lo schermo giocatori e le finestre di gioco restano scuri."
+  },
   "settings": {
-    "intro": "Valori predefiniti di immagini e musica delle scene, backup e trasferimento della libreria e, nell'app desktop, il monitor dello schermo giocatori.",
+    "intro": "Aspetto dell'app, valori predefiniti di immagini e musica delle scene, backup e trasferimento della libreria e, nell'app desktop, il monitor dello schermo giocatori.",
     "scenes": "Scene",
     "scenesHint": "Valgono per ogni scena che non ne indica di propri.",
     "transition": "Dissolvenza tra le scene",
@@ -842,8 +862,8 @@
       "effectsLabel": "Effetti"
     },
     "addsHint": "Tutto si aggiunge alla tua libreria: niente viene sovrascritto. I file e le schede che hai già non vengono duplicati.",
-    "withSettings": "Sostituisci anche suoni e tempi",
-    "withSettingsHint": "I suoni di sistema, le musiche di vittoria e sconfitta e i tempi predefiniti delle scene prendono quelli del backup.",
+    "withSettings": "Sostituisci anche suoni, tempi e aspetto",
+    "withSettingsHint": "I suoni di sistema, le musiche di vittoria e sconfitta e i tempi predefiniti delle scene prendono quelli del backup, e così i colori dell'app se il backup li contiene.",
     "import": "Importa",
     "importing": "Importo…",
     "problems": {

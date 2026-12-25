@@ -24,7 +24,7 @@ export function Stage({ children }: StageProps) {
   const scale = useViewportScale()
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
+    <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black scheme-dark">
       <div
         data-testid="battle-stage"
         className="relative shrink-0 overflow-hidden"

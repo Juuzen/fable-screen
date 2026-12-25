@@ -348,6 +348,8 @@ Il Master è la cabina di regia dietro quel gioco: una console ardesia scura, de
 
 Due colori di segnale si dividono la plancia senza sovrapporsi: l'**indaco** dice "questo l'ho scelto io" (selezione, focus, comando primario), il **rosa tally** dice "questo lo vedono i giocatori adesso" (cornice del monitor, etichetta IN ONDA sulla card, punto sull'area). I componenti sono netti e giocosi: premere "Manda in onda" deve dare la sensazione di premere A sul pad. Le transizioni sono brevi, la profondità viene dalle cornici e il bagliore è riservato agli stati.
 
+Blu cartuccia e indaco sono il **tema predefinito**, non l'unico: il GM sceglie tra sei tavolozze e tra plancia scura e chiara (vedi Temi). In questo documento "blu cartuccia" vale per il colore della finestra di gioco e "indaco" per quello del comando, qualunque sia la tavolozza.
+
 **Key Characteristics:**
 
 - Finestra JRPG blu a doppio bordo bianco come contenitore firma, sul Display e nei due punti del Master che parlano di gioco: menu laterale e monitor in onda.
@@ -392,6 +394,21 @@ Un blu da cartuccia saturo e una semantica di gioco ad alto contrasto sullo sche
 - **Contorno Testo** (text-outline): il bordo di 6px del testo fluttuante, al 90%.
 - **Crepuscolo** (dusk-sky-top, dusk-sky-mid, dusk-horizon, dusk-ground): lo sfondo predefinito del campo quando il GM non ha scelto un'immagine.
 - **Segnaposto alleato/nemico** (ally-placeholder, enemy-placeholder): blu e bordeaux delle sagome provvisorie.
+
+### Temi
+
+| Tavolozza              | Finestre di gioco | Comando e selezione                   |
+| ---------------------- | ----------------- | ------------------------------------- |
+| Blu cartuccia (`blue`) | blu               | indaco                                |
+| Viola (`violet`)       | viola             | viola                                 |
+| Verde acqua (`teal`)   | verde acqua       | ciano scuro, lontano dal verde dei PV |
+| Borgogna (`burgundy`)  | vino              | prugna, lontano da rosa e rosso       |
+| Ottone (`brass`)       | ottone brunito    | pergamena, lontano dall'ambra         |
+| Grafite (`graphite`)   | grigio            | bianco su scuro, nero su chiaro       |
+
+- **I segnali non cambiano:** verde, ambra, rosso, azzurro e rosa significano la stessa cosa in ogni tema. Sulla plancia chiara si scuriscono solo quanto serve a leggerli.
+- **Il chiaro riguarda la plancia.** Schermo giocatori, monitor, card del campo e finestre di gioco restano scuri, perché hanno immagini sotto.
+- **Contrasti:** testo almeno 4,5:1, bordi dei campi e focus almeno 3:1 (fa eccezione il bordo dei campi nel tema predefinito).
 
 ### Named Rules
 
