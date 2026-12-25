@@ -135,6 +135,36 @@ typography:
     fontWeight: 700
     lineHeight: 1.33
     letterSpacing: '0.05em'
+  display-high:
+    fontFamily: 'Cinzel Decorative, Cinzel, Georgia, serif'
+    fontSize: '2.25rem'
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: '0.05em'
+  display-techno:
+    fontFamily: 'Oxanium, system-ui, sans-serif'
+    fontSize: '2.25rem'
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: '0.05em'
+  display-natural:
+    fontFamily: 'Almendra, Georgia, serif'
+    fontSize: '2.25rem'
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: '0.05em'
+  display-steampunk:
+    fontFamily: 'Smythe, Georgia, serif'
+    fontSize: '2.25rem'
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: '0.05em'
+  display-pixel:
+    fontFamily: 'Jersey 10, Arial Narrow, sans-serif'
+    fontSize: '2.25rem'
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: '0.05em'
 rounded:
   sm: '2px'
   base: '4px'
@@ -442,7 +472,8 @@ La **finitura** vale per ogni stile. Quella morbida è il resto di questo docume
 
 ## Typography
 
-**Display Font:** Cinzel (con Georgia, serif)
+**Display Font:** Cinzel (con Georgia, serif); negli altri stili Cinzel Decorative, Oxanium, Almendra o Smythe (vedi Temi)
+**Finitura pixel:** Jersey 10, per nomi e titoli
 **Heading Font:** Antonio (con Arial Narrow, sans-serif)
 **Body Font:** PT Sans Narrow, come "Leaf Interface" (con Arial Narrow, system-ui, sans-serif)
 **Sidebar Font:** Inter Variable, solo nel menu laterale
