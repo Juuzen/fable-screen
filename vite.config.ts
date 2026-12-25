@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { realpathSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -12,7 +13,9 @@ export default defineConfig(({ mode }) => ({
   base: './',
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Real path: a Windows terminal may start in `c:`, while Vite's root is always `C:`. With two
+      // spellings of the same folder React ends up in the bundle twice, and the page stays empty.
+      '@': realpathSync.native(fileURLToPath(new URL('./src', import.meta.url))),
     },
   },
   build: {
