@@ -9,6 +9,12 @@
         "files": ["src/features/master/scenes/layout/SceneLayoutEditor.tsx"],
         "createdAt": "2026-11-22T20:40:00.303Z",
         "reason": "Claude triage: the kbd keycap's border-b-2 is a neutral slate bevel copied from the existing ShortcutHelp keycap style, not an accent border"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "credit valley",
+        "createdAt": "2026-12-25T19:59:47.140Z",
+        "reason": "user confirmed: asked to include Credit Valley among the fonts for scene texts; listed in DESIGN.md, Testi sulle scene"
       }
     ]
   },

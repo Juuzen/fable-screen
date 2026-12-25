@@ -1,0 +1,45 @@
+/*
+ * The interface's text: PT Sans Narrow, slightly enlarged so that small labels read as large as
+ * in a font of normal width. Scene texts keep the font at its own size (see main.tsx).
+ */
+@font-face {
+  font-family: 'Leaf Interface';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  size-adjust: 109%;
+  src: url('@fontsource/pt-sans-narrow/files/pt-sans-narrow-latin-ext-400-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF;
+}
+
+@font-face {
+  font-family: 'Leaf Interface';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  size-adjust: 109%;
+  src: url('@fontsource/pt-sans-narrow/files/pt-sans-narrow-latin-ext-700-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF;
+}
+
+@font-face {
+  font-family: 'Leaf Interface';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  size-adjust: 109%;
+  src: url('@fontsource/pt-sans-narrow/files/pt-sans-narrow-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Leaf Interface';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  size-adjust: 109%;
+  src: url('@fontsource/pt-sans-narrow/files/pt-sans-narrow-latin-700-normal.woff2') format('woff2');
+}

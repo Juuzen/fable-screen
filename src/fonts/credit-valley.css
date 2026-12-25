@@ -1,0 +1,8 @@
+/* Credit Valley, by Raymond Larabie: CC0, from typodermicfonts.com/public-domain. Not on npm. */
+@font-face {
+  font-family: 'Credit Valley';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('./credit-valley-bold.otf') format('opentype');
+}

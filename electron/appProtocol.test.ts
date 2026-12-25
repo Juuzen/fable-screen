@@ -54,6 +54,7 @@ describe('app:// protocol', () => {
     expect(mimeTypeOf('a/index.html')).toMatch(/^text\/html/)
     expect(mimeTypeOf('a/b.JS')).toMatch(/^text\/javascript/)
     expect(mimeTypeOf('font.woff2')).toBe('font/woff2')
+    expect(mimeTypeOf('font.otf')).toBe('font/otf')
     expect(mimeTypeOf('unknown.bin')).toBe('application/octet-stream')
   })
 })

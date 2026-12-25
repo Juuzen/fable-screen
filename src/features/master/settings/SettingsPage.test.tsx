@@ -35,9 +35,9 @@ describe('Settings', () => {
     const summary = await screen.findByText('Licenze di font, effetti e librerie')
     expect(fetchFile).not.toHaveBeenCalled()
     await userEvent.click(summary)
-    expect(await screen.findByText(/licenses\/pixelfx\.txt/)).toHaveTextContent(
-      'licenses/libraries.md',
-    )
+    const licenses = await screen.findByText(/licenses\/pixelfx\.txt/)
+    expect(licenses).toHaveTextContent('licenses/credit-valley.txt')
+    expect(licenses).toHaveTextContent('licenses/libraries.md')
   })
 
   it('says so when the licenses cannot be read', async () => {

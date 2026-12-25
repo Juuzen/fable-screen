@@ -1,9 +1,12 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Bundled via @fontsource (see main.tsx), so they work offline. */
+  /* Bundled (see main.tsx), so they work offline. */
   --font-display: 'Cinzel', Georgia, serif;
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'Antonio', 'Arial Narrow', sans-serif;
+  --font-sans: 'Leaf Interface', 'Arial Narrow', system-ui, sans-serif;
+  /* The sidebar is a menu of its own and keeps its own text. */
+  --font-sidebar: 'Inter Variable', system-ui, sans-serif;
 }
 
 @layer components {

@@ -68,7 +68,7 @@ export function UnitLibraryPage({ kind }: { kind: UnitKind }) {
     <section aria-labelledby="library-title" className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-baseline gap-3">
-          <h2 id="library-title" className="font-display text-3xl font-bold tracking-wide">
+          <h2 id="library-title" className="font-heading text-3xl font-bold tracking-wide">
             {title}
           </h2>
           {units && <span className="text-sm text-slate-400 tabular-nums">{units.length}</span>}

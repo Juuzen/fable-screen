@@ -43,7 +43,7 @@ export function TextsSection({ sceneId, texts, selectedId, onSelect, onChange }:
       className="flex flex-col gap-4 border-t border-slate-800 pt-6"
     >
       <header className="flex flex-wrap items-center gap-3">
-        <h3 id={`texts-${sceneId}`} className="font-display text-lg font-semibold tracking-wide">
+        <h3 id={`texts-${sceneId}`} className="font-heading text-lg font-semibold tracking-wide">
           {t('texts.editor.title')}
         </h3>
         <Button size="sm" className="ml-auto" disabled={full} onClick={add}>

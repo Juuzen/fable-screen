@@ -106,7 +106,7 @@ export function ShortcutHelp() {
           aria-labelledby={`${id}-title`}
           className="absolute top-full right-0 z-40 mt-2 w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-slate-700 bg-slate-900 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.6)]"
         >
-          <h2 id={`${id}-title`} className="font-display mb-3 text-base font-semibold text-white">
+          <h2 id={`${id}-title`} className="font-heading mb-3 text-base font-semibold text-white">
             {t('master.strip.shortcutsTitle')}
           </h2>
           <div className="flex flex-col gap-4">

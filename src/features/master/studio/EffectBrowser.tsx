@@ -74,7 +74,7 @@ export function EffectBrowser({ current, onPick, onClose }: Props) {
       className="m-auto h-[min(46rem,92dvh)] w-[min(76rem,95vw)] flex-col rounded-xl border border-slate-700 bg-slate-950 text-slate-100 backdrop:bg-black/60 open:flex"
     >
       <header className="flex shrink-0 flex-wrap items-center gap-4 border-b border-slate-800 px-5 py-3">
-        <h2 className="font-display text-xl font-bold tracking-wide">
+        <h2 className="font-heading text-xl font-bold tracking-wide">
           {t('studio.browser.title')}
         </h2>
         <label className="flex min-w-60 flex-1 items-center gap-2 rounded-md bg-slate-900 px-3 ring-1 ring-slate-700 focus-within:ring-indigo-400">

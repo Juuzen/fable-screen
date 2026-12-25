@@ -37,7 +37,7 @@ export function EncountersPage() {
         <div className="flex flex-col gap-1">
           <h2
             id="encounters-title"
-            className="font-display text-3xl font-bold tracking-wide text-white"
+            className="font-heading text-3xl font-bold tracking-wide text-white"
           >
             {t('master.nav.encounters')}
           </h2>

@@ -80,7 +80,7 @@ function FramingDialog({ sceneName, media, onChange, onClose }: Props & { onClos
     >
       <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-slate-800 px-5 py-3">
         <div className="flex min-w-0 items-baseline gap-3">
-          <h2 className="font-display text-xl font-bold tracking-wide">{t('framing.title')}</h2>
+          <h2 className="font-heading text-xl font-bold tracking-wide">{t('framing.title')}</h2>
           <span className="font-display truncate text-slate-400">{sceneName}</span>
         </div>
         <Button className="ml-auto" autoFocus onClick={() => dialog.current?.close()}>

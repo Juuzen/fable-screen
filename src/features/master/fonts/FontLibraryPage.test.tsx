@@ -23,6 +23,9 @@ describe('Font page', () => {
       within(included).getByRole('listitem', { name: 'MedievalSharp' }),
     ).getByText('Il porto di Lunaria')
     expect(sample.style.fontFamily).toContain('MedievalSharp')
+    for (const name of ['Credit Valley', 'Antonio', 'PT Sans Narrow']) {
+      expect(within(included).getByRole('listitem', { name })).toBeInTheDocument()
+    }
 
     const file = new File(['font'], 'Pergamena.ttf', { type: '' })
     await user.upload(screen.getByLabelText('I tuoi font: Carica'), file)

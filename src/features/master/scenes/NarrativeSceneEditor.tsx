@@ -142,7 +142,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
         >
           <h3
             id={`effects-${scene.id}`}
-            className="font-display text-lg font-semibold tracking-wide"
+            className="font-heading text-lg font-semibold tracking-wide"
           >
             {t('ambience.title')}
           </h3>
@@ -172,7 +172,7 @@ export function NarrativeSceneEditor({ scene, autoFocusName, onDeleted }: Props)
           aria-labelledby={`music-${scene.id}`}
           className="flex flex-col gap-4 border-t border-slate-800 pt-6"
         >
-          <h3 id={`music-${scene.id}`} className="font-display text-lg font-semibold tracking-wide">
+          <h3 id={`music-${scene.id}`} className="font-heading text-lg font-semibold tracking-wide">
             {t('audio.title')}
           </h3>
           <AudioSection

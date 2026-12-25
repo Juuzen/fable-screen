@@ -1,6 +1,6 @@
 import { DEFAULT_FONT_ID, type FontId } from '@/domain'
 
-/** A font shipped with the app (bundled by @fontsource, OFL licensed). */
+/** A font shipped with the app (bundled by @fontsource, OFL licensed, or in src/fonts). */
 export type BuiltinFont = {
   id: FontId
   /** As the GM reads it in the pickers. */
@@ -11,6 +11,7 @@ export type BuiltinFont = {
 }
 
 const SERIF = "Georgia, 'Times New Roman', serif"
+const NARROW = "'Arial Narrow', system-ui, sans-serif"
 
 /** The curated set: each one is imported (latin subset) in main.tsx. */
 export const BUILTIN_FONTS: readonly BuiltinFont[] = [
@@ -38,6 +39,19 @@ export const BUILTIN_FONTS: readonly BuiltinFont[] = [
     name: 'MedievalSharp',
     family: `'MedievalSharp', ${SERIF}`,
     weight: 400,
+  },
+  {
+    id: 'builtin:credit-valley',
+    name: 'Credit Valley',
+    family: `'Credit Valley', ${SERIF}`,
+    weight: 700,
+  },
+  { id: 'builtin:antonio', name: 'Antonio', family: `'Antonio', ${NARROW}`, weight: 700 },
+  {
+    id: 'builtin:pt-sans-narrow',
+    name: 'PT Sans Narrow',
+    family: `'PT Sans Narrow', ${NARROW}`,
+    weight: 700,
   },
   {
     id: 'builtin:inter',

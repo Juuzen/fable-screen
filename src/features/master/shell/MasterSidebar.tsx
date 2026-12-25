@@ -80,7 +80,7 @@ export function MasterSidebar() {
   )
 
   return (
-    <div className="sticky top-0 flex h-screen shrink-0 p-3 pr-0">
+    <div className="font-sidebar sticky top-0 flex h-screen shrink-0 p-3 pr-0">
       <div className="jrpg-window flex h-full w-[4.5rem] flex-col px-2 py-4 min-[1440px]:w-64 min-[1440px]:px-3">
         <div className="mb-5 flex items-center justify-center gap-2 min-[1440px]:justify-start min-[1440px]:pl-6">
           <MonitorPlay

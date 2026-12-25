@@ -87,7 +87,7 @@ export function SceneEditorPage() {
         </Link>
         <h2
           id="scene-editor-title"
-          className="font-display flex items-center gap-2 text-2xl font-bold tracking-wide"
+          className="font-heading flex items-center gap-2 text-2xl font-bold tracking-wide"
         >
           {scene?.kind === 'battle' ? (
             <Swords className="h-5 w-5 text-indigo-300" aria-hidden="true" />

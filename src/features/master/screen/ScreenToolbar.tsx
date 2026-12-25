@@ -66,7 +66,7 @@ function ScreenSettings() {
       trigger={<Settings2 className="h-4 w-4" aria-hidden="true" />}
     >
       <div className="flex flex-col gap-4">
-        <h2 className="font-display text-lg tracking-wide text-slate-100">
+        <h2 className="font-heading text-lg tracking-wide text-slate-100">
           {t('master.enemyPanel.title')}
         </h2>
         <div className="flex flex-col gap-2">

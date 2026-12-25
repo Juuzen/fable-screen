@@ -155,7 +155,7 @@ export function FloatingPreview() {
           className={`flex h-full min-w-0 flex-1 touch-none items-center gap-2 rounded-md px-2 select-none focus-visible:outline-2 focus-visible:outline-indigo-300 ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
         >
           <Grip className="h-4 w-4 shrink-0 text-indigo-200/70" aria-hidden="true" />
-          <span className="font-display truncate text-sm font-semibold tracking-wide text-white">
+          <span className="font-heading truncate text-sm font-semibold tracking-wide text-white">
             {t('master.preview.title')}
           </span>
           {status && <span className="truncate text-xs text-amber-200">{status}</span>}

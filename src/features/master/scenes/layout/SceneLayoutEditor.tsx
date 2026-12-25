@@ -391,7 +391,7 @@ export function SceneLayoutEditor({ scene, units, saveStatus, onChange, onClose 
         <div className="flex min-w-0 items-baseline gap-3">
           <h2
             id="layout-editor-title"
-            className="font-display text-xl font-bold tracking-wide whitespace-nowrap"
+            className="font-heading text-xl font-bold tracking-wide whitespace-nowrap"
           >
             {t('scenes.layout.title')}
           </h2>

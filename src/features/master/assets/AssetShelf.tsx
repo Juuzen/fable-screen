@@ -167,7 +167,7 @@ export function AssetShelf({ role, use = 'music', title, hint, Preview }: Props)
         <div className="flex min-w-0 flex-col gap-1">
           <h3
             id={headingId}
-            className="font-display text-lg font-semibold tracking-wide text-slate-100"
+            className="font-heading text-lg font-semibold tracking-wide text-slate-100"
           >
             {title}
           </h3>

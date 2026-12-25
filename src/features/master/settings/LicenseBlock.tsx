@@ -5,8 +5,12 @@ import { FABULA_LICENSE_URL } from '@/app/platform/desktop'
 
 import { LibraryBlock } from '../assets/LibraryPage'
 
-/** The effects (kept by hand in public/), then fonts and libraries (written by the build). */
-const COMPONENT_LICENSES = ['licenses/pixelfx.txt', 'licenses/libraries.md']
+/** What is copied in the code (kept by hand in public/), then what the build finds in npm. */
+const COMPONENT_LICENSES = [
+  'licenses/pixelfx.txt',
+  'licenses/credit-valley.txt',
+  'licenses/libraries.md',
+]
 
 async function readText(path: string): Promise<string> {
   const response = await fetch(path)

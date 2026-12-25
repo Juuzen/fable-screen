@@ -97,7 +97,7 @@ export function SettingsPage() {
       <header className="flex flex-col gap-1">
         <h2
           id="settings-title"
-          className="font-display text-3xl font-bold tracking-wide text-white"
+          className="font-heading text-3xl font-bold tracking-wide text-white"
         >
           {t('master.nav.settings')}
         </h2>

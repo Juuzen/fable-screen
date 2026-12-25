@@ -814,7 +814,7 @@
     "intro": "I caratteri dei testi sulle scene: quelli inclusi nell’app e quelli che carichi tu.",
     "sample": "Il porto di Lunaria",
     "builtin": "Inclusi",
-    "builtinHint": "Funzionano senza connessione e su ogni computer. Licenza SIL Open Font License.",
+    "builtinHint": "Funzionano senza connessione e su ogni computer. Licenza SIL Open Font License; Credit Valley è di pubblico dominio (CC0).",
     "uploaded": "I tuoi font",
     "uploadedHint": "File .ttf, .otf, .woff o .woff2. Restano nella libreria di questo dispositivo."
   },

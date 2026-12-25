@@ -814,7 +814,7 @@
     "intro": "The typefaces of the texts over scenes: those included in the app and those you upload.",
     "sample": "The port of Lunaria",
     "builtin": "Included",
-    "builtinHint": "They work offline and on any computer. SIL Open Font License.",
+    "builtinHint": "They work offline and on any computer. SIL Open Font License; Credit Valley is in the public domain (CC0).",
     "uploaded": "Your fonts",
     "uploadedHint": ".ttf, .otf, .woff or .woff2 files. They stay in this device’s library."
   },

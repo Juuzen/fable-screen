@@ -92,7 +92,7 @@ function EndBattleForm({ onDone }: { onDone: () => void }) {
         submit()
       }}
     >
-      <h2 className="font-display text-lg tracking-wide text-slate-100">
+      <h2 className="font-heading text-lg tracking-wide text-slate-100">
         {t('master.battle.endTitle')}
       </h2>
       <fieldset className="flex flex-col gap-1.5">

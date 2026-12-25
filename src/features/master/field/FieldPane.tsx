@@ -67,7 +67,7 @@ export function FieldPane() {
       className="flex min-h-0 flex-col rounded-xl border border-slate-800 bg-slate-900/80"
     >
       <header className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
-        <h2 id="field-title" className="font-display text-lg tracking-wide text-slate-100">
+        <h2 id="field-title" className="font-heading text-lg tracking-wide text-slate-100">
           {t('master.field.title')}
         </h2>
         {!setup && <DeployPopover />}
@@ -86,7 +86,7 @@ export function FieldPane() {
             className="flex flex-col gap-3 rounded-lg bg-slate-950/50 p-3 ring-1 ring-slate-800"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-base tracking-wide text-slate-100">
+              <h3 className="font-heading text-base tracking-wide text-slate-100">
                 {t('deploy.title')}
               </h3>
               {!empty && (

@@ -44,7 +44,7 @@ export function HeadingSection({ sceneId, heading, defaults, onChange }: Props) 
       aria-labelledby={`heading-${sceneId}`}
       className="flex flex-col gap-4 border-t border-slate-800 pt-6"
     >
-      <h3 id={`heading-${sceneId}`} className="font-display text-lg font-semibold tracking-wide">
+      <h3 id={`heading-${sceneId}`} className="font-heading text-lg font-semibold tracking-wide">
         {t('heading.title')}
       </h3>
       <p className="max-w-prose text-sm text-slate-400">{t('heading.hint')}</p>

@@ -19,7 +19,7 @@ import { effectPath } from '../shell/sections'
 import { ExportStatusLine } from '../transfer/ExportStatusLine'
 import { useLeafExport } from '../transfer/useLeafExport'
 
-const HEADING = 'font-display text-lg font-semibold tracking-wide text-slate-100'
+const HEADING = 'font-heading text-lg font-semibold tracking-wide text-slate-100'
 
 /** The GM's effects and the ready ones, by type; each opens in the Studio. */
 export function EffectsPage() {
@@ -47,7 +47,7 @@ export function EffectsPage() {
         <div className="flex flex-col gap-1">
           <h2
             id="effects-title"
-            className="font-display text-3xl font-bold tracking-wide text-white"
+            className="font-heading text-3xl font-bold tracking-wide text-white"
           >
             {t('studio.title')}
           </h2>
