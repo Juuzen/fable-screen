@@ -1,0 +1,70 @@
+import { useState, type SyntheticEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { FABULA_LICENSE_URL } from '@/app/platform/desktop'
+
+import { LibraryBlock } from '../assets/LibraryPage'
+
+/** The effects (kept by hand in public/), then fonts and libraries (written by the build). */
+const COMPONENT_LICENSES = ['licenses/pixelfx.txt', 'licenses/libraries.md']
+
+async function readText(path: string): Promise<string> {
+  const response = await fetch(path)
+  // A server may answer a missing file with the page itself: the dev server does.
+  const isPage = response.headers.get('content-type')?.startsWith('text/html')
+  if (!response.ok || isPage) throw new Error(`Cannot read ${path}`)
+  return response.text()
+}
+
+/** The licenses of what the app is made of, read from the app's own files when opened. */
+function ComponentLicenses() {
+  const { t } = useTranslation()
+  const [text, setText] = useState('')
+  const load = (event: SyntheticEvent<HTMLDetailsElement>) => {
+    if (!event.currentTarget.open || text) return
+    Promise.all(COMPONENT_LICENSES.map(readText)).then(
+      (texts) => setText(texts.join('\n\n')),
+      () => setText(t('license.componentsFailed')),
+    )
+  }
+  return (
+    <details onToggle={load} className="text-sm text-slate-300">
+      <summary className="cursor-pointer text-slate-400 hover:text-slate-200">
+        {t('license.components')}
+      </summary>
+      <pre
+        tabIndex={0}
+        aria-label={t('license.components')}
+        className="mt-3 max-h-96 overflow-auto rounded-md bg-slate-950/60 p-4 text-xs whitespace-pre-wrap"
+      >
+        {text}
+      </pre>
+    </details>
+  )
+}
+
+/** The notices required by the Fabula Ultima Third-Party Tabletop License (section 6). */
+export function LicenseBlock() {
+  const { t } = useTranslation()
+  return (
+    <LibraryBlock title={t('license.title')}>
+      <div className="flex max-w-prose flex-col gap-3 text-sm text-slate-300">
+        <p>{t('license.notice')}</p>
+        <p>{t('license.requires')}</p>
+        <p>{t('license.ai')}</p>
+        <p>
+          {t('license.read')}{' '}
+          <a
+            href={FABULA_LICENSE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="break-all text-indigo-300 underline underline-offset-4"
+          >
+            {FABULA_LICENSE_URL}
+          </a>
+        </p>
+      </div>
+      <ComponentLicenses />
+    </LibraryBlock>
+  )
+}

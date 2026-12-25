@@ -418,7 +418,7 @@
       "hint": "Restores the whole party to full HP and MP.",
       "done": "Party rested: HP and MP at full."
     },
-    "onField": "On the field: current PV and MP are changed from the cockpit.",
+    "onField": "On the field: current HP and MP are changed from the cockpit.",
     "deleteOnField": "On the field: remove it from the battle before deleting it.",
     "syncHint": "Changes also apply right away to anyone on the field."
   },
@@ -738,6 +738,15 @@
     "music": "Scene music",
     "musicHint": "Used by every scene that sets none of its own.",
     "musicFade": "Fade of music and ambient sounds"
+  },
+  "license": {
+    "title": "About and license",
+    "notice": "$t(app.title) is an independent production by Michele Rega and is not affiliated with Need Games or Rooster Games. It is published under the Fabula Ultima Third-Party Tabletop License 1.0. Fabula Ultima is a roleplaying game created by Emanuele Galletto and published by Need Games. Fabula Ultima is © Need Games and Rooster Games.",
+    "requires": "$t(app.title) requires the Fabula Ultima Core Rulebook.",
+    "ai": "This app contains AI-generated content: code, interface texts and icon.",
+    "read": "Text of the license:",
+    "components": "Licenses of fonts, effects and libraries",
+    "componentsFailed": "Licenses not available."
   },
   "texts": {
     "untitled": "Text without words",

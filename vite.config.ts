@@ -15,6 +15,10 @@ export default defineConfig(({ mode }) => ({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    // The licenses of the bundled fonts and libraries, shown in Settings next to public/licenses.
+    license: { fileName: 'licenses/libraries.md' },
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -39,7 +43,7 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt,md}'],
       },
     }),
   ],

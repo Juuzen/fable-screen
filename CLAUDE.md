@@ -10,6 +10,14 @@ Schermo di gioco per il GM su doppio schermo: il Master (`#/master`) comanda, il
 - Gli schemi Zod sono l'unica fonte dei tipi. Tutto ciò che si legge da disco, file o canale passa da uno schema.
 - Cambiare un dato salvato richiede una migrazione e un test che parta dal formato vecchio: Dexie (`infra/library/libraryDb.ts`), `localStorage` (`app/store/migrations.ts`), sincronizzazione (`app/sync/protocol.ts`), file `.fable` (`app/library/transfer`).
 
+## Licenza di Fabula Ultima
+
+L'app è pubblicata secondo la Fabula Ultima Third-Party Tabletop License 1.0 (`docs/licenses/`), che decade alla prima violazione.
+
+- Niente logo, grafica o testo ufficiali. Dal manuale si usano i termini e, per esteso, solo ciò che ammette la sezione 3.
+- Niente nomi o marchi di altri giochi o aziende in app, documenti e materiale promozionale. Restano i crediti imposti dalle licenze dei componenti.
+- Gli avvisi (`license` nei testi, README) restano completi. Se cambia ciò che è generato con IA si aggiorna l'avviso.
+
 ## Come lavorare
 
 1. **Pensare prima di scrivere.** Dichiarare le ipotesi, mostrare le alternative, chiedere se qualcosa non è chiaro.

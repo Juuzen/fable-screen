@@ -1,5 +1,6 @@
 import type { FableScreenBridge } from '../../../electron/bridge'
 
+export { FABULA_LICENSE_URL } from '../../../electron/license'
 export type { DisplayInfo, FableScreenBridge, UpdateStatus } from '../../../electron/bridge'
 
 declare global {

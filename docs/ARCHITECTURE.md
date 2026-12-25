@@ -1,6 +1,6 @@
 # Architettura
 
-Web app React offline per il GM, su doppio schermo: scene a tutto schermo con musica e testi per i momenti fuori dal combattimento, e uno schermo di battaglia JRPG (Final Fantasy, Octopath Traveler) per Fabula Ultima. Il progetto si chiamava "Fabula Ultima Battle Screen" fino alla fase 9.
+Web app React offline per il GM, su doppio schermo: scene a tutto schermo con musica e testi per i momenti fuori dal combattimento, e uno schermo di battaglia JRPG per Fabula Ultima. Il progetto si chiamava "Fabula Ultima Battle Screen" fino alla fase 9.
 
 ## Decisioni di perimetro (v1)
 
@@ -478,6 +478,14 @@ Sezione Effetti (`#/master/effects`), in `features/master/studio`. Sta dentro la
 - **Colpi da mischia**: PixelFx li disegna da chi colpisce; `reach` dice quanto più avanti sta il bersaglio, e `planEffect` li arretra di altrettanto.
 - **Condivisione**: un `.fable` con `scope: 'effects'` porta un effetto con i suoi file. Si importa dalle Impostazioni come gli altri.
 
+## Licenza e avvisi (fase 28)
+
+L'app segue la Fabula Ultima Third-Party Tabletop License 1.0 (copia in `docs/licenses/`) come opera "Compatible with".
+
+- **Avvisi** (`settings/LicenseBlock.tsx`): in fondo alle Impostazioni. Lo schermo giocatori non li mostra.
+- **Link alla licenza** (`electron/license.ts`): è l'unico indirizzo che l'app desktop apre nel browser di sistema.
+- **Licenze dei componenti**: `licenses/libraries.md` lo scrive la build (`build.license` di Vite) e comprende i font; `public/licenses/pixelfx.txt` è scritto a mano, perché PixelFx è copiato nel codice. Si leggono anche offline.
+
 ## Roadmap
 
 | Fase | Contenuto                                                                                                                                                                        | Stato |
@@ -509,3 +517,4 @@ Sezione Effetti (`#/master/effects`), in `features/master/studio`. Sta dentro la
 | 25   | Motore degli effetti: composizioni su timeline, elementi, abilità a più colpi risolte colpo per colpo                                                                            | ✅    |
 | 26   | Effect Studio: libreria, timeline, anteprima con posizioni libere, 166 effetti in pixel art, palette e suoni                                                                     | ✅    |
 | 27   | Effetti pronti per ogni tipo, proposte in base all'abilità, esportazione di un singolo effetto                                                                                   | ✅    |
+| 28   | Licenza di Fabula Ultima: avvisi, link alla licenza, licenze dei componenti                                                                                                      | ✅    |

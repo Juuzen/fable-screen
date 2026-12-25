@@ -8,14 +8,14 @@ web (PWA), più app desktop Electron (Windows, Linux) dalla fase 10
 
 ## Users
 
-Un GM di Fabula Ultima (il proprietario del progetto) e il suo gruppo di gioco. Strumento personale: non è prevista una distribuzione pubblica.
+I GM di Fabula Ultima e i loro gruppi di gioco. Nato per la campagna del suo autore, è destinato alla distribuzione pubblica, forse anche a pagamento.
 
 - **GM:** conduce la sessione dalla plancia del Master, in tempo reale, mentre gioca. Fuori dal combattimento sceglie quale scena mostrare (luogo, immagine o video, musica, testi) e la manda in onda; in battaglia applica danni, cure, status e azioni in pochi secondi senza interrompere il ritmo al tavolo.
 - **Giocatori:** guardano il secondo schermo. Non interagiscono con l'app.
 
 ## Product Purpose
 
-**Fable Screen** è lo schermo di gioco del GM. Fuori dal combattimento fa da regia: scene a tutto schermo (immagini, gif, video in loop) organizzate per area, con la loro musica, dissolvenze incrociate tra una scena e l'altra e testi in sovrimpressione come il nome del luogo. In combattimento trasforma lo scontro di Fabula Ultima in una scena da JRPG (sul modello di Final Fantasy e Octopath Traveler): il GM tiene i conti sulla plancia, i giocatori vedono sprite, barre, numeri e sequenze d'azione animate. Il successo è un secondo schermo che accompagna tutta la sessione come un videogioco, e che resta veloce e affidabile da condurre per il GM.
+**Fable Screen** è lo schermo di gioco del GM. Fuori dal combattimento fa da regia: scene a tutto schermo (immagini, gif, video in loop) organizzate per area, con la loro musica, dissolvenze incrociate tra una scena e l'altra e testi in sovrimpressione come il nome del luogo. In combattimento trasforma lo scontro di Fabula Ultima in una scena da JRPG: il GM tiene i conti sulla plancia, i giocatori vedono sprite, barre, numeri e sequenze d'azione animate. Il successo è un secondo schermo che accompagna tutta la sessione, e che resta veloce e affidabile da condurre per il GM.
 
 ## Positioning
 
@@ -48,7 +48,9 @@ Una regia per il tavolo da gioco: scene, musica e testi mandati in onda con un c
 
 ## Brand Commitments
 
-- Progetto fan-made: nessun logo, illustrazione o grafica ufficiale di Fabula Ultima. Il nome serve solo come riferimento al sistema di gioco.
+- "Compatible with Fabula Ultima": produzione indipendente, pubblicata secondo la [Fabula Ultima Third-Party Tabletop License 1.0](https://need.games/wp-content/uploads/2024/06/Fabula-Ultima-Third-Party-Tabletop-License-1.0.pdf). Richiede il manuale base e non è un gioco autonomo.
+- Avvisi obbligatori (non affiliazione, manuale richiesto, contenuti generati con IA, link alla licenza) nell'app, nel README e ovunque l'app sia presentata o venduta.
+- Nessun logo, illustrazione o grafica ufficiale di Fabula Ultima, e nessun riferimento a marchi di altri giochi o aziende. Il titolo non contiene "Fabula".
 - Terminologia italiana del manuale per le statistiche e gli stati (PV, PM, Crisi, KO e i nomi degli status).
 
 ## Evidence on Hand

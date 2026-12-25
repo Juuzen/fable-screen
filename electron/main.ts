@@ -10,6 +10,7 @@ import {
   protocol,
   screen,
   session,
+  shell,
   type WebContents,
 } from 'electron'
 
@@ -23,6 +24,7 @@ import {
 import type { DisplayInfo, IpcChannel, UpdateStatus } from './bridge.js'
 import { createDesktopSettings } from './desktopSettings.js'
 import { chooseDisplay, displayLabel } from './displayPlacement.js'
+import { isLicenseUrl } from './license.js'
 import { installUpdate, startAutoUpdates } from './updater.js'
 
 /** Set by `npm run electron:dev`: pages come from the Vite dev server instead of the build. */
@@ -214,9 +216,15 @@ async function saveFableFile(name: unknown, data: unknown): Promise<boolean> {
 
 // ── Security ─────────────────────────────────────────────────────────────────
 
-/** Pages never open new windows nor navigate away from the app. */
+/**
+ * Pages never open new windows nor navigate away from the app. The link to the license is the
+ * one exception: it opens in the system's browser.
+ */
 function lockDown(contents: WebContents): void {
-  contents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  contents.setWindowOpenHandler(({ url }) => {
+    if (isLicenseUrl(url)) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
   contents.on('will-navigate', (event, url) => {
     if (!isAppUrl(url)) event.preventDefault()
   })

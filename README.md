@@ -2,6 +2,8 @@
 
 Lo schermo di gioco per il GM, pensato per il doppio schermo: la regia del Master su un monitor, quello che vedono i giocatori sull'altro. Scene a tutto schermo con musica e testi in sovrimpressione, e battaglie in stile JRPG per **Fabula Ultima**. Funziona offline, come PWA nel browser o come app desktop (Windows e Linux).
 
+**Compatible with Fabula Ultima.** Richiede il Manuale Base di Fabula Ultima. Avvisi completi in [Licenza e avvisi](#licenza-e-avvisi).
+
 ## Requisiti
 
 - Node.js ≥ 22
@@ -58,3 +60,15 @@ In casi eccezionali si può saltare con `git commit --no-verify`. La CI ripete c
 Vite · React 19 · TypeScript (strict) · React Router (hash) · Zustand · Zod · Motion · Tailwind CSS v4 · Dexie (IndexedDB) · i18next · vite-plugin-pwa · Electron + electron-builder · Vitest
 
 L'architettura e le decisioni sono descritte in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Licenza e avvisi
+
+Fable Screen è una produzione indipendente di Michele Rega e non è affiliata a Need Games né a Rooster Games. È pubblicata secondo la [Fabula Ultima Third-Party Tabletop License 1.0](https://need.games/wp-content/uploads/2024/06/Fabula-Ultima-Third-Party-Tabletop-License-1.0.pdf) ([copia](docs/licenses/fabula-ultima-third-party-tabletop-license-1.0.pdf)). Fabula Ultima è un gioco di ruolo creato da Emanuele Galletto e pubblicato da Need Games. Fabula Ultima è © Need Games e Rooster Games.
+
+Fable Screen richiede il Manuale Base di Fabula Ultima.
+
+Questo progetto contiene materiale generato con l'intelligenza artificiale: codice, testi dell'interfaccia e icona.
+
+> Fable Screen is an independent production by Michele Rega and is not affiliated with Need Games or Rooster Games. It is published under the Fabula Ultima Third-Party Tabletop License 1.0. Fabula Ultima is a roleplaying game created by Emanuele Galletto and published by Need Games. Fabula Ultima is © Need Games and Rooster Games. Fable Screen requires the Fabula Ultima Core Rulebook. This project contains AI-generated content: code, interface texts and icon.
+
+Gli stessi avvisi vanno riportati nella pagina di vendita e nelle note di ogni rilascio. Le licenze di font, effetti e librerie si leggono nell'app, in Impostazioni → Informazioni e licenza.

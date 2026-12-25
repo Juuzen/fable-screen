@@ -12,6 +12,7 @@ import { SecondsSelect } from '../scenes/SecondsSelect'
 import { TransitionSelect } from '../scenes/TransitionSelect'
 import { MonitorPicker } from '../shell/DesktopControls'
 import { TransferBlock } from '../transfer/TransferBlock'
+import { LicenseBlock } from './LicenseBlock'
 
 type Key = 'fadeSeconds' | 'musicFadeSeconds'
 
@@ -82,8 +83,8 @@ function HeadingDefaults() {
 }
 
 /**
- * The app's own settings: defaults of the scenes, backup and transfer of the library and, in
- * the desktop app, the monitor.
+ * The app's own settings: defaults of the scenes, backup and transfer of the library, in the
+ * desktop app the monitor, and the notices about the app.
  */
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -117,6 +118,7 @@ export function SettingsPage() {
         </LibraryBlock>
       )}
       <TransferBlock />
+      <LicenseBlock />
     </section>
   )
 }
